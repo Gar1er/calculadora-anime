@@ -1,6 +1,4 @@
 // functions/api/vote.js
-import { createClient } from "@supabase/supabase-js";
-
 export async function onRequestPost(context) {
   const { request, env } = context;
 
@@ -26,64 +24,74 @@ export async function onRequestPost(context) {
           response: turnstileToken,
           remoteip: clientIp,
         }),
-      }
+      },
     );
 
     const verifyData = await verifyRes.json();
     if (!verifyData.success) {
       return new Response(
         JSON.stringify({ error: "Verificación anti-bots fallida." }),
-        { status: 403, headers: { "Content-Type": "application/json" } }
+        { status: 403, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // 2. Conectar a Supabase con Service Role (solo en servidor)
-    const supabase = createClient(
-      env.SUPABASE_URL,
-      env.SUPABASE_SERVICE_ROLE_KEY
-    );
-
-    // 3. Huella única por semana (IP + deviceId + año-semana)
+    // 2. Huella única por semana (IP + deviceId + año-semana)
     const now = new Date();
     const weekNumber = Math.ceil(
-      ((now - new Date(now.getFullYear(), 0, 1)) / 86400000 + 1) / 7
+      ((now - new Date(now.getFullYear(), 0, 1)) / 86400000 + 1) / 7,
     );
     const weekKey = `${now.getFullYear()}-W${weekNumber}`;
 
     const encoder = new TextEncoder();
     const hashBuffer = await crypto.subtle.digest(
       "SHA-256",
-      encoder.encode(`${clientIp || "unknown"}:${deviceId || "anon"}`)
+      encoder.encode(`${clientIp || "unknown"}:${deviceId || "anon"}`),
     );
     const voterHash = Array.from(new Uint8Array(hashBuffer))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
-    // 4. Registrar en vote_logs (falla si ya votó por ese anime esta semana)
-    const { error: logError } = await supabase
-      .from("vote_logs")
-      .insert([{ anime_id: animeId, voter_hash: voterHash, week_key: weekKey }]);
+    const supabaseHeaders = {
+      "Content-Type": "application/json",
+      apikey: env.SUPABASE_SERVICE_ROLE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+    };
 
-    if (logError) {
+    // 3. Registrar en vote_logs via REST API (falla con 409 si ya votó esta semana)
+    const logRes = await fetch(`${env.SUPABASE_URL}/rest/v1/vote_logs`, {
+      method: "POST",
+      headers: { ...supabaseHeaders, Prefer: "return=minimal" },
+      body: JSON.stringify({
+        anime_id: animeId,
+        voter_hash: voterHash,
+        week_key: weekKey,
+      }),
+    });
+
+    if (!logRes.ok) {
       return new Response(
         JSON.stringify({ error: "Ya votaste por este anime esta semana." }),
-        { status: 409, headers: { "Content-Type": "application/json" } }
+        { status: 409, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // 5. Incrementar contador en weekly_ranking
-    const { data: current } = await supabase
-      .from("weekly_ranking")
-      .select("votes")
-      .eq("id", animeId)
-      .single();
+    // 4. Obtener votos actuales en weekly_ranking
+    const getRes = await fetch(
+      `${env.SUPABASE_URL}/rest/v1/weekly_ranking?id=eq.${encodeURIComponent(animeId)}&select=votes`,
+      { headers: supabaseHeaders },
+    );
+    const rows = await getRes.json();
+    const newVotes = (rows?.[0]?.votes || 0) + 1;
 
-    const newVotes = (current?.votes || 0) + 1;
-
-    await supabase
-      .from("weekly_ranking")
-      .update({ votes: newVotes })
-      .eq("id", animeId);
+    // 5. Actualizar contador de votos
+    await fetch(
+      `${env.SUPABASE_URL}/rest/v1/weekly_ranking?id=eq.${encodeURIComponent(animeId)}`,
+      {
+        method: "PATCH",
+        headers: { ...supabaseHeaders, Prefer: "return=minimal" },
+        body: JSON.stringify({ votes: newVotes }),
+      },
+    );
 
     return new Response(JSON.stringify({ success: true, votes: newVotes }), {
       status: 200,
@@ -92,7 +100,7 @@ export async function onRequestPost(context) {
   } catch {
     return new Response(
       JSON.stringify({ error: "Error interno del servidor." }),
-      { status: 500, headers: { "Content-Type": "application/json" } }
+      { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
 }
