@@ -4,7 +4,7 @@
 
 const PUBLIC_SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
 const PUBLIC_SUPABASE_KEY = "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
-const TURNSTILE_SITE_KEY = "PEGA_AQUI_TU_TURNSTILE_SITE_KEY";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGR8WUuwSjQGrClQ";
 
 const publicSupabase = window.supabase.createClient(
   PUBLIC_SUPABASE_URL,
