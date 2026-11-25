@@ -36,15 +36,14 @@ export async function onRequestPost(context) {
       );
     }
 
-    // 2. Generar hash anónimo de IP + llave diaria global (YYYY-MM-DD)
+    // 2. Generar hash anónimo de IP + fecha diaria (YYYY-MM-DD)
     const msgBuffer = new TextEncoder().encode(ip + "_calculadora_anime_salt");
     const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
-    const ipHash = Array.from(new Uint8Array(hashBuffer))
+    const voterHash = Array.from(new Uint8Array(hashBuffer))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
     const dayKey = new Date().toISOString().slice(0, 10); // Ej. "2026-11-25"
-    const voteKey = `${ipHash}_${dayKey}`;
 
     const supabaseHeaders = {
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
@@ -52,20 +51,32 @@ export async function onRequestPost(context) {
       "Content-Type": "application/json",
     };
 
-    // 3. Registrar voto único global del día en vote_logs
+    // 3. Registrar voto único diario en vote_logs (columnas: anime_id, voter_hash, week_key)
     const logRes = await fetch(`${env.SUPABASE_URL}/rest/v1/vote_logs`, {
       method: "POST",
       headers: { ...supabaseHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify({ vote_key: voteKey, anime_id: animeId }),
+      body: JSON.stringify({
+        anime_id: animeId,
+        voter_hash: voterHash,
+        week_key: dayKey,
+      }),
     });
 
     if (!logRes.ok) {
-      return new Response(
-        JSON.stringify({
-          error: "Ya usaste tu voto diario. Vuelve mañana para votar de nuevo.",
-        }),
-        { status: 409, headers: { "Content-Type": "application/json" } },
-      );
+      if (logRes.status === 409) {
+        return new Response(
+          JSON.stringify({
+            error:
+              "Ya usaste tu voto diario. Vuelve mañana para votar de nuevo.",
+          }),
+          { status: 409, headers: { "Content-Type": "application/json" } },
+        );
+      }
+      const errDetail = await logRes.text();
+      return new Response(JSON.stringify({ error: `Error BD: ${errDetail}` }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
     }
 
     // 4. Obtener votos actuales del anime en weekly_ranking
