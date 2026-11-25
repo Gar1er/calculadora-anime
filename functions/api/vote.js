@@ -97,9 +97,9 @@ export async function onRequestPost(context) {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-  } catch {
+  } catch (err) {
     return new Response(
-      JSON.stringify({ error: "Error interno del servidor." }),
+      JSON.stringify({ error: `Error: ${err.message || err}` }),
       { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
