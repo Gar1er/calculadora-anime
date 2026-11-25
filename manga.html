@@ -1,0 +1,983 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Calculadora de Manga — Tiempo de Lectura por Capítulos y Tomos |
+      Calculadora Anime
+    </title>
+    <meta
+      name="description"
+      content="Calcula cuánto tardarás en leer cualquier manga según su publicación (semanal, quincenal, mensual o 4-koma), capítulos o tomos, y descarga tu pase de lector."
+    />
+    <meta
+      name="keywords"
+      content="calculadora de manga, cuanto tardo en leer un manga, tiempo leer manga, capitulos por tomo manga, manga semanal mensual"
+    />
+    <meta name="author" content="Calculadora Anime" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/manga.html" />
+
+    <!-- Idiomas soportados dinámicamente -->
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://calculadoraanime.com/manga.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calculadoraanime.com/manga.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href="https://calculadoraanime.com/manga.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://calculadoraanime.com/manga.html"
+    />
+
+    <!-- Favicons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Calculadora Anime" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content="https://calculadoraanime.com/manga.html" />
+    <meta
+      property="og:title"
+      content="Calculadora de Manga — Tiempo de Lectura por Capítulos y Tomos"
+    />
+    <meta
+      property="og:description"
+      content="Calcula cuántas horas y días tardarás en terminar un manga semanal, quincenal, mensual o 4-koma. Convierte tomos a capítulos y descarga tu pase."
+    />
+    <meta
+      property="og:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Interfaz de Calculadora de Manga en Calculadora Anime"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:url"
+      content="https://calculadoraanime.com/manga.html"
+    />
+    <meta
+      name="twitter:title"
+      content="Calculadora de Manga — Tiempo de Lectura por Capítulos y Tomos"
+    />
+    <meta
+      name="twitter:description"
+      content="Calcula cuántas horas y días tardarás en terminar un manga semanal, quincenal, mensual o 4-koma. Convierte tomos a capítulos y descarga tu pase."
+    />
+    <meta
+      name="twitter:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+
+    <!-- Datos Estructurados Schema.org (JSON-LD: WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Calculadora de Tiempo de Lectura de Manga",
+          "alternateName": "Manga Time",
+          "url": "https://calculadoraanime.com/manga.html",
+          "description": "Herramienta gratuita para calcular horas y días de lectura de manga por capítulos o tomos según su formato de publicación (semanal, quincenal, mensual o 4-koma).",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript. Requires HTML5.",
+          "inLanguage": ["es", "en", "ja"],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Cálculo de tiempo de lectura según periodicidad (semanal, quincenal, mensual, 4-koma y one-shot)",
+            "Conversión automática entre capítulos individuales y tomos recopilatorios",
+            "Estimación de fecha exacta de finalización según ritmo diario",
+            "Exportación de tarjeta de resultados en imagen PNG",
+            "Soporte multiidioma (Español, Inglés y Japonés)"
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cuánto tiempo se tarda en leer un capítulo de manga?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Un capítulo semanal (15 a 20 páginas) toma entre 5 y 10 minutos; uno quincenal (25 a 35 páginas) entre 10 y 18 minutos; uno mensual (40 a 60 páginas) entre 15 y 30 minutos; y una tira 4-koma entre 1 y 3 minutos."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cuántos capítulos tiene un tomo o volumen de manga?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Un tomo recopilatorio estándar incluye de 9 a 11 capítulos en series semanales, de 6 a 8 en quincenales, de 3 a 5 en mensuales y de 13 a 25 en tiras 4-koma."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué hace la opción de Lectura ágil / Mucha acción?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Descuenta un 20% del tiempo estimado por capítulo, ideal para mangas de combate dinámico con viñetas de acción y poco texto."
+              }
+            }
+          ]
+        }
+      ]
+    </script>
+
+    <!-- Tipografías y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <div class="header-controls">
+          <label for="langSelect" class="sr-only">Seleccionar idioma</label>
+          <div class="select-shell select-shell-mini">
+            <select
+              id="langSelect"
+              class="neu-select-mini"
+              aria-label="Seleccionar idioma"
+            >
+              <option value="es">Español (MX)</option>
+              <option value="en">English</option>
+              <option value="jp">日本語</option>
+            </select>
+            <svg
+              class="select-chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <!-- Columna Principal: Calculadora de Manga -->
+      <section class="hero-calculator" aria-labelledby="mainHeading">
+        <div class="hero-intro">
+          <span class="eyebrow-pill">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            Planificador de lectura
+          </span>
+          <h1 id="mainHeading">
+            Calcula cuánto tardarás en leer tu próximo manga
+          </h1>
+          <p id="mainSubtitle" class="hero-subtitle">
+            Calcula por capítulos o tomos según su publicación (semanal,
+            quincenal, mensual o 4-koma) y obtén tu fecha exacta de
+            finalización.
+          </p>
+        </div>
+
+        <section class="card-calculator" aria-label="Calculadora de Manga">
+          <!-- Pestañas Anime / Manga -->
+          <nav class="mode-tabs" aria-label="Cambiar modo de calculadora">
+            <a href="index.html" class="mode-tab">Anime</a>
+            <a href="manga.html" class="mode-tab active" aria-current="page">
+              Manga
+            </a>
+          </nav>
+
+          <div class="calc-top-bar">
+            <div class="calc-title-group">
+              <h2 id="calcTitle">Manga Time</h2>
+              <p id="calcSubtitle">Lectura por Capítulos &amp; Tomos</p>
+            </div>
+          </div>
+
+          <div class="calc-form-body">
+            <!-- Fila 1: Apodo opcional + Título del Manga -->
+            <div class="split-fields">
+              <div class="form-group">
+                <label id="labelUserField" for="userName">
+                  Tu apodo <span class="label-optional">(opcional)</span>
+                </label>
+                <div class="input-with-icon">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input
+                    type="text"
+                    id="userName"
+                    placeholder="Ej. LectorOtaku, Carlos..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label id="labelMangaField" for="mangaName"
+                  >Nombre del manga</label
+                >
+                <div class="input-with-icon">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  </svg>
+                  <input
+                    type="text"
+                    id="mangaName"
+                    placeholder="Ej. Berserk, One Piece..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila 2: Cantidad + Unidad (Capítulos o Tomos) -->
+            <div class="split-fields">
+              <div class="form-group">
+                <label id="labelQtyField" for="mangaCount">Cantidad</label>
+                <div class="number-stepper">
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    aria-label="Restar uno"
+                    onclick="
+                      const el = document.getElementById('mangaCount');
+                      el.value = Math.max(1, (parseInt(el.value, 10) || 1) - 1);
+                    "
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                  <input
+                    type="number"
+                    id="mangaCount"
+                    min="1"
+                    placeholder="Ej. 10, 100..."
+                  />
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    aria-label="Sumar uno"
+                    onclick="
+                      const el = document.getElementById('mangaCount');
+                      el.value = (parseInt(el.value, 10) || 0) + 1;
+                    "
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label id="labelUnitField" for="mangaUnit">Medir por</label>
+                <div class="select-shell">
+                  <select id="mangaUnit">
+                    <option value="chapters">Capítulos individuales</option>
+                    <option value="volumes">Tomos / Volúmenes</option>
+                  </select>
+                  <svg
+                    class="select-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila 3: Tipo de Publicación -->
+            <div class="form-group">
+              <label id="labelPubTypeField" for="pubType"
+                >Tipo de publicación (páginas por capítulo)</label
+              >
+              <div class="select-shell">
+                <select id="pubType">
+                  <option value="weekly">
+                    Semanal (15–20 págs · ~7.5 min/cap — One Piece, JJK)
+                  </option>
+                  <option value="biweekly">
+                    Quincenal (25–35 págs · ~14 min/cap — Spy x Family,
+                    Dandadan)
+                  </option>
+                  <option value="monthly">
+                    Mensual (40–60 págs · ~22 min/cap — Berserk, Vinland Saga)
+                  </option>
+                  <option value="4koma">
+                    Tiras 4-koma (4–8 págs · ~2 min/cap — Bocchi the Rock!,
+                    K-On!)
+                  </option>
+                  <option value="oneshot">
+                    One-shot / Especial (45–80+ págs · ~32 min/cap)
+                  </option>
+                </select>
+                <svg
+                  class="select-chevron"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Slider de Ritmo Diario -->
+            <div class="pacing-control">
+              <div class="pacing-label-row">
+                <label id="labelPacingField" for="mangaPacingRange"
+                  >Capítulos por día que planeas leer</label
+                >
+                <output
+                  id="mangaDaysVal"
+                  for="mangaPacingRange"
+                  class="pacing-badge"
+                  >8</output
+                >
+              </div>
+              <input
+                type="range"
+                id="mangaPacingRange"
+                min="1"
+                max="40"
+                value="8"
+                oninput="
+                  document.getElementById('mangaDaysVal').innerText = this.value
+                "
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>1</span>
+                <span>10</span>
+                <span>20</span>
+                <span>30</span>
+                <span>40</span>
+              </div>
+            </div>
+
+            <!-- Checkbox: Lectura rápida / Acción -->
+            <label class="checkbox-card" for="fastReading">
+              <input type="checkbox" id="fastReading" />
+              <span class="custom-checkbox" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFF8F0"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline
+                    class="check-stroke"
+                    points="20 6 9 17 4 12"
+                  ></polyline>
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <strong id="labelFastRead"
+                  >Lectura ágil / Mucha acción (-20% de tiempo)</strong
+                >
+                <small id="labelFastReadSub"
+                  >Ideal para combates dinámicos con poco texto</small
+                >
+              </span>
+            </label>
+
+            <button
+              type="button"
+              id="btnCalculateManga"
+              class="btn-calculate"
+              onclick="calculateManga()"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="btnCalculateText">Calcular Lectura</span>
+            </button>
+          </div>
+
+          <!-- Sección de Resultados / Tarjeta Exportable -->
+          <div id="resultsArea" class="results-box" aria-live="polite">
+            <div class="results-card-header">
+              <span class="card-brand-tag"
+                >Calculadora Anime // Pase de Lector</span
+              >
+              <span id="resBadge" class="badge">Rango: --</span>
+            </div>
+
+            <h3 id="resTitle" class="pass-title">Resumen de Lectura</h3>
+
+            <div class="results-metrics">
+              <div class="metric-item">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <p id="resTotalTime">Tiempo total: --</p>
+              </div>
+              <div class="metric-item">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+                <p id="resEquivalence">Equivalencia: --</p>
+              </div>
+              <div class="metric-item">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <p id="resDaysToFinish">Días estimados: --</p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              id="btnDownloadCard"
+              class="btn-download"
+              onclick="downloadMangaCard()"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="btnDownloadText">Descargar Tarjeta para Redes</span>
+            </button>
+
+            <div class="social-share-bar">
+              <button
+                type="button"
+                id="btnShareWhatsApp"
+                class="btn-social btn-wa"
+                onclick="shareMangaOnSocial('whatsapp')"
+              >
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                id="btnShareTwitter"
+                class="btn-social btn-x"
+                onclick="shareMangaOnSocial('twitter')"
+              >
+                X / Twitter
+              </button>
+              <button
+                type="button"
+                id="btnShareFacebook"
+                class="btn-social btn-fb"
+                onclick="shareMangaOnSocial('facebook')"
+              >
+                Facebook
+              </button>
+              <button
+                type="button"
+                id="btnShareInstagram"
+                class="btn-social btn-ig"
+                onclick="shareMangaOnSocial('instagram')"
+              >
+                Instagram
+              </button>
+              <button
+                type="button"
+                id="btnCopyLink"
+                class="btn-social btn-copy"
+                onclick="shareMangaOnSocial('copy')"
+              >
+                Copiar Enlace
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Columna Editorial Lateral: Referencia de Publicación -->
+      <aside class="editorial-rail" aria-label="Guía de formatos de manga">
+        <section class="editorial-block">
+          <div class="section-heading">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+            <h2>Referencia por Formato</h2>
+          </div>
+
+          <ol class="ranking-list">
+            <li>
+              <strong>01</strong>
+              <span class="anime-title"
+                >Semanal (15–20 págs)<small
+                  >~7.5 min/cap · 9–11 caps/tomo</small
+                ></span
+              >
+            </li>
+            <li>
+              <strong>02</strong>
+              <span class="anime-title"
+                >Quincenal (25–35 págs)<small
+                  >~14 min/cap · 6–8 caps/tomo</small
+                ></span
+              >
+            </li>
+            <li>
+              <strong>03</strong>
+              <span class="anime-title"
+                >Mensual (40–60 págs)<small
+                  >~22 min/cap · 3–5 caps/tomo</small
+                ></span
+              >
+            </li>
+            <li>
+              <strong>04</strong>
+              <span class="anime-title"
+                >Tiras 4-koma (4–8 págs)<small
+                  >~2 min/cap · 13–25 caps/tomo</small
+                ></span
+              >
+            </li>
+            <li>
+              <strong>05</strong>
+              <span class="anime-title"
+                >One-shot / Especial (45–80+ págs)<small
+                  >~32 min/cap · Tomo único</small
+                ></span
+              >
+            </li>
+          </ol>
+        </section>
+
+        <section class="editorial-block">
+          <div class="section-heading">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h2>Ejemplos Populares</h2>
+          </div>
+
+          <p class="season-pill">Guía Rápida</p>
+
+          <ul class="release-timeline">
+            <li>
+              <time>Semanal</time>
+              <div>
+                <strong>One Piece, Chainsaw Man, JJK</strong>
+                <span>~10 capítulos por tomo recopilatorio</span>
+              </div>
+            </li>
+            <li>
+              <time>Quincenal</time>
+              <div>
+                <strong>Spy x Family, Dandadan, Kaiju No. 8</strong>
+                <span>~7 capítulos por tomo recopilatorio</span>
+              </div>
+            </li>
+            <li>
+              <time>Mensual</time>
+              <div>
+                <strong>Berserk, Vinland Saga, Attack on Titan</strong>
+                <span>~4 capítulos extensos por tomo</span>
+              </div>
+            </li>
+            <li>
+              <time>4-koma</time>
+              <div>
+                <strong>Bocchi the Rock!, K-On!</strong>
+                <span>~18 capítulos cortos por tomo</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Sección Editorial SEO & FAQ -->
+    <section
+      class="seo-editorial-section"
+      aria-label="Guía de lectura de manga"
+    >
+      <div class="editorial-header">
+        <span class="eyebrow-pill">Guía de lectura</span>
+        <h2>¿Por qué no todos los capítulos de manga duran lo mismo?</h2>
+        <p>
+          El ritmo de publicación de la revista japonesa determina la cantidad
+          de páginas por entrega y cuántos capítulos caben en un tomo tankōbon.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+            </svg>
+          </div>
+          <h3>Manga Semanal vs. Mensual</h3>
+          <p>
+            Un capítulo semanal (como <em>One Piece</em>) tiene entre
+            <strong>15 y 20 páginas</strong> y se lee en unos 7 minutos. En
+            cambio, un capítulo mensual (como <em>Vinland Saga</em>) tiene hasta
+            <strong>60 páginas</strong>, tomando más de 20 minutos.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3>Conversión exacta a Tomos</h3>
+          <p>
+            Un tomo estándar suele rondar las 180–200 páginas. Por eso un tomo
+            semanal reúne unos <strong>10 capítulos</strong>, mientras que uno
+            mensual agrupa solo <strong>4 capítulos</strong>.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              ></polygon>
+            </svg>
+          </div>
+          <h3>Rangos de Lector</h3>
+          <p>
+            Clasificamos tu maratón en 4 niveles según el volumen total:
+            <em>Lector Casual</em> (hasta 50 caps),
+            <em>Devorador de Tomos</em> (+50),
+            <em>Bibliotecario Otaku</em> (+150) y
+            <em>Sabio del Tankōbon</em> (+300 capítulos).
+          </p>
+        </article>
+      </div>
+
+      <div class="faq-box">
+        <h3>Preguntas Frecuentes</h3>
+        <details class="faq-item">
+          <summary>
+            ¿Cuánto tiempo se tarda en leer un capítulo de manga?
+          </summary>
+          <p>
+            Depende de su periodicidad: un capítulo semanal (15–20 páginas, como
+            <em>One Piece</em> o <em>Jujutsu Kaisen</em>) toma entre
+            <strong>5 y 10 minutos</strong>; uno quincenal (25–35 páginas) entre
+            <strong>10 y 18 minutos</strong>; uno mensual (40–60 páginas, como
+            <em>Berserk</em>) entre <strong>15 y 30 minutos</strong>; y una tira
+            4-koma entre <strong>1 y 3 minutos</strong>.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            ¿Cuántos capítulos tiene un tomo o volumen de manga?
+          </summary>
+          <p>
+            Un tomo recopilatorio estándar (tankōbon) ronda las 180–200 páginas:
+            en series semanales reúne de <strong>9 a 11 capítulos</strong>, en
+            quincenales de <strong>6 a 8 capítulos</strong>, en mensuales de
+            <strong>3 a 5 capítulos</strong> y en tiras 4-koma de
+            <strong>13 a 25 capítulos</strong>.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            ¿Qué hace la opción de "Lectura ágil / Mucha acción"?
+          </summary>
+          <p>
+            Descuenta un <strong>20% del tiempo estimado</strong> por capítulo,
+            ideal para mangas de peleas o deportes con escenas dinámicas de
+            doble página y menos bloques de diálogo.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Footer Semántico y Legal -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            ni tus cálculos en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Banner de Consentimiento de Cookies (Cumplimiento Legal / AdSense) -->
+    <div
+      id="cookieBanner"
+      class="cookie-banner"
+      role="region"
+      aria-label="Aviso de cookies"
+      hidden
+    >
+      <div class="cookie-content">
+        <p>
+          Utilizamos almacenamiento local y cookies propias o de terceros (como
+          Google AdSense) para mejorar tu experiencia y mostrar publicidad
+          relevante. Consulta nuestra
+          <a href="privacidad.html">Política de Privacidad</a>.
+        </p>
+        <button type="button" id="acceptCookiesBtn" class="btn-cookie-accept">
+          Aceptar
+        </button>
+      </div>
+    </div>
+
+    <!-- Librería html2canvas para generar la imagen -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="js/script.js"></script>
+    <script src="js/manga.js"></script>
+  </body>
+</html>

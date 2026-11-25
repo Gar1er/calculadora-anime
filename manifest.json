@@ -1,0 +1,19 @@
+{
+  "name": "Calculadora Anime — Calculadora de Maratones",
+  "short_name": "Calculadora Anime",
+  "description": "Calcula exactamente cuántas horas y días tardarás en terminar tu próximo maratón de anime y descarga tu pase otaku.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#1E1E24",
+  "theme_color": "#92140C",
+  "orientation": "portrait-primary",
+  "lang": "es-MX",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

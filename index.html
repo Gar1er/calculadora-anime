@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calculadora Anime — Calculadora de Maratones de Anime</title>
+    <meta
+      name="description"
+      content="Calcula exactamente cuántas horas y días tardarás en terminar tu próximo maratón de anime. Personaliza tu ritmo diario, resta openings y endings, y descarga tu pase otaku para compartir."
+    />
+    <meta
+      name="keywords"
+      content="calculadora de anime, maraton de anime, cuanto dura un anime, anime time, tiempo ver anime, calcular capitulos anime"
+    />
+    <meta name="author" content="Calculadora Anime" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/" />
+
+    <!-- Idiomas soportados dinámicamente -->
+    <link rel="alternate" hreflang="es" href="https://calculadoraanime.com/" />
+    <link rel="alternate" hreflang="en" href="https://calculadoraanime.com/" />
+    <link rel="alternate" hreflang="ja" href="https://calculadoraanime.com/" />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://calculadoraanime.com/"
+    />
+
+    <!-- Favicons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Calculadora Anime" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content="https://calculadoraanime.com/" />
+    <meta
+      property="og:title"
+      content="Calculadora Anime — Calculadora de Maratones de Anime"
+    />
+    <meta
+      property="og:description"
+      content="Calcula cuántas horas y días tardarás en completar cualquier anime, obtén tu rango otaku y descarga tu tarjeta personalizada para redes."
+    />
+    <meta
+      property="og:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Interfaz de Calculadora Anime - Calculadora y Rangos"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://calculadoraanime.com/" />
+    <meta
+      name="twitter:title"
+      content="Calculadora Anime — Calculadora de Maratones de Anime"
+    />
+    <meta
+      name="twitter:description"
+      content="Calcula cuántas horas y días tardarás en completar cualquier anime, obtén tu rango otaku y descarga tu tarjeta personalizada."
+    />
+    <meta
+      name="twitter:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+
+    <!-- Datos Estructurados Schema.org (JSON-LD: WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Calculadora Anime",
+          "alternateName": "Anime Time",
+          "url": "https://calculadoraanime.com/",
+          "description": "Calculadora interactiva gratuita para planificar maratones de anime, estimar fechas de finalización, descontar openings/endings y generar tarjetas compartibles.",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "All",
+          "browserRequirements": "Requires JavaScript. Requires HTML5.",
+          "inLanguage": ["es", "en", "ja"],
+          "offers": {
+            "@type": "Offer",
+            "price": "0",
+            "priceCurrency": "USD"
+          },
+          "featureList": [
+            "Cálculo exacto de horas y minutos por número de episodios",
+            "Estimación de fecha exacta de finalización según ritmo diario",
+            "Opción para descontar duración de Openings y Endings",
+            "Exportación de tarjeta de resultados en imagen PNG",
+            "Soporte multiidioma (Español, Inglés y Japonés)"
+          ]
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cuántas horas se tarda en ver un anime de 12 o 24 capítulos?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Una serie corta de 12 episodios toma exactamente 4 horas y 48 minutos (o 4 horas y 12 minutos saltando openings y endings). Una temporada de 24 episodios toma 9 horas y 36 minutos en formato completo."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Mis datos o búsquedas se guardan en algún servidor?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No. Todos los cálculos y la generación de tarjetas descargables se ejecutan al 100% de forma local en tu navegador mediante JavaScript. Ningún dato personal se envía a servidores externos."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo comparto mi tarjeta de maratón en Instagram o WhatsApp?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tras presionar Calcular Maratón, pulsa el botón Descargar Tarjeta para Redes para guardar la imagen PNG en tu galería, o usa los botones directos de WhatsApp, X y copiar enlace."
+              }
+            }
+          ]
+        }
+      ]
+    </script>
+
+    <!-- Tipografías y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <div class="header-controls">
+          <label for="langSelect" class="sr-only">Seleccionar idioma</label>
+          <div class="select-shell select-shell-mini">
+            <select
+              id="langSelect"
+              class="neu-select-mini"
+              aria-label="Seleccionar idioma"
+            >
+              <option value="es">Español (MX)</option>
+              <option value="en">English</option>
+              <option value="jp">日本語</option>
+            </select>
+            <svg
+              class="select-chevron"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <!-- Columna Principal: Hero + Calculadora Neumórfica -->
+      <section class="hero-calculator" aria-labelledby="mainHeading">
+        <div class="hero-intro">
+          <span class="eyebrow-pill">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 14"></polyline>
+            </svg>
+            Planificador de maratones
+          </span>
+          <h1 id="mainHeading">
+            Calcula cuánto tardarás en terminar tu próximo anime
+          </h1>
+          <p id="mainSubtitle" class="hero-subtitle">
+            Tu centro de control y cálculo otaku definitivo. Define tus
+            episodios, ritmo diario y descarga tu pase personalizado.
+          </p>
+        </div>
+
+        <section class="card-calculator" aria-label="Calculadora de Maratón">
+          <nav class="mode-tabs" aria-label="Cambiar modo de calculadora">
+            <a href="index.html" class="mode-tab active" aria-current="page">
+              Anime
+            </a>
+            <a href="manga.html" class="mode-tab"> Manga </a>
+          </nav>
+          <div class="calc-top-bar">
+            <div class="calc-title-group">
+              <h2 id="calcTitle">Anime Time</h2>
+              <p id="calcSubtitle">Calculadora &amp; Rangos</p>
+            </div>
+          </div>
+
+          <div class="calc-form-body">
+            <!-- Fila 1: Apodo opcional + Título del Anime -->
+            <div class="split-fields">
+              <div class="form-group">
+                <label id="labelUserField" for="userName">
+                  Tu apodo <span class="label-optional">(opcional)</span>
+                </label>
+                <div class="input-with-icon">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <input
+                    type="text"
+                    id="userName"
+                    placeholder="Ej. OtakuPro99, Carlos..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label id="labelAnimeField" for="animeName"
+                  >Nombre del anime</label
+                >
+                <div class="input-with-icon">
+                  <svg
+                    width="17"
+                    height="17"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="2"
+                      y="3"
+                      width="20"
+                      height="14"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <line x1="8" y1="21" x2="16" y2="21"></line>
+                    <line x1="12" y1="17" x2="12" y2="21"></line>
+                  </svg>
+                  <input
+                    type="text"
+                    id="animeName"
+                    placeholder="Ej. Naruto, Bleach..."
+                    autocomplete="off"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Fila 2: Número de Capítulos + Formato -->
+            <div class="split-fields">
+              <div class="form-group">
+                <label id="labelEpsField" for="episodeCount"
+                  >Número de capítulos</label
+                >
+                <div class="number-stepper">
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    aria-label="Restar un capítulo"
+                    onclick="
+                      const el = document.getElementById('episodeCount');
+                      el.value = Math.max(1, (parseInt(el.value, 10) || 1) - 1);
+                    "
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                  <input
+                    type="number"
+                    id="episodeCount"
+                    min="1"
+                    placeholder="Ej. 12, 24..."
+                  />
+                  <button
+                    type="button"
+                    class="stepper-btn"
+                    aria-label="Sumar un capítulo"
+                    onclick="
+                      const el = document.getElementById('episodeCount');
+                      el.value = (parseInt(el.value, 10) || 0) + 1;
+                    "
+                  >
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.4"
+                      stroke-linecap="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="12" y1="5" x2="12" y2="19"></line>
+                      <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label id="labelFormatField" for="episodeType"
+                  >Formato / Duración</label
+                >
+                <div class="select-shell">
+                  <select id="episodeType">
+                    <option value="24">Serie Estándar (24 min/cap)</option>
+                    <option value="12">Formato Corto (12 min/cap)</option>
+                    <option value="120">Película (120 min)</option>
+                  </select>
+                  <svg
+                    class="select-chevron"
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="#FFCF99"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Slider de Ritmo Diario -->
+            <div class="pacing-control">
+              <div class="pacing-label-row">
+                <label id="labelPacingField" for="pacingRange"
+                  >Capítulos por día que planeas ver</label
+                >
+                <output id="daysVal" for="pacingRange" class="pacing-badge"
+                  >5</output
+                >
+              </div>
+              <input
+                type="range"
+                id="pacingRange"
+                min="1"
+                max="25"
+                value="5"
+                oninput="
+                  document.getElementById('daysVal').innerText = this.value
+                "
+              />
+              <div class="range-scale" aria-hidden="true">
+                <span>1</span>
+                <span>5</span>
+                <span>10</span>
+                <span>15</span>
+                <span>20</span>
+                <span>25</span>
+              </div>
+            </div>
+
+            <!-- Checkbox Animado (Saltar Openings y Endings) -->
+            <label class="checkbox-card" for="skipOpenings">
+              <input type="checkbox" id="skipOpenings" />
+              <span class="custom-checkbox" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFF8F0"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline
+                    class="check-stroke"
+                    points="20 6 9 17 4 12"
+                  ></polyline>
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <strong id="labelSkip"
+                  >Saltar Openings y Endings (-3 min por cap)</strong
+                >
+                <small id="labelSkipSub"
+                  >Optimiza la duración real de cada episodio</small
+                >
+              </span>
+            </label>
+
+            <button
+              type="button"
+              id="btnCalculateMain"
+              class="btn-calculate"
+              onclick="calculateAnime()"
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              <span id="btnCalculateText">Calcular Maratón</span>
+            </button>
+          </div>
+
+          <!-- Sección de Resultados / Tarjeta Exportable -->
+          <div id="resultsArea" class="results-box" aria-live="polite">
+            <div class="results-card-header">
+              <span class="card-brand-tag"
+                >Calculadora Anime // Pase Otaku</span
+              >
+              <span id="resBadge" class="badge">Rango: --</span>
+            </div>
+
+            <h3 id="resTitle" class="pass-title">Resumen del Maratón</h3>
+
+            <div class="results-metrics">
+              <div class="metric-item">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <p id="resTotalTime">Tiempo total: --</p>
+              </div>
+              <div class="metric-item">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFCF99"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <p id="resDaysToFinish">Días estimados: --</p>
+              </div>
+            </div>
+
+            <!-- Botón para descargar la tarjeta como imagen -->
+            <button
+              type="button"
+              id="btnDownloadCard"
+              class="btn-download"
+              onclick="downloadResultCard()"
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span id="btnDownloadText">Descargar Tarjeta para Redes</span>
+            </button>
+
+            <!-- Contenedor de Botones para Compartir en Redes -->
+            <div class="social-share-bar">
+              <button
+                type="button"
+                id="btnShareWhatsApp"
+                class="btn-social btn-wa"
+                onclick="shareOnSocial('whatsapp')"
+              >
+                WhatsApp
+              </button>
+              <button
+                type="button"
+                id="btnShareTwitter"
+                class="btn-social btn-x"
+                onclick="shareOnSocial('twitter')"
+              >
+                X / Twitter
+              </button>
+              <button
+                type="button"
+                id="btnShareFacebook"
+                class="btn-social btn-fb"
+                onclick="shareOnSocial('facebook')"
+              >
+                Facebook
+              </button>
+              <button
+                type="button"
+                id="btnShareInstagram"
+                class="btn-social btn-ig"
+                onclick="shareOnSocial('instagram')"
+              >
+                Instagram
+              </button>
+              <button
+                type="button"
+                id="btnCopyLink"
+                class="btn-social btn-copy"
+                onclick="shareOnSocial('copy')"
+              >
+                Copiar Enlace
+              </button>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- Columna Editorial Lateral: Top Semanal + Próximos Estrenos -->
+      <aside class="editorial-rail" aria-label="Tendencias y próximos estrenos">
+        <!-- Widget Top Semanal -->
+        <section
+          class="editorial-block widget-ranking"
+          aria-label="Top Semanal"
+        >
+          <div class="section-heading">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
+              ></path>
+            </svg>
+            <h2 id="topWeeklyHeading">Top Semanal</h2>
+            <span class="live-indicator">En vivo</span>
+          </div>
+
+          <ol class="ranking-list" id="liveRankingList">
+            <li>
+              <strong>01</strong>
+              <span class="anime-title"
+                >Jujutsu Kaisen <small>(Temporada Actual)</small></span
+              >
+            </li>
+            <li>
+              <strong>02</strong>
+              <span class="anime-title"
+                >One Piece <small>(Arco Final)</small></span
+              >
+            </li>
+            <li>
+              <strong>03</strong>
+              <span class="anime-title"
+                >Solo Leveling <small>(Emisión)</small></span
+              >
+            </li>
+            <li>
+              <strong>04</strong>
+              <span class="anime-title">Dandadan</span>
+            </li>
+            <li>
+              <strong>05</strong>
+              <span class="anime-title">Bleach: TYBW</span>
+            </li>
+          </ol>
+        </section>
+
+        <!-- Widget Próximos Estrenos -->
+        <section
+          class="editorial-block widget-upcoming"
+          aria-label="Próximos Estrenos"
+        >
+          <div class="section-heading">
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <h2 id="upcomingHeading">Próximos Estrenos</h2>
+          </div>
+
+          <p id="seasonPill" class="season-pill">Temporada Otoño</p>
+
+          <ul class="release-timeline" id="liveReleasesList">
+            <li>
+              <time datetime="2026-10-12">12/10/26</time>
+              <div>
+                <strong>Chainsaw Man</strong>
+                <span>Película Arco de Reze</span>
+              </div>
+            </li>
+            <li>
+              <time datetime="2026-10-15">15/10/26</time>
+              <div>
+                <strong>Bleach TYBW</strong>
+                <span>Nueva entrega</span>
+              </div>
+            </li>
+            <li>
+              <time datetime="2026-10-20">20/10/26</time>
+              <div>
+                <strong>Spy x Family</strong>
+                <span>Nueva temporada</span>
+              </div>
+            </li>
+            <li>
+              <time datetime="2026-10-25">25/10/26</time>
+              <div>
+                <strong>Dr. Stone</strong>
+                <span>Temporada final</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <!-- Sección Editorial e Informativa (SEO & AdSense Content) -->
+    <section
+      class="seo-editorial-section"
+      aria-label="Guía y Preguntas Frecuentes"
+    >
+      <div class="editorial-header">
+        <span class="eyebrow-pill">Guía de planificación</span>
+        <h2>¿Cómo calcular el tiempo real de un maratón de anime?</h2>
+        <p>
+          Planificar una serie larga requiere conocer la duración neta por
+          episodio, el impacto de las secuencias de apertura y tu ritmo
+          constante de visualización diaria.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <h3>Duración estándar vs. Tiempo neto</h3>
+          <p>
+            Un episodio estándar de anime televisivo dura aproximadamente
+            <strong>24 minutos</strong>. Sin embargo, si descuentas el Opening
+            (90 segundos) y el Ending (90 segundos), el contenido narrativo real
+            se reduce a <strong>21 minutos</strong>, ahorrando 1 hora cada 20
+            capítulos vistos.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3>Ritmo sostenible sin fatiga</h3>
+          <p>
+            Ver entre <strong>3 y 5 episodios diarios</strong> equivale a 1.5 a
+            2 horas al día, permitiendo completar una temporada clásica de 24
+            capítulos en menos de una semana sin descuidar tus actividades
+            diarias.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"
+              ></polygon>
+            </svg>
+          </div>
+          <h3>Sistema de Rangos Otaku</h3>
+          <p>
+            Nuestro motor clasifica tu maratón en 4 niveles según la magnitud de
+            la obra:
+            <em>Principiante de Shonen</em> (hasta 50 caps),
+            <em>Maratonista Experto</em> (+50), <em>Otaku Legendario</em> (+150)
+            y <em>Dios del Anime y el Ocio</em> (+300 episodios).
+          </p>
+        </article>
+      </div>
+
+      <div class="faq-box">
+        <h3>Preguntas Frecuentes</h3>
+        <details class="faq-item">
+          <summary>
+            ¿Cuántas horas se tarda en ver un anime de 12 o 24 capítulos?
+          </summary>
+          <p>
+            Una serie corta de 12 episodios toma exactamente
+            <strong>4 horas y 48 minutos</strong>
+            (o 4 horas y 12 minutos saltando openings y endings). Una temporada
+            de 24 episodios toma
+            <strong>9 horas y 36 minutos</strong> en formato completo.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            ¿Mis datos o búsquedas se guardan en algún servidor?
+          </summary>
+          <p>
+            No. Todos los cálculos y la generación de tarjetas descargables se
+            ejecutan al 100% de forma local en tu navegador mediante JavaScript.
+            Ningún dato personal se envía a servidores externos.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            ¿Cómo comparto mi tarjeta de maratón en Instagram o WhatsApp?
+          </summary>
+          <p>
+            Tras presionar "Calcular Maratón", pulsa el botón
+            <strong>"Descargar Tarjeta para Redes"</strong> para guardar la
+            imagen PNG en tu galería, o usa los botones directos de WhatsApp, X
+            y copiar enlace.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Footer Semántico y Legal -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            ni tus cálculos en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <!-- Banner de Consentimiento de Cookies (Cumplimiento Legal / AdSense) -->
+    <div
+      id="cookieBanner"
+      class="cookie-banner"
+      role="region"
+      aria-label="Aviso de cookies"
+      hidden
+    >
+      <div class="cookie-content">
+        <p>
+          Utilizamos almacenamiento local y cookies propias o de terceros (como
+          Google AdSense) para mejorar tu experiencia y mostrar publicidad
+          relevante. Consulta nuestra
+          <a href="privacidad.html">Política de Privacidad</a>.
+        </p>
+        <button type="button" id="acceptCookiesBtn" class="btn-cookie-accept">
+          Aceptar
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenedor Cloudflare Turnstile Anti-Bots -->
+    <div
+      id="turnstileContainer"
+      style="position: fixed; bottom: 16px; right: 16px; z-index: 999"
+    ></div>
+
+    <!-- Librerías y Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script
+      src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"
+      async
+      defer
+    ></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js"></script>
+    <script src="js/anime.js"></script>
+    <script src="js/voting.js"></script>
+  </body>
+</html>
