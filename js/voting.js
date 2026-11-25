@@ -1,13 +1,34 @@
+// ==========================================
+// CALCULADORA ANIME - RANKING INTERACTIVO & ESTRENOS
+// ==========================================
+
+const PUBLIC_SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
+const PUBLIC_SUPABASE_KEY = "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGR8WUuwSjQGrClQ";
-const STORAGE_KEY = "ca_daily_vote";
+
+const publicSupabase = window.supabase.createClient(
+  PUBLIC_SUPABASE_URL,
+  PUBLIC_SUPABASE_KEY,
+);
+
+let pendingVoteAnimeId = null;
 
 function getTodayKey() {
   return new Date().toISOString().slice(0, 10); // YYYY-MM-DD (UTC)
 }
 
-function getTodayVote() {
+function getDeviceId() {
+  let id = localStorage.getItem("apt_device_id");
+  if (!id) {
+    id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+    localStorage.setItem("apt_device_id", id);
+  }
+  return id;
+}
+
+function getTodayVotedAnimeId() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    const saved = JSON.parse(localStorage.getItem("apt_daily_vote") || "null");
     if (saved && saved.date === getTodayKey()) {
       return saved.animeId;
     }
@@ -19,50 +40,102 @@ function getTodayVote() {
 
 function saveTodayVote(animeId) {
   localStorage.setItem(
-    STORAGE_KEY,
+    "apt_daily_vote",
     JSON.stringify({ date: getTodayKey(), animeId }),
   );
 }
 
-function getTurnstileToken() {
-  return new Promise((resolve, reject) => {
-    if (!TURNSTILE_SITE_KEY || TURNSTILE_SITE_KEY.includes("PEGA_AQUI")) {
-      reject(new Error("Configura tu TURNSTILE_SITE_KEY en js/voting.js."));
-      return;
-    }
-    if (typeof turnstile === "undefined") {
-      reject(
-        new Error("El módulo anti-bot aún está cargando. Intenta de nuevo."),
-      );
-      return;
-    }
+// Cargar Top Semanal en index.html
+async function loadLiveWeeklyRanking() {
+  const listEl = document.getElementById("liveRankingList");
+  if (!listEl) return;
 
-    let container = document.getElementById("turnstile-hidden-box");
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "turnstile-hidden-box";
-      container.style.display = "none";
-      document.body.appendChild(container);
-    }
-    container.innerHTML = "";
+  const { data, error } = await publicSupabase
+    .from("weekly_ranking")
+    .select("id, title, subtitle, votes")
+    .eq("is_active", true)
+    .order("votes", { ascending: false })
+    .limit(10);
 
-    const widgetId = turnstile.render(container, {
-      sitekey: TURNSTILE_SITE_KEY,
-      callback: (token) => {
-        turnstile.remove(widgetId);
-        resolve(token);
-      },
-      "error-callback": () => {
-        turnstile.remove(widgetId);
-        reject(new Error("No se pudo completar la verificación anti-bot."));
-      },
-    });
+  if (error || !data || !data.length) return;
+
+  const votedTodayId = getTodayVotedAnimeId();
+  listEl.innerHTML = "";
+
+  data.forEach((anime, idx) => {
+    const num = String(idx + 1).padStart(2, "0");
+    const isMyVoteToday = votedTodayId === anime.id;
+    const isLockedToday = Boolean(votedTodayId && !isMyVoteToday);
+
+    const li = document.createElement("li");
+    li.style.justifyContent = "space-between";
+
+    const btnTitle = isMyVoteToday
+      ? "Ya votaste por este anime hoy"
+      : isLockedToday
+        ? "Ya usaste tu voto diario. Vuelve mañana."
+        : "Votar por este anime";
+
+    li.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+        <strong>${num}</strong>
+        <span class="anime-title">
+          ${escapeHtmlPublic(anime.title)}
+          ${anime.subtitle ? `<small>(${escapeHtmlPublic(anime.subtitle)})</small>` : ""}
+        </span>
+      </div>
+      <button
+        type="button"
+        class="vote-pill-btn ${isMyVoteToday ? "voted" : ""}"
+        ${isMyVoteToday ? "disabled" : ""}
+        style="${isLockedToday ? "opacity:0.45;cursor:not-allowed;" : ""}"
+        onclick="startVoteFlow('${anime.id}')"
+        title="${btnTitle}"
+      >
+        ▲ <span>${anime.votes}</span>
+      </button>
+    `;
+    listEl.appendChild(li);
   });
 }
 
-window.handleAnimeVote = async function (animeId, buttonEl) {
-  const votedTodayId = getTodayVote();
+// Cargar Próximos Estrenos en index.html
+async function loadLiveUpcomingReleases() {
+  const listEl = document.getElementById("liveReleasesList");
+  const seasonEl = document.getElementById("seasonPill");
+  if (!listEl) return;
 
+  const { data, error } = await publicSupabase
+    .from("upcoming_releases")
+    .select("title, subtitle, release_date, season_title")
+    .order("release_date", { ascending: true })
+    .limit(6);
+
+  if (error || !data || !data.length) return;
+
+  if (seasonEl && data[0].season_title) {
+    seasonEl.innerText = data[0].season_title;
+  }
+
+  listEl.innerHTML = "";
+  data.forEach((rel) => {
+    const [y, m, d] = rel.release_date.split("-");
+    const formattedDate = `${d}/${m}/${y.slice(2)}`;
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <time datetime="${rel.release_date}">${formattedDate}</time>
+      <div>
+        <strong>${escapeHtmlPublic(rel.title)}</strong>
+        <span>${escapeHtmlPublic(rel.subtitle)}</span>
+      </div>
+    `;
+    listEl.appendChild(li);
+  });
+}
+
+// Flujo de votación protegido con Cloudflare Turnstile (1 voto diario global)
+function startVoteFlow(animeId) {
+  const votedTodayId = getTodayVotedAnimeId();
   if (votedTodayId) {
     alert(
       votedTodayId === animeId
@@ -72,55 +145,63 @@ window.handleAnimeVote = async function (animeId, buttonEl) {
     return;
   }
 
-  buttonEl.disabled = true;
-  buttonEl.style.opacity = "0.6";
+  pendingVoteAnimeId = animeId;
 
+  if (!window.turnstile || TURNSTILE_SITE_KEY.startsWith("PEGA_AQUI")) {
+    alert(
+      "Configura tu TURNSTILE_SITE_KEY para activar los votos en producción.",
+    );
+    return;
+  }
+
+  const container = document.getElementById("turnstileContainer");
+  container.innerHTML = "";
+  window.turnstile.render("#turnstileContainer", {
+    sitekey: TURNSTILE_SITE_KEY,
+    callback: async (token) => {
+      await submitVoteToBackend(pendingVoteAnimeId, token);
+    },
+  });
+}
+
+async function submitVoteToBackend(animeId, turnstileToken) {
   try {
-    const turnstileToken = await getTurnstileToken();
-
     const res = await fetch("/api/vote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ animeId, turnstileToken }),
+      body: JSON.stringify({
+        animeId,
+        turnstileToken,
+        deviceId: getDeviceId(),
+      }),
     });
 
-    const data = await res.json();
-
+    const result = await res.json();
     if (!res.ok) {
       if (res.status === 409) {
         saveTodayVote(animeId);
-        syncVoteButtonsState();
+        loadLiveWeeklyRanking();
       }
-      alert(data.error || "No se pudo registrar tu voto.");
+      alert(result.error || "No se pudo registrar tu voto.");
       return;
     }
 
     saveTodayVote(animeId);
-
-    const countEl = buttonEl.querySelector(".vote-count");
-    if (countEl && typeof data.votes === "number") {
-      countEl.textContent = data.votes;
-    }
-
-    syncVoteButtonsState();
-  } catch (err) {
-    alert(err.message || "Error de conexión al votar.");
-  } finally {
-    buttonEl.disabled = false;
-    buttonEl.style.opacity = "1";
+    loadLiveWeeklyRanking();
+  } catch {
+    alert("Error de conexión al enviar tu voto.");
   }
-};
-
-function syncVoteButtonsState() {
-  const votedTodayId = getTodayVote();
-  document.querySelectorAll("[data-vote-id]").forEach((btn) => {
-    const id = btn.getAttribute("data-vote-id");
-    btn.classList.toggle("voted", votedTodayId === id);
-    btn.classList.toggle(
-      "vote-locked",
-      Boolean(votedTodayId && votedTodayId !== id),
-    );
-  });
 }
 
-document.addEventListener("DOMContentLoaded", syncVoteButtonsState);
+function escapeHtmlPublic(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  loadLiveWeeklyRanking();
+  loadLiveUpcomingReleases();
+});
