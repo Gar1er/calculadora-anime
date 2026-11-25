@@ -1,81 +1,74 @@
-// functions/api/vote.js
 export async function onRequestPost(context) {
   const { request, env } = context;
 
   try {
-    const { animeId, turnstileToken, deviceId } = await request.json();
+    const body = await request.json();
+    const { animeId, turnstileToken } = body;
 
     if (!animeId || !turnstileToken) {
-      return new Response(JSON.stringify({ error: "Datos incompletos." }), {
-        status: 400,
-        headers: { "Content-Type": "application/json" },
-      });
+      return new Response(
+        JSON.stringify({ error: "Faltan datos requeridos." }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        },
+      );
     }
 
-    // 1. Verificar token anti-bots con Cloudflare Turnstile
-    const clientIp = request.headers.get("CF-Connecting-IP") || "";
-    const verifyRes = await fetch(
-      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          secret: env.TURNSTILE_SECRET_KEY,
-          response: turnstileToken,
-          remoteip: clientIp,
-        }),
-      },
-    );
+    const ip = request.headers.get("CF-Connecting-IP") || "0.0.0.0";
 
-    const verifyData = await verifyRes.json();
-    if (!verifyData.success) {
+    // 1. Validar token con Cloudflare Turnstile
+    const formData = new FormData();
+    formData.append("secret", env.TURNSTILE_SECRET_KEY);
+    formData.append("response", turnstileToken);
+    formData.append("remoteip", ip);
+
+    const turnstileRes = await fetch(
+      "https://challenges.cloudflare.com/turnstile/v0/siteverify",
+      { method: "POST", body: formData },
+    );
+    const turnstileData = await turnstileRes.json();
+
+    if (!turnstileData.success) {
       return new Response(
-        JSON.stringify({ error: "Verificación anti-bots fallida." }),
+        JSON.stringify({ error: "Verificación anti-bot fallida." }),
         { status: 403, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // 2. Huella única por semana (IP + deviceId + año-semana)
-    const now = new Date();
-    const weekNumber = Math.ceil(
-      ((now - new Date(now.getFullYear(), 0, 1)) / 86400000 + 1) / 7,
-    );
-    const weekKey = `${now.getFullYear()}-W${weekNumber}`;
-
-    const encoder = new TextEncoder();
-    const hashBuffer = await crypto.subtle.digest(
-      "SHA-256",
-      encoder.encode(`${clientIp || "unknown"}:${deviceId || "anon"}`),
-    );
-    const voterHash = Array.from(new Uint8Array(hashBuffer))
+    // 2. Generar hash anónimo de IP + llave diaria global (YYYY-MM-DD)
+    const msgBuffer = new TextEncoder().encode(ip + "_calculadora_anime_salt");
+    const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
+    const ipHash = Array.from(new Uint8Array(hashBuffer))
       .map((b) => b.toString(16).padStart(2, "0"))
       .join("");
 
+    const dayKey = new Date().toISOString().slice(0, 10); // Ej. "2026-11-25"
+    const voteKey = `${ipHash}_${dayKey}`;
+
     const supabaseHeaders = {
-      "Content-Type": "application/json",
       apikey: env.SUPABASE_SERVICE_ROLE_KEY,
       Authorization: `Bearer ${env.SUPABASE_SERVICE_ROLE_KEY}`,
+      "Content-Type": "application/json",
     };
 
-    // 3. Registrar en vote_logs via REST API (falla con 409 si ya votó esta semana)
+    // 3. Registrar voto único global del día en vote_logs
     const logRes = await fetch(`${env.SUPABASE_URL}/rest/v1/vote_logs`, {
       method: "POST",
       headers: { ...supabaseHeaders, Prefer: "return=minimal" },
-      body: JSON.stringify({
-        anime_id: animeId,
-        voter_hash: voterHash,
-        week_key: weekKey,
-      }),
+      body: JSON.stringify({ vote_key: voteKey, anime_id: animeId }),
     });
 
     if (!logRes.ok) {
       return new Response(
-        JSON.stringify({ error: "Ya votaste por este anime esta semana." }),
+        JSON.stringify({
+          error: "Ya usaste tu voto diario. Vuelve mañana para votar de nuevo.",
+        }),
         { status: 409, headers: { "Content-Type": "application/json" } },
       );
     }
 
-    // 4. Obtener votos actuales en weekly_ranking
+    // 4. Obtener votos actuales del anime en weekly_ranking
     const getRes = await fetch(
       `${env.SUPABASE_URL}/rest/v1/weekly_ranking?id=eq.${encodeURIComponent(animeId)}&select=votes`,
       { headers: supabaseHeaders },
@@ -83,7 +76,7 @@ export async function onRequestPost(context) {
     const rows = await getRes.json();
     const newVotes = (rows?.[0]?.votes || 0) + 1;
 
-    // 5. Actualizar contador de votos
+    // 5. Actualizar contador semanal en weekly_ranking
     await fetch(
       `${env.SUPABASE_URL}/rest/v1/weekly_ranking?id=eq.${encodeURIComponent(animeId)}`,
       {
@@ -99,7 +92,7 @@ export async function onRequestPost(context) {
     });
   } catch (err) {
     return new Response(
-      JSON.stringify({ error: `Error: ${err.message || err}` }),
+      JSON.stringify({ error: `Detalle: ${err.message || err}` }),
       { status: 500, headers: { "Content-Type": "application/json" } },
     );
   }
