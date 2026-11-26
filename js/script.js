@@ -2,12 +2,60 @@
 // Calculadora Anime - NÚCLEO COMPARTIDO
 // ==========================================
 
-// Configuración centralizada de donaciones voluntarias con PayPal
+// Configuración centralizada de donaciones voluntarias (Ko-fi / PayPal)
 const PAYPAL_DONATION_CONFIG = {
-  donationUrl: "https://www.paypal.com/donate/?hosted_button_id=JFBZ85XH85AE8",
+  donationUrl: "https://ko-fi.com/calculadoraanime", // <-- Pon aquí tu usuario exacto de Ko-fi
   pendingMessage:
-    "El enlace oficial de donaciones con PayPal se habilitará muy pronto. ¡Gracias por querer apoyar CalculadoraAnime!",
+    "El enlace oficial de apoyo se habilitará muy pronto. ¡Gracias por querer apoyar CalculadoraAnime!",
 };
+
+let supportRevealTimer = null;
+
+// Revela la tarjeta de donación después de mostrar resultados válidos (sin duplicar)
+function revealSupportCard(cardId) {
+  const card = document.getElementById(cardId);
+  if (!card) return;
+
+  if (supportRevealTimer) {
+    clearTimeout(supportRevealTimer);
+    supportRevealTimer = null;
+  }
+
+  supportRevealTimer = setTimeout(() => {
+    card.hidden = false;
+    card.classList.remove("is-revealed");
+    void card.offsetWidth;
+    card.classList.add("is-revealed");
+  }, 320);
+}
+
+// Vincula todos los botones y enlaces de apoyo con la configuración centralizada
+function initPayPalDonationLinks() {
+  const donateTriggers = document.querySelectorAll(".js-paypal-donate-btn");
+  if (!donateTriggers.length) return;
+
+  const isConfigured =
+    PAYPAL_DONATION_CONFIG.donationUrl &&
+    PAYPAL_DONATION_CONFIG.donationUrl !== "PLACEHOLDER_PAYPAL_DONATION_URL" &&
+    /^https:\/\/(www\.)?(ko-fi\.com|paypal\.(com|me))\//i.test(
+      PAYPAL_DONATION_CONFIG.donationUrl,
+    );
+
+  donateTriggers.forEach((el) => {
+    if (isConfigured) {
+      el.setAttribute("href", PAYPAL_DONATION_CONFIG.donationUrl);
+      el.setAttribute("target", "_blank");
+      el.setAttribute("rel", "noopener noreferrer nofollow");
+    } else {
+      el.setAttribute("href", "#paypal-config-pending");
+      el.removeAttribute("target");
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        alert(PAYPAL_DONATION_CONFIG.pendingMessage);
+      });
+    }
+  });
+}
 
 let supportRevealTimer = null;
 
