@@ -360,6 +360,10 @@ function calculateAnime() {
   if (rankWrapper) rankWrapper.classList.add("rank-ignite");
 
   animateTimeCounter(hours, minutes);
+
+  if (typeof revealSupportCard === "function") {
+    revealSupportCard("supportCardAnime");
+  }
 }
 
 function downloadResultCard() {

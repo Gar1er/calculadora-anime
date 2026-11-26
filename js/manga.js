@@ -468,6 +468,10 @@ function calculateManga() {
   if (rankWrapper) rankWrapper.classList.add("rank-reveal");
 
   animateMangaTimeCounter(hours, minutes);
+
+  if (typeof revealSupportCard === "function") {
+    revealSupportCard("supportCardManga");
+  }
 }
 
 function downloadMangaCard() {

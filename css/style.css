@@ -2838,3 +2838,371 @@ input[type="range"]:focus-visible {
     transition: none !important;
   }
 }
+
+/* =========================================================
+   SISTEMA DE DONACIONES VOLUNTARIAS — CALCULADORA ANIME
+   ========================================================= */
+
+/* Enlace discreto en barra de navegación superior */
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.nav-support-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #202735;
+  border: 1px solid rgba(23, 105, 255, 0.35);
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    transform 0.18s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.nav-support-link svg {
+  color: #ff572b;
+  flex-shrink: 0;
+}
+
+.nav-support-link:hover {
+  transform: translateY(-1px);
+  background: #102b50;
+  border-color: #ff572b;
+  box-shadow: 0 4px 14px rgba(255, 87, 43, 0.24);
+}
+
+.nav-support-link:active {
+  transform: scale(0.97);
+}
+
+/* Enlace permanente en el pie de página */
+.footer-support-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff !important;
+  font-weight: 600;
+  transition: color 0.2s ease;
+}
+
+.footer-support-link svg {
+  color: #ff572b;
+}
+
+.footer-support-link:hover {
+  color: #ff572b !important;
+}
+
+/* Tarjeta compacta de apoyo en resultados */
+.support-reward-card {
+  --sup-bg: #171a22;
+  --sup-surface: #202735;
+  --sup-orange: #ff572b;
+  --sup-blue: #1769ff;
+  --sup-navy: #102b50;
+  --sup-text: #ffffff;
+  --sup-muted: #aab4c5;
+
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 4px;
+  padding: 18px 18px 16px;
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      circle at 10% 12%,
+      rgba(23, 105, 255, 0.22) 0%,
+      transparent 52%
+    ),
+    radial-gradient(
+      circle at 92% 88%,
+      rgba(255, 87, 43, 0.2) 0%,
+      transparent 52%
+    ),
+    linear-gradient(145deg, var(--sup-navy) 0%, var(--sup-surface) 100%);
+  border: 1px solid rgba(23, 105, 255, 0.45);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.36),
+    0 0 20px rgba(23, 105, 255, 0.16);
+  color: var(--sup-text);
+  overflow: hidden;
+  transition:
+    transform 0.24s ease,
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+/* Variante adaptada a Manga Time (mayor dominio azul eléctrico) */
+.support-reward-card.support-manga-theme {
+  background:
+    radial-gradient(
+      circle at 14% 10%,
+      rgba(23, 105, 255, 0.3) 0%,
+      transparent 56%
+    ),
+    radial-gradient(
+      circle at 92% 90%,
+      rgba(255, 87, 43, 0.14) 0%,
+      transparent 48%
+    ),
+    linear-gradient(155deg, #102b50 0%, #171a22 55%, #202735 100%);
+  border-color: rgba(23, 105, 255, 0.6);
+}
+
+.support-reward-card[hidden] {
+  display: none !important;
+}
+
+/* Borde superior degradado azul -> naranja */
+.support-reward-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--sup-blue), var(--sup-orange));
+}
+
+/* Iluminación animada en el contorno */
+.support-reward-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 87, 43, 0.45);
+  pointer-events: none;
+  animation: supportBorderGlow 4.5s ease-in-out infinite;
+}
+
+.support-reward-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 87, 43, 0.65);
+  box-shadow:
+    0 16px 34px rgba(0, 0, 0, 0.44),
+    0 0 24px rgba(23, 105, 255, 0.25),
+    0 0 18px rgba(255, 87, 43, 0.18);
+}
+
+.support-reward-card.is-revealed {
+  animation: supportCardEnter 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.support-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.support-icon-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: linear-gradient(
+    135deg,
+    rgba(23, 105, 255, 0.28),
+    rgba(255, 87, 43, 0.28)
+  );
+  border: 1px solid rgba(255, 87, 43, 0.55);
+  color: var(--sup-orange);
+  box-shadow: 0 0 16px rgba(255, 87, 43, 0.28);
+  flex-shrink: 0;
+}
+
+.support-reward-card.is-revealed .support-icon-badge {
+  animation: supportIconPulse 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.15s
+    backwards;
+}
+
+.support-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.support-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--sup-orange);
+  text-transform: uppercase;
+}
+
+.support-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--sup-text);
+  line-height: 1.25;
+}
+
+.support-description {
+  margin: 0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--sup-muted);
+}
+
+.support-cta-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+/* Botón principal PayPal con destello luminoso al hover */
+.btn-paypal-support {
+  position: relative;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 18px;
+  border-radius: 11px;
+  background: linear-gradient(90deg, #1769ff 0%, #ff572b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    0 8px 20px rgba(23, 105, 255, 0.32),
+    0 4px 14px rgba(255, 87, 43, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.2s ease;
+}
+
+.btn-paypal-support::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+}
+
+.btn-paypal-support:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.07);
+  box-shadow:
+    0 12px 26px rgba(23, 105, 255, 0.45),
+    0 6px 18px rgba(255, 87, 43, 0.36);
+}
+
+.btn-paypal-support:hover::before {
+  left: 145%;
+}
+
+.btn-paypal-support:active {
+  transform: scale(0.97);
+}
+
+.support-meta-note {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.69rem;
+  color: var(--sup-muted);
+  text-align: center;
+}
+
+.support-sub-note {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.78rem;
+  color: #ffffff;
+  opacity: 0.88;
+  text-align: center;
+}
+
+@keyframes supportCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes supportIconPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes supportBorderGlow {
+  0%,
+  100% {
+    opacity: 0.28;
+  }
+  50% {
+    opacity: 0.82;
+  }
+}
+
+@media (max-width: 520px) {
+  .nav-support-link {
+    padding: 6px 10px;
+    font-size: 0.78rem;
+  }
+
+  .support-reward-card {
+    padding: 16px 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-reward-card,
+  .support-reward-card::after,
+  .support-reward-card.is-revealed,
+  .support-reward-card.is-revealed .support-icon-badge,
+  .btn-paypal-support,
+  .btn-paypal-support::before,
+  .nav-support-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
