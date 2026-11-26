@@ -288,6 +288,7 @@
                   <input
                     type="text"
                     id="userName"
+                    maxlength="20"
                     placeholder="Ej. LectorOtaku, Carlos..."
                     autocomplete="off"
                   />
@@ -316,6 +317,7 @@
                   <input
                     type="text"
                     id="mangaName"
+                    maxlength="60"
                     placeholder="Ej. Berserk, One Piece..."
                     autocomplete="off"
                   />
@@ -354,6 +356,7 @@
                     type="number"
                     id="mangaCount"
                     min="1"
+                    max="50000"
                     placeholder="Ej. 10, 100..."
                   />
                   <button
@@ -362,7 +365,10 @@
                     aria-label="Sumar uno"
                     onclick="
                       const el = document.getElementById('mangaCount');
-                      el.value = (parseInt(el.value, 10) || 0) + 1;
+                      el.value = Math.min(
+                        50000,
+                        (parseInt(el.value, 10) || 0) + 1,
+                      );
                     "
                   >
                     <svg

@@ -124,8 +124,14 @@ const mangaTranslations = {
 
 function calculateManga() {
   const lang = document.getElementById("langSelect").value;
-  const userAlias = document.getElementById("userName").value.trim();
-  const mangaInput = document.getElementById("mangaName").value.trim();
+  const userAlias = document
+    .getElementById("userName")
+    .value.trim()
+    .slice(0, 20);
+  const mangaInput = document
+    .getElementById("mangaName")
+    .value.trim()
+    .slice(0, 60);
   const mangaName =
     mangaInput ||
     (lang === "en"
@@ -134,7 +140,13 @@ function calculateManga() {
         ? "あなたの漫画"
         : "Tu manga");
 
-  const rawCount = parseInt(document.getElementById("mangaCount").value, 10);
+  const mangaCountEl = document.getElementById("mangaCount");
+  let rawCount = parseInt(mangaCountEl.value, 10);
+  if (rawCount > 50000) {
+    rawCount = 50000;
+    mangaCountEl.value = 50000;
+  }
+
   const unit = document.getElementById("mangaUnit").value;
   const pubKey = document.getElementById("pubType").value;
   const chapsPerDay = parseInt(
@@ -264,6 +276,13 @@ function shareMangaOnSocial(platform) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const mangaCountInput = document.getElementById("mangaCount");
+  if (mangaCountInput) {
+    mangaCountInput.addEventListener("input", () => {
+      if (Number(mangaCountInput.value) > 50000) mangaCountInput.value = 50000;
+    });
+  }
+
   const langSelect = document.getElementById("langSelect");
   if (!langSelect) return;
 

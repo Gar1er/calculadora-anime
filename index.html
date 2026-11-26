@@ -267,6 +267,7 @@
                   <input
                     type="text"
                     id="userName"
+                    maxlength="20"
                     placeholder="Ej. OtakuPro99, Carlos..."
                     autocomplete="off"
                   />
@@ -303,6 +304,7 @@
                   <input
                     type="text"
                     id="animeName"
+                    maxlength="60"
                     placeholder="Ej. Naruto, Bleach..."
                     autocomplete="off"
                   />
@@ -343,6 +345,7 @@
                     type="number"
                     id="episodeCount"
                     min="1"
+                    max="50000"
                     placeholder="Ej. 12, 24..."
                   />
                   <button
@@ -351,7 +354,10 @@
                     aria-label="Sumar un capítulo"
                     onclick="
                       const el = document.getElementById('episodeCount');
-                      el.value = (parseInt(el.value, 10) || 0) + 1;
+                      el.value = Math.min(
+                        50000,
+                        (parseInt(el.value, 10) || 0) + 1,
+                      );
                     "
                   >
                     <svg

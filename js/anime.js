@@ -111,8 +111,14 @@ const translations = {
 
 function calculateAnime() {
   const lang = document.getElementById("langSelect").value;
-  const userAlias = document.getElementById("userName").value.trim();
-  const animeInput = document.getElementById("animeName").value.trim();
+  const userAlias = document
+    .getElementById("userName")
+    .value.trim()
+    .slice(0, 20);
+  const animeInput = document
+    .getElementById("animeName")
+    .value.trim()
+    .slice(0, 60);
   const animeName =
     animeInput ||
     (lang === "en"
@@ -125,7 +131,13 @@ function calculateAnime() {
     document.getElementById("episodeType").value,
     10,
   );
-  const eps = parseInt(document.getElementById("episodeCount").value, 10);
+  const epInputEl = document.getElementById("episodeCount");
+  let eps = parseInt(epInputEl.value, 10);
+  if (eps > 50000) {
+    eps = 50000;
+    epInputEl.value = 50000;
+  }
+
   const epsPerDay = parseInt(document.getElementById("pacingRange").value, 10);
   const skipOpEd = document.getElementById("skipOpenings").checked;
 
@@ -229,6 +241,13 @@ function shareOnSocial(platform) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  const epInput = document.getElementById("episodeCount");
+  if (epInput) {
+    epInput.addEventListener("input", () => {
+      if (Number(epInput.value) > 50000) epInput.value = 50000;
+    });
+  }
+
   const langSelect = document.getElementById("langSelect");
   if (!langSelect) return;
 
