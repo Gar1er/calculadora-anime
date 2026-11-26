@@ -16,7 +16,7 @@ function downloadPassCard(boxId, filename, errorMsg) {
   if (shareBar) shareBar.style.display = "none";
 
   html2canvas(resultsBox, {
-    backgroundColor: "#111D4A",
+    backgroundColor: "#171A22",
     scale: 2,
   })
     .then((canvas) => {

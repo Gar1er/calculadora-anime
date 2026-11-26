@@ -109,6 +109,139 @@ const translations = {
   },
 };
 
+let activeCounterRaf = null;
+
+function animateTimeCounter(targetHours, targetMinutes) {
+  const hoursEl = document.getElementById("resHoursCounter");
+  const minsEl = document.getElementById("resMinutesCounter");
+  if (!hoursEl || !minsEl) return;
+
+  if (activeCounterRaf) {
+    cancelAnimationFrame(activeCounterRaf);
+    activeCounterRaf = null;
+  }
+
+  const prefersReduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReduced) {
+    hoursEl.innerText = String(targetHours);
+    minsEl.innerText = String(targetMinutes).padStart(2, "0");
+    return;
+  }
+
+  const durationMs = 680;
+  const startTime = performance.now();
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / durationMs);
+    const eased = 1 - Math.pow(1 - progress, 3);
+
+    const currentH = Math.round(targetHours * eased);
+    const currentM = Math.round(targetMinutes * eased);
+
+    hoursEl.innerText = String(currentH);
+    minsEl.innerText = String(currentM).padStart(2, "0");
+
+    if (progress < 1) {
+      activeCounterRaf = requestAnimationFrame(step);
+    } else {
+      hoursEl.innerText = String(targetHours);
+      minsEl.innerText = String(targetMinutes).padStart(2, "0");
+      activeCounterRaf = null;
+    }
+  }
+
+  activeCounterRaf = requestAnimationFrame(step);
+}
+
+function updateRewardTelemetryUI(
+  lang,
+  eps,
+  epsPerDay,
+  daysNeeded,
+  targetDateStr,
+) {
+  const modePill = document.getElementById("rewardModePill");
+  const subjectLabel = document.getElementById("rewardSubjectLabel");
+  const timeLabel = document.getElementById("rewardTimeLabel");
+  const hoursUnit = document.getElementById("resHoursUnit");
+  const minsUnit = document.getElementById("resMinutesUnit");
+
+  const telLabelEps = document.getElementById("telLabelEps");
+  const telLabelPace = document.getElementById("telLabelPace");
+  const telLabelDays = document.getElementById("telLabelDays");
+  const telLabelDate = document.getElementById("telLabelDate");
+
+  const statEps = document.getElementById("resStatEpisodes");
+  const statPace = document.getElementById("resStatPace");
+  const statDays = document.getElementById("resStatDays");
+  const statDate = document.getElementById("resStatDate");
+
+  const paceTitle = document.getElementById("paceMeterTitle");
+  const paceTag = document.getElementById("paceMeterTag");
+  const segments = document.querySelectorAll("#paceSegmentsBar span");
+
+  if (lang === "en") {
+    if (modePill) modePill.innerText = "ANIME TIME / MARATHON";
+    if (subjectLabel) subjectLabel.innerText = "MARATHON TARGET";
+    if (timeLabel) timeLabel.innerText = "TOTAL WATCH TIME";
+    if (hoursUnit) hoursUnit.innerText = "HRS";
+    if (minsUnit) minsUnit.innerText = "MIN";
+    if (telLabelEps) telLabelEps.innerText = "EPISODES";
+    if (telLabelPace) telLabelPace.innerText = "DAILY PACE";
+    if (telLabelDays) telLabelDays.innerText = "EST. DURATION";
+    if (telLabelDate) telLabelDate.innerText = "FINISH DATE";
+    if (statEps) statEps.innerText = `${eps} eps`;
+    if (statPace) statPace.innerText = `${epsPerDay} eps/day`;
+    if (statDays) statDays.innerText = `~${daysNeeded} days`;
+    if (paceTitle) paceTitle.innerText = "DAILY PACE INTENSITY";
+    if (paceTag) paceTag.innerText = `${epsPerDay} / 25 EPS PER DAY`;
+  } else if (lang === "jp") {
+    if (modePill) modePill.innerText = "ANIME TIME / マラソン";
+    if (subjectLabel) subjectLabel.innerText = "マラソン目標";
+    if (timeLabel) timeLabel.innerText = "合計視聴時間";
+    if (hoursUnit) hoursUnit.innerText = "時間";
+    if (minsUnit) minsUnit.innerText = "分";
+    if (telLabelEps) telLabelEps.innerText = "総話数";
+    if (telLabelPace) telLabelPace.innerText = "1日のペース";
+    if (telLabelDays) telLabelDays.innerText = "所要日数";
+    if (telLabelDate) telLabelDate.innerText = "完了予定日";
+    if (statEps) statEps.innerText = `${eps}話`;
+    if (statPace) statPace.innerText = `1日${epsPerDay}話`;
+    if (statDays) statDays.innerText = `約${daysNeeded}日`;
+    if (paceTitle) paceTitle.innerText = "視聴ペース強度";
+    if (paceTag) paceTag.innerText = `${epsPerDay} / 25 話・日`;
+  } else {
+    if (modePill) modePill.innerText = "ANIME TIME / MARATÓN";
+    if (subjectLabel) subjectLabel.innerText = "OBJETIVO DE MARATÓN";
+    if (timeLabel) timeLabel.innerText = "TIEMPO TOTAL DE VISUALIZACIÓN";
+    if (hoursUnit) hoursUnit.innerText = "HRS";
+    if (minsUnit) minsUnit.innerText = "MIN";
+    if (telLabelEps) telLabelEps.innerText = "EPISODIOS";
+    if (telLabelPace) telLabelPace.innerText = "RITMO DIARIO";
+    if (telLabelDays) telLabelDays.innerText = "DURACIÓN";
+    if (telLabelDate) telLabelDate.innerText = "META ESTIMADA";
+    if (statEps) statEps.innerText = `${eps} caps`;
+    if (statPace) statPace.innerText = `${epsPerDay} caps/día`;
+    if (statDays) statDays.innerText = `~${daysNeeded} días`;
+    if (paceTitle) paceTitle.innerText = "INTENSIDAD DE RITMO DIARIO";
+    if (paceTag) paceTag.innerText = `${epsPerDay} / 25 CAPS POR DÍA`;
+  }
+
+  if (statDate) statDate.innerText = targetDateStr;
+
+  const activeBlocks = Math.max(
+    1,
+    Math.min(10, Math.round((epsPerDay / 25) * 10)),
+  );
+  segments.forEach((seg, idx) => {
+    seg.classList.toggle("is-active", idx < activeBlocks);
+  });
+}
+
 function calculateAnime() {
   const lang = document.getElementById("langSelect").value;
   const userAlias = document
@@ -212,7 +345,21 @@ function calculateAnime() {
     document.getElementById("resBadge").innerText = `Rango: ${rank}`;
   }
 
-  document.getElementById("resultsArea").style.display = "flex";
+  updateRewardTelemetryUI(lang, eps, epsPerDay, daysNeeded, targetDateStr);
+
+  const resultsBox = document.getElementById("resultsArea");
+  const rankWrapper = document.getElementById("rewardRankWrapper");
+
+  resultsBox.classList.remove("is-entering");
+  if (rankWrapper) rankWrapper.classList.remove("rank-ignite");
+
+  resultsBox.style.display = "flex";
+  void resultsBox.offsetWidth;
+
+  resultsBox.classList.add("is-entering");
+  if (rankWrapper) rankWrapper.classList.add("rank-ignite");
+
+  animateTimeCounter(hours, minutes);
 }
 
 function downloadResultCard() {
@@ -226,6 +373,19 @@ function downloadResultCard() {
 function shareOnSocial(platform) {
   const lang = document.getElementById("langSelect").value;
   const t = translations[lang];
+
+  const btnMap = {
+    whatsapp: "btnShareWhatsApp",
+    twitter: "btnShareTwitter",
+    facebook: "btnShareFacebook",
+    instagram: "btnShareInstagram",
+    copy: "btnCopyLink",
+  };
+  const targetBtn = document.getElementById(btnMap[platform]);
+  if (targetBtn) {
+    targetBtn.classList.add("is-confirmed");
+    setTimeout(() => targetBtn.classList.remove("is-confirmed"), 900);
+  }
 
   sharePassOnSocial(platform, {
     intro: t.shareText,
@@ -279,7 +439,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("btnCalculateText").innerText = t.btnCalc;
     document.getElementById("btnDownloadText").innerText = t.btnDownload;
-    document.getElementById("btnCopyLink").innerText = t.btnCopy;
+
+    const copyTextEl = document.getElementById("btnCopyLinkText");
+    if (copyTextEl) {
+      copyTextEl.innerText = t.btnCopy;
+    } else {
+      document.getElementById("btnCopyLink").innerText = t.btnCopy;
+    }
 
     const options = document.getElementById("episodeType").options;
     if (options.length >= 3) {

@@ -538,43 +538,39 @@
             </button>
           </div>
 
-          <!-- Sección de Resultados / Tarjeta Exportable -->
-          <div id="resultsArea" class="results-box" aria-live="polite">
-            <div class="results-card-header">
-              <span class="card-brand-tag"
-                >Calculadora Anime // Pase de Lector</span
-              >
-              <span id="resBadge" class="badge">Rango: --</span>
+          <!-- Sección de Resultados / Pase Digital de Lector -->
+          <div
+            id="resultsArea"
+            class="results-box manga-pass-card"
+            aria-live="polite"
+          >
+            <!-- Partículas y retícula de biblioteca digital futurista -->
+            <div class="manga-digital-particles" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span>
             </div>
 
-            <h3 id="resTitle" class="pass-title">Resumen de Lectura</h3>
-
-            <div class="results-metrics">
-              <div class="metric-item">
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#FFCF99"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
+            <!-- 1. Encabezado del Pase de Lectura -->
+            <header class="manga-pass-header">
+              <div class="manga-brand-cluster">
+                <span class="manga-brand-name">CALCULADORA ANIME</span>
+                <span class="manga-pass-tag" id="mangaPassTag"
+                  >MANGA TIME / READING PASS</span
                 >
-                  <circle cx="12" cy="12" r="10"></circle>
-                  <polyline points="12 6 12 12 16 14"></polyline>
-                </svg>
-                <p id="resTotalTime">Tiempo total: --</p>
               </div>
-              <div class="metric-item">
+
+              <div
+                class="manga-reader-rank"
+                id="mangaRankBadgeWrapper"
+                data-rank-tier="1"
+              >
                 <svg
-                  width="18"
-                  height="18"
+                  class="manga-rank-icon"
+                  width="15"
+                  height="15"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#FFCF99"
-                  stroke-width="2"
+                  stroke="currentColor"
+                  stroke-width="2.2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
@@ -582,16 +578,28 @@
                   <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                   <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                 </svg>
-                <p id="resEquivalence">Equivalencia: --</p>
+                <span id="resBadge" class="badge">Rango: --</span>
               </div>
-              <div class="metric-item">
+            </header>
+
+            <!-- Apodo del lector + Título del Manga -->
+            <div class="manga-subject-block">
+              <span class="manga-subject-kicker" id="mangaSubjectKicker"
+                >REGISTRO DE LECTURA</span
+              >
+              <h3 id="resTitle" class="pass-title">Resumen de Lectura</h3>
+            </div>
+
+            <!-- 4. Tipo de Publicación y Modalidad de Lectura Ágil (datos reales) -->
+            <div class="manga-format-strip">
+              <span class="manga-format-chip" id="resPubTypeChip">
                 <svg
-                  width="18"
-                  height="18"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
-                  stroke="#FFCF99"
-                  stroke-width="2"
+                  stroke="currentColor"
+                  stroke-width="2.2"
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   aria-hidden="true"
@@ -601,75 +609,374 @@
                   <line x1="8" y1="2" x2="8" y2="6"></line>
                   <line x1="3" y1="10" x2="21" y2="10"></line>
                 </svg>
-                <p id="resDaysToFinish">Días estimados: --</p>
-              </div>
+                <span id="resPubTypeText">Publicación: Semanal</span>
+              </span>
+
+              <span class="manga-fast-chip" id="resFastModeChip" hidden>
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polygon
+                    points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+                  ></polygon>
+                </svg>
+                <span id="resFastModeText">Lectura ágil (-20%)</span>
+              </span>
             </div>
 
-            <button
-              type="button"
-              id="btnDownloadCard"
-              class="btn-download"
-              onclick="downloadMangaCard()"
+            <!-- 2. Tiempo Total de Lectura (Protagonismo Azul Eléctrico) -->
+            <section
+              class="manga-time-beacon"
+              aria-label="Tiempo total de lectura"
             >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                <polyline points="7 10 12 15 17 10"></polyline>
-                <line x1="12" y1="15" x2="12" y2="3"></line>
-              </svg>
-              <span id="btnDownloadText">Descargar Tarjeta para Redes</span>
-            </button>
+              <div class="manga-time-head">
+                <span class="manga-book-clock-icon" aria-hidden="true">
+                  <svg
+                    width="19"
+                    height="19"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.1"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                  </svg>
+                </span>
+                <span class="manga-time-title" id="mangaTimeSectionLabel"
+                  >TIEMPO TOTAL DE LECTURA</span
+                >
+              </div>
 
-            <div class="social-share-bar">
+              <div class="manga-counter-row" aria-hidden="true">
+                <div class="manga-digit-group">
+                  <span id="resMangaHoursCounter" class="manga-big-digit"
+                    >0</span
+                  >
+                  <span id="resMangaHoursUnit" class="manga-digit-unit"
+                    >HRS</span
+                  >
+                </div>
+                <span class="manga-digit-colon">:</span>
+                <div class="manga-digit-group">
+                  <span id="resMangaMinutesCounter" class="manga-big-digit"
+                    >00</span
+                  >
+                  <span id="resMangaMinutesUnit" class="manga-digit-unit"
+                    >MIN</span
+                  >
+                </div>
+              </div>
+
+              <p id="resTotalTime" class="manga-exact-time-text">
+                Tiempo total: --
+              </p>
+            </section>
+
+            <!-- 3. Estadísticas de Lectura (5 métricas en tarjetas con entrada escalonada) -->
+            <section
+              class="manga-stats-section"
+              aria-label="Estadísticas de lectura"
+            >
+              <div class="manga-stats-grid">
+                <article class="manga-stat-card" style="--stagger-i: 0">
+                  <div class="manga-stat-top">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <line x1="8" y1="6" x2="21" y2="6"></line>
+                      <line x1="8" y1="12" x2="21" y2="12"></line>
+                      <line x1="8" y1="18" x2="21" y2="18"></line>
+                      <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                      <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                      <line x1="3" y1="18" x2="3.01" y2="18"></line>
+                    </svg>
+                    <span id="mStatLabelChaps">CAPÍTULOS</span>
+                  </div>
+                  <strong class="manga-stat-num" id="mStatValChaps">--</strong>
+                </article>
+
+                <article
+                  class="manga-stat-card manga-stat-orange"
+                  style="--stagger-i: 1"
+                >
+                  <div class="manga-stat-top">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                      <path
+                        d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                      ></path>
+                    </svg>
+                    <span id="mStatLabelVols">TOMOS APROX.</span>
+                  </div>
+                  <strong class="manga-stat-num" id="mStatValVols">--</strong>
+                </article>
+
+                <article class="manga-stat-card" style="--stagger-i: 2">
+                  <div class="manga-stat-top">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <polyline
+                        points="22 12 18 12 15 21 9 3 6 12 2 12"
+                      ></polyline>
+                    </svg>
+                    <span id="mStatLabelPace">RITMO DIARIO</span>
+                  </div>
+                  <strong class="manga-stat-num" id="mStatValPace">--</strong>
+                </article>
+
+                <article class="manga-stat-card" style="--stagger-i: 3">
+                  <div class="manga-stat-top">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span id="mStatLabelDays">DÍAS APROX.</span>
+                  </div>
+                  <strong class="manga-stat-num" id="mStatValDays">--</strong>
+                </article>
+
+                <article
+                  class="manga-stat-card manga-stat-wide manga-stat-orange"
+                  style="--stagger-i: 4"
+                >
+                  <div class="manga-stat-top">
+                    <svg
+                      width="15"
+                      height="15"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2.1"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                    <span id="mStatLabelDate"
+                      >FECHA ESTIMADA DE FINALIZACIÓN</span
+                    >
+                  </div>
+                  <strong class="manga-stat-num" id="mStatValDate">--</strong>
+                </article>
+              </div>
+
+              <!-- Líneas de texto preservadas para compatibilidad con shareMangaOnSocial -->
+              <div class="manga-preserved-lines">
+                <p id="resEquivalence">Equivalencia: --</p>
+                <p id="resDaysToFinish">Días estimados: --</p>
+              </div>
+            </section>
+
+            <!-- 6. Acciones de Descarga y Compartir -->
+            <div class="manga-actions-dock">
               <button
                 type="button"
-                id="btnShareWhatsApp"
-                class="btn-social btn-wa"
-                onclick="shareMangaOnSocial('whatsapp')"
+                id="btnDownloadCard"
+                class="btn-download btn-manga-download"
+                onclick="downloadMangaCard()"
               >
-                WhatsApp
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span id="btnDownloadText">Descargar Tarjeta para Redes</span>
               </button>
-              <button
-                type="button"
-                id="btnShareTwitter"
-                class="btn-social btn-x"
-                onclick="shareMangaOnSocial('twitter')"
-              >
-                X / Twitter
-              </button>
-              <button
-                type="button"
-                id="btnShareFacebook"
-                class="btn-social btn-fb"
-                onclick="shareMangaOnSocial('facebook')"
-              >
-                Facebook
-              </button>
-              <button
-                type="button"
-                id="btnShareInstagram"
-                class="btn-social btn-ig"
-                onclick="shareMangaOnSocial('instagram')"
-              >
-                Instagram
-              </button>
-              <button
-                type="button"
-                id="btnCopyLink"
-                class="btn-social btn-copy"
-                onclick="shareMangaOnSocial('copy')"
-              >
-                Copiar Enlace
-              </button>
+
+              <div class="social-share-bar manga-social-grid">
+                <button
+                  type="button"
+                  id="btnShareWhatsApp"
+                  class="btn-social btn-wa"
+                  onclick="shareMangaOnSocial('whatsapp')"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"
+                    ></path>
+                  </svg>
+                  <span>WhatsApp</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btnShareTwitter"
+                  class="btn-social btn-x"
+                  onclick="shareMangaOnSocial('twitter')"
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"
+                    ></path>
+                  </svg>
+                  <span>X / Twitter</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btnShareFacebook"
+                  class="btn-social btn-fb"
+                  onclick="shareMangaOnSocial('facebook')"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"
+                    ></path>
+                  </svg>
+                  <span>Facebook</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btnShareInstagram"
+                  class="btn-social btn-ig"
+                  onclick="shareMangaOnSocial('instagram')"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="2"
+                      y="2"
+                      width="20"
+                      height="20"
+                      rx="5"
+                      ry="5"
+                    ></rect>
+                    <path
+                      d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"
+                    ></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                  </svg>
+                  <span>Instagram</span>
+                </button>
+
+                <button
+                  type="button"
+                  id="btnCopyLink"
+                  class="btn-social btn-copy"
+                  onclick="shareMangaOnSocial('copy')"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <rect
+                      x="9"
+                      y="9"
+                      width="13"
+                      height="13"
+                      rx="2"
+                      ry="2"
+                    ></rect>
+                    <path
+                      d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                    ></path>
+                  </svg>
+                  <span id="btnCopyLinkText">Copiar Enlace</span>
+                </button>
+              </div>
             </div>
           </div>
         </section>

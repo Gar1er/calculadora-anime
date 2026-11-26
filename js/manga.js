@@ -122,6 +122,175 @@ const mangaTranslations = {
   },
 };
 
+const mangaPubBadges = {
+  es: {
+    weekly: "Semanal",
+    biweekly: "Quincenal",
+    monthly: "Mensual",
+    "4koma": "Tiras 4-koma",
+    oneshot: "One-shot / Especial",
+  },
+  en: {
+    weekly: "Weekly",
+    biweekly: "Biweekly",
+    monthly: "Monthly",
+    "4koma": "4-koma strips",
+    oneshot: "One-shot / Special",
+  },
+  jp: {
+    weekly: "週刊",
+    biweekly: "隔週",
+    monthly: "月刊",
+    "4koma": "4コマ漫画",
+    oneshot: "読切・特別編",
+  },
+};
+
+let mangaCounterRaf = null;
+
+function animateMangaTimeCounter(targetHours, targetMinutes) {
+  const hoursEl = document.getElementById("resMangaHoursCounter");
+  const minsEl = document.getElementById("resMangaMinutesCounter");
+  if (!hoursEl || !minsEl) return;
+
+  if (mangaCounterRaf) {
+    cancelAnimationFrame(mangaCounterRaf);
+    mangaCounterRaf = null;
+  }
+
+  const prefersReduced =
+    window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (prefersReduced) {
+    hoursEl.innerText = String(targetHours);
+    minsEl.innerText = String(targetMinutes).padStart(2, "0");
+    return;
+  }
+
+  const durationMs = 680;
+  const startTime = performance.now();
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / durationMs);
+    const eased = 1 - Math.pow(1 - progress, 3);
+
+    hoursEl.innerText = String(Math.round(targetHours * eased));
+    minsEl.innerText = String(Math.round(targetMinutes * eased)).padStart(
+      2,
+      "0",
+    );
+
+    if (progress < 1) {
+      mangaCounterRaf = requestAnimationFrame(step);
+    } else {
+      hoursEl.innerText = String(targetHours);
+      minsEl.innerText = String(targetMinutes).padStart(2, "0");
+      mangaCounterRaf = null;
+    }
+  }
+
+  mangaCounterRaf = requestAnimationFrame(step);
+}
+
+function updateMangaPassTelemetry({
+  lang,
+  pubKey,
+  isFast,
+  totalChapters,
+  totalVolumes,
+  chapsPerDay,
+  daysNeeded,
+  targetDateStr,
+  rankTier,
+}) {
+  const rankWrapper = document.getElementById("mangaRankBadgeWrapper");
+  if (rankWrapper) {
+    rankWrapper.setAttribute("data-rank-tier", String(rankTier));
+  }
+
+  const pubMap = mangaPubBadges[lang] || mangaPubBadges.es;
+  const pubName = pubMap[pubKey] || pubMap.weekly;
+
+  const passTag = document.getElementById("mangaPassTag");
+  const subjectKicker = document.getElementById("mangaSubjectKicker");
+  const pubTypeText = document.getElementById("resPubTypeText");
+  const fastChip = document.getElementById("resFastModeChip");
+  const fastText = document.getElementById("resFastModeText");
+  const timeLabel = document.getElementById("mangaTimeSectionLabel");
+  const hoursUnit = document.getElementById("resMangaHoursUnit");
+  const minsUnit = document.getElementById("resMangaMinutesUnit");
+
+  const lblChaps = document.getElementById("mStatLabelChaps");
+  const lblVols = document.getElementById("mStatLabelVols");
+  const lblPace = document.getElementById("mStatLabelPace");
+  const lblDays = document.getElementById("mStatLabelDays");
+  const lblDate = document.getElementById("mStatLabelDate");
+
+  const valChaps = document.getElementById("mStatValChaps");
+  const valVols = document.getElementById("mStatValVols");
+  const valPace = document.getElementById("mStatValPace");
+  const valDays = document.getElementById("mStatValDays");
+  const valDate = document.getElementById("mStatValDate");
+
+  if (lang === "en") {
+    if (passTag) passTag.innerText = "MANGA TIME / READING PASS";
+    if (subjectKicker) subjectKicker.innerText = "READING LOG";
+    if (pubTypeText) pubTypeText.innerText = `Format: ${pubName}`;
+    if (fastText) fastText.innerText = "Fast reading (-20%)";
+    if (timeLabel) timeLabel.innerText = "TOTAL READING TIME";
+    if (hoursUnit) hoursUnit.innerText = "HRS";
+    if (minsUnit) minsUnit.innerText = "MIN";
+    if (lblChaps) lblChaps.innerText = "TOTAL CHAPTERS";
+    if (lblVols) lblVols.innerText = "EST. VOLUMES";
+    if (lblPace) lblPace.innerText = "DAILY PACE";
+    if (lblDays) lblDays.innerText = "EST. DAYS";
+    if (lblDate) lblDate.innerText = "ESTIMATED FINISH DATE";
+    if (valChaps) valChaps.innerText = `${totalChapters} ch`;
+    if (valVols) valVols.innerText = `~${totalVolumes} vols`;
+    if (valPace) valPace.innerText = `${chapsPerDay} ch/day`;
+    if (valDays) valDays.innerText = `~${daysNeeded} days`;
+  } else if (lang === "jp") {
+    if (passTag) passTag.innerText = "MANGA TIME / 読書パス";
+    if (subjectKicker) subjectKicker.innerText = "読書記録データ";
+    if (pubTypeText) pubTypeText.innerText = `掲載形式: ${pubName}`;
+    if (fastText) fastText.innerText = "スピード読書 (-20%)";
+    if (timeLabel) timeLabel.innerText = "合計読書時間";
+    if (hoursUnit) hoursUnit.innerText = "時間";
+    if (minsUnit) minsUnit.innerText = "分";
+    if (lblChaps) lblChaps.innerText = "合計話数";
+    if (lblVols) lblVols.innerText = "換算巻数（目安）";
+    if (lblPace) lblPace.innerText = "1日のペース";
+    if (lblDays) lblDays.innerText = "所要日数（目安）";
+    if (lblDate) lblDate.innerText = "読了予定日";
+    if (valChaps) valChaps.innerText = `${totalChapters}話`;
+    if (valVols) valVols.innerText = `約${totalVolumes}巻`;
+    if (valPace) valPace.innerText = `1日${chapsPerDay}話`;
+    if (valDays) valDays.innerText = `約${daysNeeded}日`;
+  } else {
+    if (passTag) passTag.innerText = "MANGA TIME / READING PASS";
+    if (subjectKicker) subjectKicker.innerText = "REGISTRO DE LECTURA";
+    if (pubTypeText) pubTypeText.innerText = `Publicación: ${pubName}`;
+    if (fastText) fastText.innerText = "Lectura ágil (-20%)";
+    if (timeLabel) timeLabel.innerText = "TIEMPO TOTAL DE LECTURA";
+    if (hoursUnit) hoursUnit.innerText = "HRS";
+    if (minsUnit) minsUnit.innerText = "MIN";
+    if (lblChaps) lblChaps.innerText = "CAPÍTULOS";
+    if (lblVols) lblVols.innerText = "TOMOS APROX.";
+    if (lblPace) lblPace.innerText = "RITMO DIARIO";
+    if (lblDays) lblDays.innerText = "DÍAS APROX.";
+    if (lblDate) lblDate.innerText = "FECHA ESTIMADA DE FINALIZACIÓN";
+    if (valChaps) valChaps.innerText = `${totalChapters} caps`;
+    if (valVols) valVols.innerText = `~${totalVolumes} tomos`;
+    if (valPace) valPace.innerText = `${chapsPerDay} caps/día`;
+    if (valDays) valDays.innerText = `~${daysNeeded} días`;
+  }
+
+  if (valDate) valDate.innerText = targetDateStr;
+  if (fastChip) fastChip.hidden = !isFast;
+}
+
 function calculateManga() {
   const lang = document.getElementById("langSelect").value;
   const userAlias = document
@@ -195,20 +364,48 @@ function calculateManga() {
   const targetDateStr = today.toLocaleDateString(localeString, optionsDate);
 
   let rank = "Lector Casual";
+  let rankTier = 1;
   if (lang === "en") {
     rank = "Casual Reader";
-    if (totalChapters > 50) rank = "Volume Devourer";
-    if (totalChapters > 150) rank = "Otaku Librarian";
-    if (totalChapters > 300) rank = "Tankōbon Sage";
+    if (totalChapters > 50) {
+      rank = "Volume Devourer";
+      rankTier = 2;
+    }
+    if (totalChapters > 150) {
+      rank = "Otaku Librarian";
+      rankTier = 3;
+    }
+    if (totalChapters > 300) {
+      rank = "Tankōbon Sage";
+      rankTier = 4;
+    }
   } else if (lang === "jp") {
     rank = "カジュアル読者";
-    if (totalChapters > 50) rank = "単行本ハンター";
-    if (totalChapters > 150) rank = "オタク司書";
-    if (totalChapters > 300) rank = "単行本の賢者";
+    if (totalChapters > 50) {
+      rank = "単行本ハンター";
+      rankTier = 2;
+    }
+    if (totalChapters > 150) {
+      rank = "オタク司書";
+      rankTier = 3;
+    }
+    if (totalChapters > 300) {
+      rank = "単行本の賢者";
+      rankTier = 4;
+    }
   } else {
-    if (totalChapters > 50) rank = "Devorador de Tomos";
-    if (totalChapters > 150) rank = "Bibliotecario Otaku";
-    if (totalChapters > 300) rank = "Sabio del Tankōbon";
+    if (totalChapters > 50) {
+      rank = "Devorador de Tomos";
+      rankTier = 2;
+    }
+    if (totalChapters > 150) {
+      rank = "Bibliotecario Otaku";
+      rankTier = 3;
+    }
+    if (totalChapters > 300) {
+      rank = "Sabio del Tankōbon";
+      rankTier = 4;
+    }
   }
 
   const prefix = userAlias
@@ -246,7 +443,31 @@ function calculateManga() {
     document.getElementById("resBadge").innerText = `Rango: ${rank}`;
   }
 
-  document.getElementById("resultsArea").style.display = "flex";
+  updateMangaPassTelemetry({
+    lang,
+    pubKey,
+    isFast,
+    totalChapters,
+    totalVolumes,
+    chapsPerDay,
+    daysNeeded,
+    targetDateStr,
+    rankTier,
+  });
+
+  const resultsBox = document.getElementById("resultsArea");
+  const rankWrapper = document.getElementById("mangaRankBadgeWrapper");
+
+  resultsBox.classList.remove("is-entering");
+  if (rankWrapper) rankWrapper.classList.remove("rank-reveal");
+
+  resultsBox.style.display = "flex";
+  void resultsBox.offsetWidth;
+
+  resultsBox.classList.add("is-entering");
+  if (rankWrapper) rankWrapper.classList.add("rank-reveal");
+
+  animateMangaTimeCounter(hours, minutes);
 }
 
 function downloadMangaCard() {
@@ -260,6 +481,19 @@ function downloadMangaCard() {
 function shareMangaOnSocial(platform) {
   const lang = document.getElementById("langSelect").value;
   const t = mangaTranslations[lang];
+
+  const btnMap = {
+    whatsapp: "btnShareWhatsApp",
+    twitter: "btnShareTwitter",
+    facebook: "btnShareFacebook",
+    instagram: "btnShareInstagram",
+    copy: "btnCopyLink",
+  };
+  const targetBtn = document.getElementById(btnMap[platform]);
+  if (targetBtn) {
+    targetBtn.classList.add("is-confirmed");
+    setTimeout(() => targetBtn.classList.remove("is-confirmed"), 900);
+  }
 
   sharePassOnSocial(platform, {
     intro: t.shareText,
@@ -312,7 +546,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("btnCalculateText").innerText = t.btnCalc;
     document.getElementById("btnDownloadText").innerText = t.btnDownload;
-    document.getElementById("btnCopyLink").innerText = t.btnCopy;
+
+    const copyTextEl = document.getElementById("btnCopyLinkText");
+    if (copyTextEl) {
+      copyTextEl.innerText = t.btnCopy;
+    } else {
+      document.getElementById("btnCopyLink").innerText = t.btnCopy;
+    }
 
     const unitOpts = document.getElementById("mangaUnit").options;
     if (unitOpts.length >= 2) {

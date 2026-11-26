@@ -1532,3 +1532,1309 @@ input[type="range"]:focus-visible {
   cursor: default;
   opacity: 0.9;
 }
+
+/* =========================================================
+   REDISEÑO PANTALLA DE RECOMPENSA HUD — CALCULADORA ANIME
+   ========================================================= */
+
+#resultsArea.reward-hud-card {
+  --hud-bg: #171a22;
+  --hud-surface: #202735;
+  --hud-orange: #ff572b;
+  --hud-blue: #1769ff;
+  --hud-navy: #102b50;
+  --hud-text: #ffffff;
+  --hud-muted: #aab4c5;
+
+  position: relative;
+  display: none;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 26px;
+  padding: 26px 24px;
+  border-radius: 20px;
+  background:
+    radial-gradient(
+      circle at 92% 6%,
+      rgba(23, 105, 255, 0.18) 0%,
+      transparent 44%
+    ),
+    radial-gradient(
+      circle at 8% 95%,
+      rgba(255, 87, 43, 0.14) 0%,
+      transparent 46%
+    ),
+    var(--hud-bg);
+  border: 1px solid rgba(23, 105, 255, 0.42);
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 87, 43, 0.14) inset,
+    0 0 28px rgba(23, 105, 255, 0.18);
+  color: var(--hud-text);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Borde superior con acento degradado azul -> naranja */
+#resultsArea.reward-hud-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--hud-blue) 0%,
+    #4c8dff 50%,
+    var(--hud-orange) 100%
+  );
+  z-index: 2;
+}
+
+/* Resplandor perimetral animado */
+#resultsArea.reward-hud-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  pointer-events: none;
+  border: 1px solid rgba(23, 105, 255, 0.5);
+  animation: hudBorderPulse 4s ease-in-out infinite;
+  z-index: 1;
+}
+
+#resultsArea.reward-hud-card.is-entering {
+  animation: hudCardReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Partículas ambientales sutiles */
+.reward-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.reward-particles span {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--hud-blue);
+  box-shadow: 0 0 10px var(--hud-blue);
+  opacity: 0.35;
+  animation: hudParticleFloat 7s ease-in-out infinite;
+}
+
+.reward-particles span:nth-child(1) {
+  top: 18%;
+  left: 12%;
+  animation-delay: 0s;
+}
+.reward-particles span:nth-child(2) {
+  top: 72%;
+  left: 84%;
+  background: var(--hud-orange);
+  box-shadow: 0 0 10px var(--hud-orange);
+  animation-delay: 1.4s;
+}
+.reward-particles span:nth-child(3) {
+  top: 34%;
+  left: 88%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 2.8s;
+}
+.reward-particles span:nth-child(4) {
+  top: 82%;
+  left: 18%;
+  width: 3px;
+  height: 3px;
+  animation-delay: 4.1s;
+}
+.reward-particles span:nth-child(5) {
+  top: 12%;
+  left: 58%;
+  background: var(--hud-orange);
+  box-shadow: 0 0 8px var(--hud-orange);
+  animation-delay: 5.2s;
+}
+
+/* 1. Encabezado HUD */
+.reward-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(170, 180, 197, 0.14);
+}
+
+.reward-brand-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.reward-brand-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hud-text);
+  text-transform: uppercase;
+}
+
+.reward-mode-pill {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: var(--hud-navy);
+  border: 1px solid rgba(23, 105, 255, 0.45);
+  color: var(--hud-muted);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* 4. Insignia de Rango con energía */
+.reward-rank-badge {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    rgba(16, 43, 80, 0.95) 0%,
+    rgba(32, 39, 53, 0.98) 65%,
+    rgba(255, 87, 43, 0.25) 100%
+  );
+  border: 1px solid rgba(255, 87, 43, 0.65);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 18px rgba(255, 87, 43, 0.28);
+  color: var(--hud-text);
+}
+
+.reward-rank-badge.rank-ignite {
+  animation: rankEnergyBurst 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.reward-rank-badge .rank-crown-icon {
+  color: var(--hud-orange);
+  flex-shrink: 0;
+}
+
+#resultsArea.reward-hud-card .badge {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  color: var(--hud-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* Protagonismo: Usuario & Título del Anime */
+.reward-hero-subject {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.subject-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--hud-orange);
+  text-transform: uppercase;
+}
+
+#resultsArea.reward-hud-card .pass-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--hud-text);
+  word-break: break-word;
+}
+
+/* 2. Tiempo Total */
+.reward-time-core {
+  position: relative;
+  z-index: 2;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 43, 80, 0.55) 0%,
+    var(--hud-surface) 100%
+  );
+  border: 1px solid rgba(23, 105, 255, 0.45);
+  box-shadow:
+    0 10px 26px rgba(0, 0, 0, 0.32),
+    0 0 24px rgba(23, 105, 255, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.time-core-header {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.time-clock-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: rgba(23, 105, 255, 0.18);
+  border: 1px solid rgba(23, 105, 255, 0.5);
+  color: var(--hud-blue);
+  box-shadow: 0 0 14px rgba(23, 105, 255, 0.35);
+}
+
+.time-core-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--hud-muted);
+}
+
+.time-counter-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+  margin: 2px 0;
+}
+
+.time-unit-block {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.time-big-number {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(2.4rem, 5.5vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--hud-text);
+  text-shadow: 0 0 22px rgba(23, 105, 255, 0.55);
+  font-variant-numeric: tabular-nums;
+}
+
+.time-big-unit {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--hud-orange);
+  letter-spacing: 0.08em;
+}
+
+.time-separator {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--hud-blue);
+  opacity: 0.85;
+}
+
+.time-exact-summary {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--hud-muted);
+}
+
+/* 3. Progreso y Telemetría del Maratón */
+.reward-telemetry-panel {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--hud-surface);
+  border: 1px solid rgba(170, 180, 197, 0.14);
+}
+
+.telemetry-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.telemetry-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: var(--hud-bg);
+  border: 1px solid rgba(170, 180, 197, 0.12);
+}
+
+.telemetry-cell-accent {
+  border-color: rgba(255, 87, 43, 0.38);
+  background: linear-gradient(
+    135deg,
+    var(--hud-bg) 0%,
+    rgba(255, 87, 43, 0.08) 100%
+  );
+}
+
+.telemetry-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--hud-muted);
+}
+
+.telemetry-value {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--hud-text);
+}
+
+/* Medidor visual de ritmo diario (10 bloques = escala 1..25 caps/día) */
+.pace-meter-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.pace-meter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  color: var(--hud-muted);
+}
+
+.pace-meter-tag {
+  color: var(--hud-text);
+  font-weight: 600;
+}
+
+.pace-segments {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 5px;
+  height: 8px;
+}
+
+.pace-segments span {
+  border-radius: 3px;
+  background: rgba(170, 180, 197, 0.15);
+  transition:
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.pace-segments span.is-active {
+  background: linear-gradient(90deg, var(--hud-blue), var(--hud-orange));
+  box-shadow: 0 0 8px rgba(23, 105, 255, 0.5);
+}
+
+.telemetry-summary-line {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(170, 180, 197, 0.16);
+  font-size: 0.82rem;
+  color: var(--hud-muted);
+  text-align: center;
+}
+
+/* 5. Botones de Descarga y Compartir */
+.reward-actions-dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#resultsArea.reward-hud-card .btn-reward-primary {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: none;
+  background: linear-gradient(
+    90deg,
+    var(--hud-blue) 0%,
+    var(--hud-orange) 100%
+  );
+  color: var(--hud-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 8px 22px rgba(23, 105, 255, 0.32),
+    0 4px 14px rgba(255, 87, 43, 0.25);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.2s ease;
+}
+
+#resultsArea.reward-hud-card .btn-reward-primary:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 12px 28px rgba(23, 105, 255, 0.45),
+    0 6px 20px rgba(255, 87, 43, 0.38);
+}
+
+#resultsArea.reward-hud-card .btn-reward-primary:active {
+  transform: scale(0.98);
+}
+
+#resultsArea.reward-hud-card .reward-social-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+#resultsArea.reward-hud-card .btn-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--hud-surface);
+  border: 1px solid rgba(170, 180, 197, 0.2);
+  color: var(--hud-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+#resultsArea.reward-hud-card .btn-social:hover {
+  transform: translateY(-2px);
+  background: var(--hud-navy);
+  border-color: var(--hud-blue);
+  box-shadow: 0 6px 16px rgba(23, 105, 255, 0.28);
+}
+
+#resultsArea.reward-hud-card .btn-social.btn-ig:hover,
+#resultsArea.reward-hud-card .btn-social.btn-copy:hover {
+  border-color: var(--hud-orange);
+  box-shadow: 0 6px 16px rgba(255, 87, 43, 0.28);
+}
+
+#resultsArea.reward-hud-card .btn-social:active,
+#resultsArea.reward-hud-card .btn-social.is-confirmed {
+  transform: scale(0.96);
+  border-color: var(--hud-orange);
+  background: rgba(255, 87, 43, 0.18);
+}
+
+/* Keyframes optimizados (GPU: transform + opacity) */
+@keyframes hudCardReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes rankEnergyBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes hudBorderPulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes hudParticleFloat {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translateY(-10px) scale(1.35);
+    opacity: 0.55;
+  }
+}
+
+/* Responsivo móvil */
+@media (max-width: 520px) {
+  #resultsArea.reward-hud-card {
+    padding: 20px 16px;
+    gap: 16px;
+  }
+
+  .telemetry-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  #resultsArea.reward-hud-card .reward-social-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #resultsArea.reward-hud-card .btn-social.btn-copy {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Respeto estricto a prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  #resultsArea.reward-hud-card,
+  #resultsArea.reward-hud-card::after,
+  #resultsArea.reward-hud-card.is-entering,
+  .reward-rank-badge.rank-ignite,
+  .reward-particles span {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================================
+   REDISEÑO PASE DIGITAL DE LECTOR — MANGA TIME
+   ========================================================= */
+
+#resultsArea.manga-pass-card {
+  --mp-bg: #171a22;
+  --mp-surface: #202735;
+  --mp-blue: #1769ff;
+  --mp-navy: #102b50;
+  --mp-orange: #ff572b;
+  --mp-text: #ffffff;
+  --mp-muted: #aab4c5;
+
+  position: relative;
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 26px;
+  padding: 26px 24px;
+  border-radius: 20px;
+  background-color: var(--mp-bg);
+  background-image:
+    linear-gradient(rgba(23, 105, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 105, 255, 0.05) 1px, transparent 1px),
+    radial-gradient(
+      circle at 12% 8%,
+      rgba(23, 105, 255, 0.24) 0%,
+      transparent 48%
+    ),
+    radial-gradient(
+      circle at 90% 92%,
+      rgba(255, 87, 43, 0.13) 0%,
+      transparent 45%
+    );
+  background-size:
+    26px 26px,
+    26px 26px,
+    100% 100%,
+    100% 100%;
+  border: 1px solid rgba(23, 105, 255, 0.52);
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.56),
+    0 0 32px rgba(23, 105, 255, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: var(--mp-text);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Barra superior estilo código de archivo digital */
+#resultsArea.manga-pass-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    var(--mp-navy) 0%,
+    var(--mp-blue) 68%,
+    var(--mp-orange) 100%
+  );
+  z-index: 2;
+}
+
+/* Resplandor perimetral azul animado */
+#resultsArea.manga-pass-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 1px solid rgba(23, 105, 255, 0.65);
+  pointer-events: none;
+  animation: mpBlueAuraPulse 4.2s ease-in-out infinite;
+  z-index: 1;
+}
+
+#resultsArea.manga-pass-card.is-entering {
+  animation: mpPassReveal 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Partículas discretas de biblioteca digital */
+.manga-digital-particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.manga-digital-particles span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--mp-blue);
+  box-shadow: 0 0 10px var(--mp-blue);
+  opacity: 0.38;
+  animation: mpDataDrift 7.5s ease-in-out infinite;
+}
+
+.manga-digital-particles span:nth-child(1) {
+  top: 15%;
+  left: 10%;
+  animation-delay: 0s;
+}
+.manga-digital-particles span:nth-child(2) {
+  top: 28%;
+  left: 86%;
+  width: 4px;
+  height: 4px;
+  animation-delay: 1.5s;
+}
+.manga-digital-particles span:nth-child(3) {
+  top: 66%;
+  left: 14%;
+  animation-delay: 3s;
+}
+.manga-digital-particles span:nth-child(4) {
+  top: 78%;
+  left: 82%;
+  background: var(--mp-orange);
+  box-shadow: 0 0 9px var(--mp-orange);
+  animation-delay: 4.4s;
+}
+.manga-digital-particles span:nth-child(5) {
+  top: 46%;
+  left: 52%;
+  animation-delay: 5.8s;
+}
+
+/* 1. Encabezado */
+.manga-pass-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid rgba(23, 105, 255, 0.24);
+}
+
+.manga-brand-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.manga-brand-name {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--mp-text);
+  text-transform: uppercase;
+}
+
+.manga-pass-tag {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgba(23, 105, 255, 0.16);
+  border: 1px solid rgba(23, 105, 255, 0.48);
+  color: var(--mp-text);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.67rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+
+/* 5. Insignia diferenciada por Rango del Lector */
+.manga-reader-rank {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    var(--mp-navy) 0%,
+    var(--mp-surface) 100%
+  );
+  border: 1px solid rgba(23, 105, 255, 0.55);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.38),
+    0 0 16px rgba(23, 105, 255, 0.28);
+  color: var(--mp-text);
+}
+
+.manga-reader-rank[data-rank-tier="2"] {
+  border-color: rgba(23, 105, 255, 0.85);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.4),
+    0 0 22px rgba(23, 105, 255, 0.42);
+}
+
+.manga-reader-rank[data-rank-tier="3"] {
+  background: linear-gradient(
+    135deg,
+    var(--mp-navy) 0%,
+    rgba(23, 105, 255, 0.34) 60%,
+    rgba(255, 87, 43, 0.25) 100%
+  );
+  border-color: rgba(255, 87, 43, 0.65);
+  box-shadow:
+    0 4px 18px rgba(0, 0, 0, 0.42),
+    0 0 22px rgba(23, 105, 255, 0.35);
+}
+
+.manga-reader-rank[data-rank-tier="4"] {
+  background: linear-gradient(
+    135deg,
+    rgba(23, 105, 255, 0.38) 0%,
+    var(--mp-surface) 50%,
+    rgba(255, 87, 43, 0.38) 100%
+  );
+  border-color: var(--mp-orange);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.45),
+    0 0 24px rgba(255, 87, 43, 0.42);
+}
+
+.manga-reader-rank.rank-reveal {
+  animation: mpRankPop 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.manga-rank-icon {
+  color: var(--mp-orange);
+  flex-shrink: 0;
+}
+
+#resultsArea.manga-pass-card .badge {
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  color: var(--mp-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Sujeto: Lector + Nombre del Manga */
+.manga-subject-block {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.manga-subject-kicker {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--mp-blue);
+  text-transform: uppercase;
+}
+
+#resultsArea.manga-pass-card .pass-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(1.35rem, 2.8vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--mp-text);
+  word-break: break-word;
+}
+
+/* 4. Etiquetas de Tipo de Publicación y Lectura Ágil */
+.manga-format-strip {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.manga-format-chip,
+.manga-fast-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 8px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.manga-format-chip {
+  background: var(--mp-navy);
+  border: 1px solid rgba(23, 105, 255, 0.45);
+  color: var(--mp-text);
+}
+
+.manga-format-chip svg {
+  color: var(--mp-blue);
+}
+
+.manga-fast-chip {
+  background: rgba(255, 87, 43, 0.16);
+  border: 1px solid rgba(255, 87, 43, 0.55);
+  color: var(--mp-text);
+}
+
+.manga-fast-chip[hidden] {
+  display: none !important;
+}
+
+.manga-fast-chip svg {
+  color: var(--mp-orange);
+}
+
+/* 2. Tiempo Total de Lectura */
+.manga-time-beacon {
+  position: relative;
+  z-index: 2;
+  padding: 20px 18px;
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    rgba(16, 43, 80, 0.78) 0%,
+    var(--mp-surface) 100%
+  );
+  border: 1px solid rgba(23, 105, 255, 0.58);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.34),
+    0 0 28px rgba(23, 105, 255, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.manga-time-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.manga-book-clock-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: rgba(23, 105, 255, 0.22);
+  border: 1px solid rgba(23, 105, 255, 0.6);
+  color: var(--mp-blue);
+  box-shadow: 0 0 14px rgba(23, 105, 255, 0.4);
+}
+
+.manga-time-title {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--mp-muted);
+}
+
+.manga-counter-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 12px;
+}
+
+.manga-digit-group {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.manga-big-digit {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: clamp(2.4rem, 5.5vw, 3.3rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--mp-text);
+  text-shadow: 0 0 24px rgba(23, 105, 255, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.manga-digit-unit {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--mp-orange);
+  letter-spacing: 0.08em;
+}
+
+.manga-digit-colon {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--mp-blue);
+}
+
+.manga-exact-time-text {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--mp-muted);
+}
+
+/* 3. Estadísticas de Lectura */
+.manga-stats-section {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.manga-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.manga-stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 13px;
+  border-radius: 13px;
+  background: var(--mp-surface);
+  border: 1px solid rgba(23, 105, 255, 0.25);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.24);
+}
+
+#resultsArea.manga-pass-card.is-entering .manga-stat-card {
+  animation: mpStatSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  animation-delay: calc(var(--stagger-i, 0) * 65ms + 120ms);
+}
+
+.manga-stat-card.manga-stat-orange {
+  border-color: rgba(255, 87, 43, 0.42);
+  background: linear-gradient(
+    145deg,
+    var(--mp-surface) 0%,
+    rgba(255, 87, 43, 0.09) 100%
+  );
+}
+
+.manga-stat-card.manga-stat-wide {
+  grid-column: 1 / -1;
+}
+
+.manga-stat-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mp-muted);
+}
+
+.manga-stat-top svg {
+  color: var(--mp-blue);
+  flex-shrink: 0;
+}
+
+.manga-stat-orange .manga-stat-top svg {
+  color: var(--mp-orange);
+}
+
+.manga-stat-num {
+  font-family: "DM Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--mp-text);
+}
+
+.manga-preserved-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(16, 43, 80, 0.35);
+  border: 1px dashed rgba(23, 105, 255, 0.28);
+  text-align: center;
+}
+
+.manga-preserved-lines p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--mp-muted);
+}
+
+/* 6. Acciones de Descarga y Compartir */
+.manga-actions-dock {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#resultsArea.manga-pass-card .btn-manga-download {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(23, 105, 255, 0.5);
+  background: linear-gradient(90deg, var(--mp-blue) 0%, var(--mp-orange) 100%);
+  color: var(--mp-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow:
+    0 8px 24px rgba(23, 105, 255, 0.35),
+    0 4px 14px rgba(255, 87, 43, 0.22);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.25s ease,
+    filter 0.2s ease;
+}
+
+#resultsArea.manga-pass-card .btn-manga-download:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 12px 28px rgba(23, 105, 255, 0.48),
+    0 6px 20px rgba(255, 87, 43, 0.35);
+}
+
+#resultsArea.manga-pass-card .btn-manga-download:active {
+  transform: scale(0.98);
+}
+
+#resultsArea.manga-pass-card .manga-social-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+#resultsArea.manga-pass-card .btn-social {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--mp-surface);
+  border: 1px solid rgba(23, 105, 255, 0.28);
+  color: var(--mp-text);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+#resultsArea.manga-pass-card .btn-social:hover {
+  transform: translateY(-2px);
+  background: var(--mp-navy);
+  border-color: var(--mp-blue);
+  box-shadow: 0 6px 16px rgba(23, 105, 255, 0.32);
+}
+
+#resultsArea.manga-pass-card .btn-social.btn-ig:hover,
+#resultsArea.manga-pass-card .btn-social.btn-copy:hover {
+  border-color: var(--mp-orange);
+  box-shadow: 0 6px 16px rgba(255, 87, 43, 0.28);
+}
+
+#resultsArea.manga-pass-card .btn-social:active,
+#resultsArea.manga-pass-card .btn-social.is-confirmed {
+  transform: scale(0.96);
+  border-color: var(--mp-orange);
+  background: rgba(255, 87, 43, 0.18);
+}
+
+/* Animaciones GPU optimizadas */
+@keyframes mpPassReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mpStatSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mpRankPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.78);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes mpBlueAuraPulse {
+  0%,
+  100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 0.88;
+  }
+}
+
+@keyframes mpDataDrift {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateY(-10px);
+    opacity: 0.62;
+  }
+}
+
+/* Responsivo móvil */
+@media (max-width: 520px) {
+  #resultsArea.manga-pass-card {
+    padding: 20px 16px;
+    gap: 15px;
+  }
+
+  #resultsArea.manga-pass-card .manga-social-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  #resultsArea.manga-pass-card .btn-social.btn-copy {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Accesibilidad: prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  #resultsArea.manga-pass-card,
+  #resultsArea.manga-pass-card::after,
+  #resultsArea.manga-pass-card.is-entering,
+  #resultsArea.manga-pass-card.is-entering .manga-stat-card,
+  .manga-reader-rank.rank-reveal,
+  .manga-digital-particles span {
+    animation: none !important;
+    transition: none !important;
+  }
+}
