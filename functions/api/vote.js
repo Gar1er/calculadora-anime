@@ -37,7 +37,9 @@ export async function onRequestPost(context) {
     }
 
     // 2. Generar hash anónimo de IP + fecha diaria (YYYY-MM-DD)
-    const msgBuffer = new TextEncoder().encode(ip + "_calculadora_anime_salt");
+    const msgBuffer = new TextEncoder().encode(
+      ip + (env.VOTE_SALT || "_calculadora_anime_salt"),
+    );
     const hashBuffer = await crypto.subtle.digest("SHA-256", msgBuffer);
     const voterHash = Array.from(new Uint8Array(hashBuffer))
       .map((b) => b.toString(16).padStart(2, "0"))
