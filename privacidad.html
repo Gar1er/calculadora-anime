@@ -6,7 +6,7 @@
     <title>Política de Privacidad — Calculadora Anime</title>
     <meta
       name="description"
-      content="Política de privacidad y uso de cookies de Calculadora Anime. Información sobre procesamiento local, analíticas y publicidad."
+      content="Política de privacidad y uso de cookies de Calculadora Anime. Información sobre procesamiento local, servicios de terceros, analíticas y publicidad."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1E1E24" />
@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
   </head>
   <body>
     <header class="site-header">
@@ -69,12 +69,13 @@
           >
           <h1>Política de Privacidad</h1>
           <p class="hero-subtitle">
-            Transparencia sobre tus datos, procesamiento local y publicidad.
+            Transparencia sobre tus datos, procesamiento local y servicios de
+            terceros.
           </p>
         </div>
 
         <span class="legal-updated"
-          >Última actualización: 24 de noviembre de 2026</span
+          >Última actualización: 14 de diciembre de 2026</span
         >
 
         <section class="legal-section">
@@ -82,15 +83,15 @@
           <p>
             En <strong>Calculadora Anime</strong>
             (<code>https://calculadoraanime.com</code>), respetamos tu
-            privacidad. Todos los parámetros que introduces en nuestra
-            calculadora (nombre o apodo, título del anime, duración y cantidad
-            de episodios) se procesan exclusivamente en la memoria de tu
-            navegador mediante JavaScript.
+            privacidad. Todos los parámetros que introduces en nuestras
+            calculadoras de anime y manga (nombre o apodo, título, duración y
+            cantidad de capítulos) se procesan exclusivamente en la memoria de
+            tu navegador mediante JavaScript.
           </p>
           <p>
             <strong>
               No almacenamos bases de datos de usuarios ni guardamos tus
-              cálculos en servidores externos.
+              cálculos personales en servidores externos.
             </strong>
             La generación de tarjetas descargables (<code>html2canvas</code>)
             también ocurre de forma local en tu dispositivo.
@@ -98,7 +99,35 @@
         </section>
 
         <section class="legal-section">
-          <h2>2. Uso de Cookies y Publicidad (Google AdSense)</h2>
+          <h2>2. APIs y Servicios Técnicos de Terceros</h2>
+          <p>
+            Para ofrecer información actualizada de temporada y proteger la
+            integridad de la votación comunitaria, el sitio interactúa con los
+            siguientes servicios externos:
+          </p>
+          <ul>
+            <li>
+              <strong>AniList GraphQL API:</strong> Se utiliza únicamente para
+              consultar metadatos públicos de catálogo (títulos, fechas de
+              estreno y número de episodios) mostrados en los paneles
+              informativos. No se envía información personal del usuario en
+              estas consultas.
+            </li>
+            <li>
+              <strong>Supabase:</strong> Se emplea exclusivamente para almacenar
+              y actualizar los conteos agregados y anónimos de votos en la
+              sección <em>Top Semanal</em>.
+            </li>
+            <li>
+              <strong>Cloudflare Turnstile:</strong> Se utiliza como mecanismo
+              de verificación de seguridad anti-bots al emitir un voto semanal,
+              sin requerir registro ni cuentas personales.
+            </li>
+          </ul>
+        </section>
+
+        <section class="legal-section">
+          <h2>3. Uso de Cookies y Publicidad (Google AdSense)</h2>
           <p>
             Para mantener esta herramienta gratuita, podemos mostrar anuncios
             gestionados por proveedores externos como
@@ -139,26 +168,28 @@
         </section>
 
         <section class="legal-section">
-          <h2>3. Almacenamiento Local del Consentimiento</h2>
+          <h2>4. Almacenamiento Local del Navegador</h2>
           <p>
-            Utilizamos únicamente el almacenamiento local del navegador
-            (<code>localStorage</code>) para recordar si ya aceptaste el aviso
-            informativo de cookies, evitando mostrarte el banner en cada visita.
+            Utilizamos el almacenamiento local del navegador
+            (<code>localStorage</code>) únicamente para recordar si ya aceptaste
+            el aviso informativo de cookies y evitar votos duplicados desde el
+            mismo navegador en el ranking semanal.
           </p>
         </section>
 
         <section class="legal-section">
-          <h2>4. Enlaces a Redes Sociales y Terceros</h2>
+          <h2>5. Enlaces a Redes Sociales y Apoyo Voluntario</h2>
           <p>
             Al pulsar los botones para compartir resultados en WhatsApp,
-            X/Twitter o Facebook, serás redirigido a dichas plataformas
-            externas, las cuales operan bajo sus propias políticas de privacidad
-            y términos de servicio.
+            X/Twitter, Facebook o Instagram, o al acceder a nuestra página de
+            apoyo voluntario en Ko-fi/PayPal, serás redirigido a dichas
+            plataformas externas, las cuales operan bajo sus propias políticas
+            de privacidad y términos de servicio.
           </p>
         </section>
 
         <section class="legal-section">
-          <h2>5. Contacto y Derechos del Usuario</h2>
+          <h2>6. Contacto y Derechos del Usuario</h2>
           <p>
             Si deseas realizar cualquier consulta sobre privacidad o solicitar
             información adicional, puedes comunicarte con nosotros a través de
@@ -191,6 +222,8 @@
 
         <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
           <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="acerca.html">Acerca de</a>
           <span class="footer-sep" aria-hidden="true">•</span>
@@ -228,6 +261,6 @@
       </div>
     </div>
 
-    <script src="js/script.js"></script>
+    <script src="js/script.js?v=4"></script>
   </body>
 </html>

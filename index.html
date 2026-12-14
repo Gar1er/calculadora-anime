@@ -137,7 +137,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=2" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
   </head>
   <body>
     <header class="site-header">
@@ -257,16 +257,42 @@
             </a>
             <a href="manga.html" class="mode-tab"> Manga </a>
           </nav>
+
           <div class="calc-top-bar">
             <div class="calc-title-group">
               <h2 id="calcTitle">Anime Time</h2>
               <p id="calcSubtitle">Calculadora &amp; Rangos</p>
             </div>
+
+            <div
+              class="submode-switch"
+              role="group"
+              aria-label="Tipo de cálculo"
+            >
+              <button
+                type="button"
+                id="tabAnimeFull"
+                class="submode-btn active"
+                aria-pressed="true"
+                onclick="setAnimeCalcMode('full')"
+              >
+                Detallada
+              </button>
+              <button
+                type="button"
+                id="tabAnimeSimple"
+                class="submode-btn"
+                aria-pressed="false"
+                onclick="setAnimeCalcMode('simple')"
+              >
+                Sencilla
+              </button>
+            </div>
           </div>
 
           <div class="calc-form-body">
             <!-- Fila 1: Apodo opcional + Título del Anime -->
-            <div class="split-fields">
+            <div class="split-fields" id="fieldRowNames">
               <div class="form-group">
                 <label id="labelUserField" for="userName">
                   Tu apodo <span class="label-optional">(opcional)</span>
@@ -399,7 +425,7 @@
                 </div>
               </div>
 
-              <div class="form-group">
+              <div class="form-group" id="fieldGroupFormat">
                 <label id="labelFormatField" for="episodeType"
                   >Formato / Duración</label
                 >
@@ -458,7 +484,7 @@
             </div>
 
             <!-- Checkbox Animado (Saltar Openings y Endings) -->
-            <label class="checkbox-card" for="skipOpenings">
+            <label class="checkbox-card" id="fieldSkipCard" for="skipOpenings">
               <input type="checkbox" id="skipOpenings" />
               <span class="custom-checkbox" aria-hidden="true">
                 <svg
@@ -933,7 +959,9 @@
             <div class="ranking-heading-copy">
               <p class="ranking-eyebrow">VOTACIÓN DE LA COMUNIDAD</p>
               <h2 id="topWeeklyHeading">Top semanal</h2>
-              <p class="ranking-deck">Los animes que están moviendo a la comunidad</p>
+              <p class="ranking-deck">
+                Los animes que están moviendo a la comunidad
+              </p>
             </div>
             <span class="live-indicator">Actualizado</span>
           </div>
@@ -1230,8 +1258,8 @@
       defer
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/script.js?v=2"></script>
-    <script src="js/anime.js?v=2"></script>
+    <script src="js/script.js?v=4"></script>
+    <script src="js/anime.js?v=4"></script>
     <script src="js/voting.js"></script>
   </body>
 </html>

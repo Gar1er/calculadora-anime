@@ -6,7 +6,7 @@
     <title>Acerca del Proyecto — Calculadora Anime</title>
     <meta
       name="description"
-      content="Conoce qué es Calculadora Anime, nuestra misión, cómo funciona nuestro motor de cálculo de maratones y las tecnologías detrás de la plataforma."
+      content="Conoce qué es Calculadora Anime, nuestra misión, cómo funciona nuestro motor de cálculo de maratones de anime y manga, y las tecnologías detrás de la plataforma."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1E1E24" />
@@ -19,7 +19,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/style.css?v=4" />
   </head>
   <body>
     <header class="site-header">
@@ -67,19 +67,21 @@
           <span class="eyebrow-pill">Proyecto // Acerca de</span>
           <h1>Acerca de Calculadora Anime</h1>
           <p class="hero-subtitle">
-            Planificación precisa para fans del anime, sin registros ni
+            Planificación precisa para fans del anime y manga, sin registros ni
             fricciones.
           </p>
         </div>
 
-        <span class="legal-updated">VERSIÓN 2.0 // MOTOR LOCAL</span>
+        <span class="legal-updated"
+          >VERSIÓN 2.5 // MOTOR LOCAL &amp; DATOS DE TEMPORADA</span
+        >
 
         <section class="legal-section">
           <h2>¿Qué es Calculadora Anime?</h2>
           <p>
             <strong>Calculadora Anime</strong> nació con un objetivo claro:
             responder al instante una de las preguntas más frecuentes de
-            cualquier fan del anime antes de empezar una nueva serie:
+            cualquier fan antes de empezar una nueva obra:
             <em>
               "¿Cuántas horas de mi vida necesito y en qué fecha exacta voy a
               terminarla?"
@@ -87,15 +89,20 @@
           </p>
           <p>
             Ya sea que quieras ponerte al día con un shōnen de cientos de
-            episodios o calcular un maratón de fin de semana de 12 capítulos,
-            nuestra herramienta convierte los números en un plan realista
-            adaptado a tu tiempo libre diario.
+            episodios, calcular un maratón de fin de semana o estimar cuánto
+            tardarás en leer un manga completo, nuestra herramienta convierte
+            los números en un plan realista adaptado a tu tiempo libre diario.
           </p>
         </section>
 
         <section class="legal-section">
           <h2>Características Principales</h2>
           <ul>
+            <li>
+              <strong>Calculadoras de Anime y Manga:</strong> Incluye modo
+              detallado y cálculo rápido para estimar horas totales de
+              visualización o lectura según tu ritmo diario.
+            </li>
             <li>
               <strong>Cálculo Inteligente con Omisión de OP/ED:</strong> Sabemos
               que al hacer maratón se suelen saltar el Opening (1:30 min) y el
@@ -104,8 +111,8 @@
             </li>
             <li>
               <strong>Proyección de Fecha en Calendario:</strong> Calcula
-              automáticamente el día exacto en que terminarás la serie según la
-              cantidad de capítulos que planeas ver por día.
+              automáticamente el día exacto en que terminarás la serie o lectura
+              según los capítulos que planeas avanzar por día.
             </li>
             <li>
               <strong>Pase Otaku Exportable:</strong> Genera una tarjeta visual
@@ -113,11 +120,27 @@
               compartir en redes sociales.
             </li>
             <li>
-              <strong>Privacidad Absoluta:</strong> Todo el procesamiento ocurre
-              directamente en tu dispositivo sin necesidad de crear cuentas ni
-              almacenar datos personales.
+              <strong>Tendencias y Próximos Estrenos:</strong> Consulta los
+              próximos lanzamientos de temporada y participa en el Top Semanal
+              votado por la comunidad.
             </li>
           </ul>
+        </section>
+
+        <section class="legal-section">
+          <h2>Tecnología y Fuentes de Datos</h2>
+          <p>
+            Todos los cálculos de tiempo, rangos y generación de tarjetas se
+            ejecutan de manera 100% local en tu navegador sin almacenar tus
+            datos personales.
+          </p>
+          <p>
+            Para mantener actualizadas las secciones editoriales de
+            <em>Próximos Estrenos</em> y el catálogo del <em>Top Semanal</em>,
+            integramos metadatos públicos mediante la
+            <strong>API de AniList</strong>, combinados con un sistema propio de
+            votación comunitaria protegido contra automatización.
+          </p>
         </section>
 
         <section class="legal-section">
@@ -153,6 +176,8 @@
 
         <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
           <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="acerca.html">Acerca de</a>
           <span class="footer-sep" aria-hidden="true">•</span>
@@ -190,6 +215,6 @@
       </div>
     </div>
 
-    <script src="js/script.js"></script>
+    <script src="js/script.js?v=4"></script>
   </body>
 </html>

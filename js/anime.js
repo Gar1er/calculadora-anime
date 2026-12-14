@@ -4,12 +4,15 @@
 
 const translations = {
   es: {
+    tabFull: "Detallada",
+    tabSimple: "Sencilla",
     mainHeading: "Planea tu próximo maratón de anime",
     mainSub:
       "Calcula el tiempo de tu maratón, ajusta tu ritmo y crea una tarjeta para compartir.",
     topWeeklyTitle: "Top Semanal",
     calcHeader: "Anime Time",
     calcSub: "Calculadora & Rangos",
+    calcSubSimple: "Cálculo Rápido",
     labelUser: "Tu apodo",
     labelOptional: "(opcional)",
     placeholderUser: "Ej. OtakuPro99, Carlos...",
@@ -39,12 +42,15 @@ const translations = {
       "¡Calculé mi maratón de anime en Calculadora Anime! Checa cuánto tardaré:",
   },
   en: {
+    tabFull: "Detailed",
+    tabSimple: "Simple",
     mainHeading: "Plan your next anime marathon",
     mainSub:
       "Estimate your marathon time, set your pace, and create a card to share.",
     topWeeklyTitle: "Weekly Top",
     calcHeader: "Anime Time",
     calcSub: "Calculator & Ranks",
+    calcSubSimple: "Quick Calculator",
     labelUser: "Your nickname",
     labelOptional: "(optional)",
     placeholderUser: "E.g. OtakuPro99, Carlos...",
@@ -74,12 +80,14 @@ const translations = {
       "I calculated my anime marathon on Calculadora Anime! Check how long it will take me:",
   },
   jp: {
+    tabFull: "詳細",
+    tabSimple: "かんたん",
     mainHeading: "次のアニメマラソンを計画しよう",
-    mainSub:
-      "視聴時間を計算し、ペースを設定して、共有カードを作成できます。",
+    mainSub: "視聴時間を計算し、ペースを設定して、共有カードを作成できます。",
     topWeeklyTitle: "週間トップ",
     calcHeader: "アニメタイム",
     calcSub: "電卓 ＆ ランク",
+    calcSubSimple: "クイック計算",
     labelUser: "ニックネーム",
     labelOptional: "(任意)",
     placeholderUser: "例: オタクプロ99, 太郎...",
@@ -110,6 +118,41 @@ const translations = {
 };
 
 let activeCounterRaf = null;
+let currentAnimeCalcMode = "full"; // "full" | "simple"
+
+function setAnimeCalcMode(mode) {
+  currentAnimeCalcMode = mode === "simple" ? "simple" : "full";
+  const isSimple = currentAnimeCalcMode === "simple";
+
+  const tabFull = document.getElementById("tabAnimeFull");
+  const tabSimple = document.getElementById("tabAnimeSimple");
+  if (tabFull && tabSimple) {
+    tabFull.classList.toggle("active", !isSimple);
+    tabFull.setAttribute("aria-pressed", String(!isSimple));
+    tabSimple.classList.toggle("active", isSimple);
+    tabSimple.setAttribute("aria-pressed", String(isSimple));
+  }
+
+  const rowNames = document.getElementById("fieldRowNames");
+  const groupFormat = document.getElementById("fieldGroupFormat");
+  const skipCard = document.getElementById("fieldSkipCard");
+
+  if (rowNames) rowNames.style.display = isSimple ? "none" : "";
+  if (groupFormat) groupFormat.style.display = isSimple ? "none" : "";
+  if (skipCard) skipCard.style.display = isSimple ? "none" : "";
+
+  const lang = document.getElementById("langSelect")?.value || "es";
+  const t = translations[lang] || translations.es;
+  const calcSub = document.getElementById("calcSubtitle");
+  if (calcSub) {
+    calcSub.innerText = isSimple ? t.calcSubSimple : t.calcSub;
+  }
+
+  const resultsBox = document.getElementById("resultsArea");
+  if (resultsBox && resultsBox.style.display === "flex") {
+    calculateAnime();
+  }
+}
 
 function animateTimeCounter(targetHours, targetMinutes) {
   const hoursEl = document.getElementById("resHoursCounter");
@@ -244,14 +287,14 @@ function updateRewardTelemetryUI(
 
 function calculateAnime() {
   const lang = document.getElementById("langSelect").value;
-  const userAlias = document
-    .getElementById("userName")
-    .value.trim()
-    .slice(0, 20);
-  const animeInput = document
-    .getElementById("animeName")
-    .value.trim()
-    .slice(0, 60);
+  const isSimple = currentAnimeCalcMode === "simple";
+
+  const userAlias = isSimple
+    ? ""
+    : document.getElementById("userName").value.trim().slice(0, 20);
+  const animeInput = isSimple
+    ? ""
+    : document.getElementById("animeName").value.trim().slice(0, 60);
   const animeName =
     animeInput ||
     (lang === "en"
@@ -260,10 +303,10 @@ function calculateAnime() {
         ? "あなたのアニメ"
         : "Tu anime");
 
-  let durationPerEp = parseInt(
-    document.getElementById("episodeType").value,
-    10,
-  );
+  let durationPerEp = isSimple
+    ? 24
+    : parseInt(document.getElementById("episodeType").value, 10);
+
   const epInputEl = document.getElementById("episodeCount");
   let eps = parseInt(epInputEl.value, 10);
   if (eps > 50000) {
@@ -272,7 +315,9 @@ function calculateAnime() {
   }
 
   const epsPerDay = parseInt(document.getElementById("pacingRange").value, 10);
-  const skipOpEd = document.getElementById("skipOpenings").checked;
+  const skipOpEd = isSimple
+    ? false
+    : document.getElementById("skipOpenings").checked;
 
   if (skipOpEd && durationPerEp > 12) {
     durationPerEp -= 3;
@@ -321,6 +366,11 @@ function calculateAnime() {
       ? `${userAlias}さん — `
       : `${userAlias} — `
     : "";
+
+  const subjectBlock = document.querySelector(".reward-hero-subject");
+  if (subjectBlock) {
+    subjectBlock.style.display = isSimple ? "none" : "";
+  }
 
   if (lang === "en") {
     document.getElementById("resTitle").innerText = `${prefix}${animeName}`;
@@ -391,14 +441,19 @@ function shareOnSocial(platform) {
     setTimeout(() => targetBtn.classList.remove("is-confirmed"), 900);
   }
 
+  const lines = [];
+  if (currentAnimeCalcMode !== "simple") {
+    lines.push(document.getElementById("resTitle").innerText);
+  }
+  lines.push(
+    document.getElementById("resTotalTime").innerText,
+    document.getElementById("resDaysToFinish").innerText,
+    document.getElementById("resBadge").innerText,
+  );
+
   sharePassOnSocial(platform, {
     intro: t.shareText,
-    lines: [
-      document.getElementById("resTitle").innerText,
-      document.getElementById("resTotalTime").innerText,
-      document.getElementById("resDaysToFinish").innerText,
-      document.getElementById("resBadge").innerText,
-    ],
+    lines,
     alertIg: t.alertIgCopied,
     alertCopy: t.alertCopied,
   });
@@ -419,13 +474,19 @@ document.addEventListener("DOMContentLoaded", () => {
     const t = translations[e.target.value];
     if (!t) return;
 
+    const tabFull = document.getElementById("tabAnimeFull");
+    const tabSimple = document.getElementById("tabAnimeSimple");
+    if (tabFull) tabFull.innerText = t.tabFull;
+    if (tabSimple) tabSimple.innerText = t.tabSimple;
+
     document.getElementById("mainHeading").innerText = t.mainHeading;
     document.getElementById("mainSubtitle").innerText = t.mainSub;
     document.getElementById("topWeeklyHeading").innerText = t.topWeeklyTitle;
     document.getElementById("upcomingHeading").innerText = t.upcomingTitle;
     document.getElementById("seasonPill").innerText = t.seasonTitle;
     document.getElementById("calcTitle").innerText = t.calcHeader;
-    document.getElementById("calcSubtitle").innerText = t.calcSub;
+    document.getElementById("calcSubtitle").innerText =
+      currentAnimeCalcMode === "simple" ? t.calcSubSimple : t.calcSub;
 
     document.getElementById("labelUserField").innerHTML =
       `${t.labelUser} <span class="label-optional">${t.labelOptional}</span>`;
