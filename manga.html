@@ -108,6 +108,7 @@
             "priceCurrency": "USD"
           },
           "featureList": [
+            "Autocompletado de capítulos y tomos de manga desde AniList",
             "Cálculo de tiempo de lectura según periodicidad (semanal, quincenal, mensual, 4-koma y one-shot)",
             "Conversión automática entre capítulos individuales y tomos recopilatorios",
             "Estimación de fecha exacta de finalización según ritmo diario",
@@ -155,7 +156,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=2" />
+    <link rel="stylesheet" href="css/style.css?v=6" />
   </head>
   <body>
     <header class="site-header">
@@ -263,9 +264,8 @@
             Calcula cuánto tardarás en leer tu próximo manga
           </h1>
           <p id="mainSubtitle" class="hero-subtitle">
-            Calcula por capítulos o tomos según su publicación (semanal,
-            quincenal, mensual o 4-koma) y obtén tu fecha exacta de
-            finalización.
+            Busca cualquier manga para cargar sus capítulos o tomos al instante,
+            o ingresa la cantidad manualmente según su publicación.
           </p>
         </div>
 
@@ -286,7 +286,7 @@
           </div>
 
           <div class="calc-form-body">
-            <!-- Fila 1: Apodo opcional + Título del Manga -->
+            <!-- Fila 1: Apodo opcional + Título del Manga con Autocompletado -->
             <div class="split-fields">
               <div class="form-group">
                 <label id="labelUserField" for="userName">
@@ -317,7 +317,7 @@
                 </div>
               </div>
 
-              <div class="form-group">
+              <div class="form-group autocomplete-group">
                 <label id="labelMangaField" for="mangaName"
                   >Nombre del manga</label
                 >
@@ -340,10 +340,25 @@
                     type="text"
                     id="mangaName"
                     maxlength="60"
-                    placeholder="Ej. Berserk, One Piece..."
+                    placeholder="Ej. Berserk, Vagabond, One Piece..."
                     autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="mangaAutocompleteDropdown"
                   />
                 </div>
+                <div
+                  id="mangaAutocompleteDropdown"
+                  class="anime-ac-dropdown"
+                  role="listbox"
+                  aria-label="Sugerencias de manga"
+                  hidden
+                ></div>
+                <small
+                  id="mangaOngoingHint"
+                  class="ac-ongoing-hint"
+                  hidden
+                ></small>
               </div>
             </div>
 
@@ -1008,6 +1023,7 @@
                 </button>
               </div>
             </div>
+
             <!-- Tarjeta compacta de apoyo voluntario (Manga Time) -->
             <aside
               id="supportCardManga"
@@ -1066,7 +1082,7 @@
                       d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
                     ></path>
                   </svg>
-                  <<span>Apoyar en Ko-fi</span>
+                  <span>Apoyar en Ko-fi</span>
                 </a>
                 <span class="support-meta-note"
                   >Donación voluntaria · Pago seguro vía PayPal en Ko-fi</span
@@ -1413,7 +1429,7 @@
 
     <!-- Librería html2canvas para generar la imagen -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <script src="js/script.js?v=2"></script>
-    <script src="js/manga.js?v=2"></script>
+    <script src="js/script.js?v=6"></script>
+    <script src="js/manga.js?v=6"></script>
   </body>
 </html>

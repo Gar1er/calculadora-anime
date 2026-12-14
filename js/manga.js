@@ -14,14 +14,14 @@ const mangaTranslations = {
   es: {
     mainHeading: "Calcula cuánto tardarás en leer tu próximo manga",
     mainSub:
-      "Calcula por capítulos o tomos según su publicación (semanal, quincenal, mensual o 4-koma) y obtén tu fecha exacta de finalización.",
+      "Busca cualquier manga para cargar sus capítulos o tomos al instante, o ingresa la cantidad manualmente según su publicación.",
     calcHeader: "Manga Time",
     calcSub: "Lectura por Capítulos & Tomos",
     labelUser: "Tu apodo",
     labelOptional: "(opcional)",
     placeholderUser: "Ej. LectorOtaku, Carlos...",
     labelManga: "Nombre del manga",
-    placeholderManga: "Ej. Berserk, One Piece...",
+    placeholderManga: "Ej. Berserk, Vagabond, One Piece...",
     labelQty: "Cantidad",
     placeholderQty: "Ej. 10, 100...",
     labelUnit: "Medir por",
@@ -47,18 +47,30 @@ const mangaTranslations = {
     alertIgCopied:
       "¡Texto copiado al portapapeles! Pégalo en tu historia de Instagram junto con la imagen descargada.",
     shareText: "¡Calculé mi maratón de lectura de manga en Calculadora Anime!",
+    acSearching: "Buscando en catálogo de manga...",
+    acNoResults: "Sin resultados. Puedes escribir los capítulos manualmente.",
+    acError: "No se pudo consultar el catálogo. Usa el modo manual.",
+    acChaptersUnit: "caps",
+    acVolumesUnit: "tomos",
+    acOngoingLabel: "En publicación",
+    acFinishedLabel: "Finalizado",
+    acOneshotLabel: "One-shot",
+    acOngoingNote:
+      "En publicación: mostrando capítulos/tomos registrados hasta hoy.",
+    acNoCountNote:
+      "Este título aún no tiene total oficial en AniList; ingresa los capítulos manualmente.",
   },
   en: {
     mainHeading: "Calculate how long it will take to read your next manga",
     mainSub:
-      "Calculate by chapters or volumes based on release schedule (weekly, biweekly, monthly, or 4-koma) and get your exact finish date.",
+      "Search any manga to auto-fill its chapters or volumes, or enter the count manually based on release schedule.",
     calcHeader: "Manga Time",
     calcSub: "Chapters & Volumes Calculator",
     labelUser: "Your nickname",
     labelOptional: "(optional)",
     placeholderUser: "E.g. MangaReader, Alex...",
     labelManga: "Manga title",
-    placeholderManga: "E.g. Berserk, One Piece...",
+    placeholderManga: "E.g. Berserk, Vagabond, One Piece...",
     labelQty: "Amount",
     placeholderQty: "E.g. 10, 100...",
     labelUnit: "Measure by",
@@ -83,18 +95,30 @@ const mangaTranslations = {
     alertIgCopied:
       "Text copied! Paste it into your Instagram Story along with the downloaded card.",
     shareText: "I calculated my manga reading marathon on Calculadora Anime!",
+    acSearching: "Searching manga catalog...",
+    acNoResults: "No matches found. You can enter the chapters manually.",
+    acError: "Catalog unavailable. Use manual mode.",
+    acChaptersUnit: "ch",
+    acVolumesUnit: "vols",
+    acOngoingLabel: "Publishing",
+    acFinishedLabel: "Finished",
+    acOneshotLabel: "One-shot",
+    acOngoingNote:
+      "Currently publishing: showing chapters/volumes released so far.",
+    acNoCountNote:
+      "Total chapter count is not listed yet on AniList; enter chapters manually.",
   },
   jp: {
     mainHeading: "次の漫画を読み終えるまでの時間を計算しよう",
     mainSub:
-      "週刊・隔週・月刊・4コマの掲載ペースに合わせて、話数または単行本（巻数）から読了予定日を計算します。",
+      "漫画を検索して話数・巻数を自動入力するか、掲載ペースに合わせて手動で計算できます。",
     calcHeader: "マンガタイム",
     calcSub: "話数 ＆ 巻数計算機",
     labelUser: "ニックネーム",
     labelOptional: "(任意)",
     placeholderUser: "例: 漫画好き, 太郎...",
     labelManga: "漫画タイトル",
-    placeholderManga: "例: ベルセルク, ワンピース...",
+    placeholderManga: "例: ベルセルク, バガボンド, ワンピース...",
     labelQty: "数量",
     placeholderQty: "例: 10, 100...",
     labelUnit: "計算単位",
@@ -119,6 +143,17 @@ const mangaTranslations = {
     alertIgCopied:
       "テキストがコピーされました！Instagramのストーリーに画像と一緒に貼り付けてください。",
     shareText: "アニメポータル＆タイムで漫画の読書時間を計算しました！",
+    acSearching: "漫画カタログを検索中...",
+    acNoResults: "候補が見つかりません。話数を手動で入力できます。",
+    acError: "検索できませんでした。手動で入力してください。",
+    acChaptersUnit: "話",
+    acVolumesUnit: "巻",
+    acOngoingLabel: "連載中",
+    acFinishedLabel: "完結",
+    acOneshotLabel: "読切",
+    acOngoingNote: "連載中のため、現在判明している話数・巻数を反映しました。",
+    acNoCountNote:
+      "AniListに総話数が未登録のため、手動で話数を入力してください。",
   },
 };
 
@@ -147,6 +182,307 @@ const mangaPubBadges = {
 };
 
 let mangaCounterRaf = null;
+let mangaAcDebounceTimer = null;
+let mangaAcAbortController = null;
+let mangaAcResultsCache = [];
+let mangaAcActiveIndex = -1;
+
+function escapeMangaHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function getMangaLangTexts() {
+  const lang = document.getElementById("langSelect")?.value || "es";
+  return { lang, t: mangaTranslations[lang] || mangaTranslations.es };
+}
+
+function getMangaDisplayTitle(media, lang) {
+  if (lang === "jp") {
+    return (
+      media.title?.native ||
+      media.title?.romaji ||
+      media.title?.english ||
+      "Manga"
+    );
+  }
+  return (
+    media.title?.english ||
+    media.title?.romaji ||
+    media.title?.native ||
+    "Manga"
+  );
+}
+
+function closeMangaAutocomplete() {
+  const dropdown = document.getElementById("mangaAutocompleteDropdown");
+  const input = document.getElementById("mangaName");
+  if (dropdown) dropdown.hidden = true;
+  if (input) input.setAttribute("aria-expanded", "false");
+  mangaAcActiveIndex = -1;
+}
+
+function setMangaHint(message) {
+  const hintEl = document.getElementById("mangaOngoingHint");
+  if (!hintEl) return;
+  if (!message) {
+    hintEl.textContent = "";
+    hintEl.hidden = true;
+  } else {
+    hintEl.textContent = message;
+    hintEl.hidden = false;
+  }
+}
+
+function renderMangaAutocomplete(items) {
+  const dropdown = document.getElementById("mangaAutocompleteDropdown");
+  const input = document.getElementById("mangaName");
+  if (!dropdown || !input) return;
+
+  const { lang, t } = getMangaLangTexts();
+  mangaAcResultsCache = items;
+  mangaAcActiveIndex = -1;
+
+  if (!items.length) {
+    dropdown.innerHTML = `<div class="ac-status-msg">${escapeMangaHtml(t.acNoResults)}</div>`;
+    dropdown.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    return;
+  }
+
+  dropdown.innerHTML = items
+    .map((media, idx) => {
+      const displayTitle = getMangaDisplayTitle(media, lang);
+      const secondaryTitle =
+        media.title?.romaji && media.title.romaji !== displayTitle
+          ? media.title.romaji
+          : "";
+      const isOngoing = media.status === "RELEASING";
+      const isOneShot = media.format === "ONE_SHOT";
+
+      let countText = "";
+      if (media.chapters) {
+        countText = `${media.chapters} ${t.acChaptersUnit}`;
+      } else if (media.volumes) {
+        countText = `${media.volumes} ${t.acVolumesUnit}`;
+      } else {
+        countText = isOngoing ? t.acOngoingLabel : "?";
+      }
+
+      const yearText = media.startDate?.year
+        ? ` · ${media.startDate.year}`
+        : "";
+      const formatLabel = isOneShot
+        ? t.acOneshotLabel
+        : media.format === "NOVEL"
+          ? "Novela"
+          : "Manga";
+      const cover = media.coverImage?.medium || "";
+
+      return `
+        <button
+          type="button"
+          class="anime-ac-item"
+          role="option"
+          aria-selected="false"
+          data-ac-idx="${idx}"
+        >
+          ${
+            cover
+              ? `<img src="${escapeMangaHtml(cover)}" alt="" class="ac-cover" loading="lazy" />`
+              : `<div class="ac-cover ac-cover-placeholder" aria-hidden="true"></div>`
+          }
+          <div class="ac-meta">
+            <span class="ac-title">${escapeMangaHtml(displayTitle)}</span>
+            ${secondaryTitle ? `<span class="ac-sub">${escapeMangaHtml(secondaryTitle)}</span>` : ""}
+            <span class="ac-details">${escapeMangaHtml(formatLabel)} · ${escapeMangaHtml(countText)}${escapeMangaHtml(yearText)}</span>
+          </div>
+          <span class="ac-badge ${isOngoing ? "ac-badge-live" : ""}">
+            ${escapeMangaHtml(isOngoing ? t.acOngoingLabel : t.acFinishedLabel)}
+          </span>
+        </button>
+      `;
+    })
+    .join("");
+
+  dropdown.querySelectorAll(".anime-ac-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.getAttribute("data-ac-idx"));
+      selectMangaSuggestion(idx);
+    });
+  });
+
+  dropdown.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+}
+
+function selectMangaSuggestion(idx) {
+  const media = mangaAcResultsCache[idx];
+  if (!media) return;
+
+  const { lang, t } = getMangaLangTexts();
+  const title = getMangaDisplayTitle(media, lang);
+
+  const nameInput = document.getElementById("mangaName");
+  const countInput = document.getElementById("mangaCount");
+  const unitSelect = document.getElementById("mangaUnit");
+  const pubTypeSelect = document.getElementById("pubType");
+
+  if (nameInput) nameInput.value = title.slice(0, 60);
+
+  if (pubTypeSelect && media.format === "ONE_SHOT") {
+    pubTypeSelect.value = "oneshot";
+  }
+
+  closeMangaAutocomplete();
+
+  if (media.chapters && countInput && unitSelect) {
+    unitSelect.value = "chapters";
+    countInput.value = Math.min(50000, Number(media.chapters));
+    setMangaHint(media.status === "RELEASING" ? t.acOngoingNote : "");
+    calculateManga();
+  } else if (media.volumes && countInput && unitSelect) {
+    unitSelect.value = "volumes";
+    countInput.value = Math.min(50000, Number(media.volumes));
+    setMangaHint(media.status === "RELEASING" ? t.acOngoingNote : "");
+    calculateManga();
+  } else {
+    setMangaHint(t.acNoCountNote);
+    if (countInput) countInput.focus();
+  }
+}
+
+async function fetchMangaSuggestions(queryText) {
+  const dropdown = document.getElementById("mangaAutocompleteDropdown");
+  const input = document.getElementById("mangaName");
+  if (!dropdown || !input) return;
+
+  const { t } = getMangaLangTexts();
+
+  if (mangaAcAbortController) {
+    mangaAcAbortController.abort();
+  }
+  mangaAcAbortController = new AbortController();
+
+  dropdown.innerHTML = `<div class="ac-status-msg">${escapeMangaHtml(t.acSearching)}</div>`;
+  dropdown.hidden = false;
+  input.setAttribute("aria-expanded", "true");
+
+  const gqlQuery = `
+    query ($search: String) {
+      Page(page: 1, perPage: 6) {
+        media(
+          search: $search
+          type: MANGA
+          isAdult: false
+          sort: [SEARCH_MATCH, POPULARITY_DESC]
+        ) {
+          id
+          format
+          status
+          chapters
+          volumes
+          startDate {
+            year
+          }
+          title {
+            romaji
+            english
+            native
+          }
+          coverImage {
+            medium
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        query: gqlQuery,
+        variables: { search: queryText },
+      }),
+      signal: mangaAcAbortController.signal,
+    });
+
+    if (!res.ok) throw new Error("AniList manga error");
+    const json = await res.json();
+    const list = json?.data?.Page?.media || [];
+    renderMangaAutocomplete(list);
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    dropdown.innerHTML = `<div class="ac-status-msg">${escapeMangaHtml(t.acError)}</div>`;
+    dropdown.hidden = false;
+  }
+}
+
+function initMangaAutocomplete() {
+  const input = document.getElementById("mangaName");
+  const dropdown = document.getElementById("mangaAutocompleteDropdown");
+  const group = input?.closest(".autocomplete-group");
+  if (!input || !dropdown || !group) return;
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim();
+    setMangaHint("");
+    clearTimeout(mangaAcDebounceTimer);
+
+    if (q.length < 2) {
+      closeMangaAutocomplete();
+      return;
+    }
+
+    mangaAcDebounceTimer = setTimeout(() => {
+      fetchMangaSuggestions(q);
+    }, 320);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (dropdown.hidden) return;
+    const items = dropdown.querySelectorAll(".anime-ac-item");
+    if (!items.length) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      mangaAcActiveIndex = (mangaAcActiveIndex + 1) % items.length;
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      mangaAcActiveIndex =
+        (mangaAcActiveIndex - 1 + items.length) % items.length;
+    } else if (e.key === "Enter" && mangaAcActiveIndex >= 0) {
+      e.preventDefault();
+      selectMangaSuggestion(mangaAcActiveIndex);
+      return;
+    } else if (e.key === "Escape") {
+      closeMangaAutocomplete();
+      return;
+    } else {
+      return;
+    }
+
+    items.forEach((el, i) => {
+      const selected = i === mangaAcActiveIndex;
+      el.classList.toggle("is-active", selected);
+      el.setAttribute("aria-selected", selected ? "true" : "false");
+    });
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!group.contains(e.target)) {
+      closeMangaAutocomplete();
+    }
+  });
+}
 
 function animateMangaTimeCounter(targetHours, targetMinutes) {
   const hoursEl = document.getElementById("resMangaHoursCounter");
@@ -514,6 +850,8 @@ function shareMangaOnSocial(platform) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initMangaAutocomplete();
+
   const mangaCountInput = document.getElementById("mangaCount");
   if (mangaCountInput) {
     mangaCountInput.addEventListener("input", () => {

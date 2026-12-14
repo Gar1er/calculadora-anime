@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
-Disallow: /404.html
+Disallow: /admin.html
+Disallow: /api/
 
-Sitemap: https://tudominio.com/sitemap.xml
+Sitemap: https://calculadoraanime.com/sitemap.xml

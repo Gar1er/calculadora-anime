@@ -2,6 +2,8 @@
 // Calculadora Anime - NÚCLEO COMPARTIDO
 // ==========================================
 
+const CANONICAL_ORIGIN = "https://calculadoraanime.com";
+
 // Configuración centralizada de donaciones voluntarias (Ko-fi / PayPal)
 const PAYPAL_DONATION_CONFIG = {
   donationUrl: "https://ko-fi.com/calculadoraanime",
@@ -59,9 +61,17 @@ function initPayPalDonationLinks() {
 
 // Construye una tarjeta editorial independiente: la interfaz y sus botones nunca aparecen en el PNG.
 function escapeCardText(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  })[char]);
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
 }
 
 function readCardText(id, fallback = "—") {
@@ -73,27 +83,60 @@ function makeExportCard(kind, format) {
   const isManga = kind === "manga";
   const width = 432;
   const height = format === "story" ? 768 : 540;
-  const nickname = document.getElementById("userName")?.value.trim() || "MI RETO OTAKU";
+  const nickname =
+    document.getElementById("userName")?.value.trim() || "MI RETO OTAKU";
   const title = readCardText("resTitle", isManga ? "Mi lectura" : "Mi maratón");
   const rank = readCardText("resBadge", "Rango sin definir");
-  const hours = readCardText(isManga ? "resMangaHoursCounter" : "resHoursCounter", "0");
-  const minutes = readCardText(isManga ? "resMangaMinutesCounter" : "resMinutesCounter", "00");
+  const hours = readCardText(
+    isManga ? "resMangaHoursCounter" : "resHoursCounter",
+    "0",
+  );
+  const minutes = readCardText(
+    isManga ? "resMangaMinutesCounter" : "resMinutesCounter",
+    "00",
+  );
   const total = readCardText("resTotalTime", "Tiempo estimado");
-  const eyebrow = isManga ? "MANGA TIME / READING LOG" : "ANIME TIME / WATCH LOG";
+  const eyebrow = isManga
+    ? "MANGA TIME / READING LOG"
+    : "ANIME TIME / WATCH LOG";
   const mainLabel = isManga ? "TIEMPO DE LECTURA" : "TIEMPO DE MARATÓN";
   const stats = isManga
     ? [
-        [readCardText("mStatLabelChaps", "CAPÍTULOS"), readCardText("mStatValChaps")],
-        [readCardText("mStatLabelVols", "TOMOS APROX."), readCardText("mStatValVols")],
-        [readCardText("mStatLabelPace", "RITMO DIARIO"), readCardText("mStatValPace")],
-        [readCardText("mStatLabelDays", "DÍAS APROX."), readCardText("mStatValDays")],
-        [readCardText("mStatLabelDate", "META ESTIMADA"), readCardText("mStatValDate")],
+        [
+          readCardText("mStatLabelChaps", "CAPÍTULOS"),
+          readCardText("mStatValChaps"),
+        ],
+        [
+          readCardText("mStatLabelVols", "TOMOS APROX."),
+          readCardText("mStatValVols"),
+        ],
+        [
+          readCardText("mStatLabelPace", "RITMO DIARIO"),
+          readCardText("mStatValPace"),
+        ],
+        [
+          readCardText("mStatLabelDays", "DÍAS APROX."),
+          readCardText("mStatValDays"),
+        ],
+        [
+          readCardText("mStatLabelDate", "META ESTIMADA"),
+          readCardText("mStatValDate"),
+        ],
       ]
     : [
-        [readCardText("telLabelEps", "EPISODIOS"), readCardText("resStatEpisodes")],
-        [readCardText("telLabelPace", "RITMO DIARIO"), readCardText("resStatPace")],
+        [
+          readCardText("telLabelEps", "EPISODIOS"),
+          readCardText("resStatEpisodes"),
+        ],
+        [
+          readCardText("telLabelPace", "RITMO DIARIO"),
+          readCardText("resStatPace"),
+        ],
         [readCardText("telLabelDays", "DURACIÓN"), readCardText("resStatDays")],
-        [readCardText("telLabelDate", "META ESTIMADA"), readCardText("resStatDate")],
+        [
+          readCardText("telLabelDate", "META ESTIMADA"),
+          readCardText("resStatDate"),
+        ],
       ];
 
   const card = document.createElement("div");
@@ -104,11 +147,15 @@ function makeExportCard(kind, format) {
     color:#f4f1ec;background:#17191e;font-family:Inter,Arial,sans-serif;
     border:1px solid #343840;
   `;
-  const statsMarkup = stats.map(([label, value], index) => `
-    <div style="min-width:0;padding:${format === "story" ? 13 : 8}px 10px;background:${index === stats.length - 1 ? '#30241f' : '#22252c'};border:1px solid ${index === stats.length - 1 ? '#8b492f' : '#383c45'};">
+  const statsMarkup = stats
+    .map(
+      ([label, value], index) => `
+    <div style="min-width:0;padding:${format === "story" ? 13 : 8}px 10px;background:${index === stats.length - 1 ? "#30241f" : "#22252c"};border:1px solid ${index === stats.length - 1 ? "#8b492f" : "#383c45"};">
       <div style="font-size:9px;line-height:1.25;letter-spacing:1px;color:#a9adb5;font-weight:800;margin-bottom:4px;">${escapeCardText(label)}</div>
-      <div style="font-size:${String(value).length > 14 ? 13 : (format === "story" ? 19 : 16)}px;line-height:1.2;color:${index === stats.length - 1 ? '#ff784b' : '#f4f1ec'};font-weight:800;overflow-wrap:anywhere;">${escapeCardText(value)}</div>
-    </div>`).join("");
+      <div style="font-size:${String(value).length > 14 ? 13 : format === "story" ? 19 : 16}px;line-height:1.2;color:${index === stats.length - 1 ? "#ff784b" : "#f4f1ec"};font-weight:800;overflow-wrap:anywhere;">${escapeCardText(value)}</div>
+    </div>`,
+    )
+    .join("");
 
   card.innerHTML = `
     <div style="height:4px;width:100%;background:#ff7045;margin-bottom:${format === "story" ? 24 : 13}px;"></div>
@@ -120,11 +167,11 @@ function makeExportCard(kind, format) {
       <div style="max-width:46%;padding:8px 10px;border:1px solid #a85637;color:#ff916c;font-size:10px;font-weight:800;letter-spacing:.5px;text-align:center;">${escapeCardText(rank)}</div>
     </div>
     <div style="font-size:9px;color:#ff865e;letter-spacing:2px;font-weight:800;margin-bottom:6px;">${escapeCardText(nickname)}</div>
-    <div style="font-size:${title.length > 26 ? (format === "story" ? 24 : 20) : (format === "story" ? 31 : 25)}px;line-height:1.05;font-weight:900;letter-spacing:-.8px;overflow-wrap:anywhere;margin-bottom:${format === "story" ? 24 : 13}px;">${escapeCardText(title)}</div>
+    <div style="font-size:${title.length > 26 ? (format === "story" ? 24 : 20) : format === "story" ? 31 : 25}px;line-height:1.05;font-weight:900;letter-spacing:-.8px;overflow-wrap:anywhere;margin-bottom:${format === "story" ? 24 : 13}px;">${escapeCardText(title)}</div>
     <div style="padding:${format === "story" ? 20 : 12}px 16px;background:#20232a;border:1px solid #3b404a;position:relative;margin-bottom:${format === "story" ? 18 : 10}px;">
       <div style="font-size:9px;color:#a9adb5;letter-spacing:1.7px;font-weight:800;margin-bottom:13px;">${mainLabel}</div>
       <div style="display:flex;align-items:baseline;gap:8px;white-space:nowrap;">
-        <span style="font-size:${String(hours).length > 5 ? 38 : (format === "story" ? 54 : 44)}px;line-height:1;font-weight:900;letter-spacing:-2px;color:#fff;">${escapeCardText(hours)}</span>
+        <span style="font-size:${String(hours).length > 5 ? 38 : format === "story" ? 54 : 44}px;line-height:1;font-weight:900;letter-spacing:-2px;color:#fff;">${escapeCardText(hours)}</span>
         <span style="font-size:12px;color:#ff8057;font-weight:900;">HRS</span>
         <span style="font-size:36px;color:#777d88;font-weight:300;">:</span>
         <span style="font-size:${format === "story" ? 48 : 40}px;line-height:1;font-weight:900;letter-spacing:-2px;color:#fff;">${escapeCardText(minutes)}</span>
@@ -136,7 +183,7 @@ function makeExportCard(kind, format) {
     <div style="flex:1;min-height:12px;"></div>
     <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #3a3e46;padding-top:13px;gap:8px;">
       <span style="font-size:9px;letter-spacing:1.5px;color:#a9adb5;font-weight:800;">TU SIGUIENTE MARATÓN EMPIEZA AQUÍ</span>
-      <span style="font-size:10px;color:#ff8057;font-weight:900;">calculadora-anime.pages.dev</span>
+      <span style="font-size:10px;color:#ff8057;font-weight:900;">calculadoraanime.com</span>
     </div>
   `;
   document.body.appendChild(card);
@@ -161,7 +208,10 @@ async function downloadPassCard(boxId, filename, errorMsg, kind) {
     });
     const link = document.createElement("a");
     const suffix = format === "story" ? "historia" : "post";
-    link.download = (filename || "mi-pase-otaku.png").replace(/\.png$/i, `-${suffix}.png`);
+    link.download = (filename || "mi-pase-otaku.png").replace(
+      /\.png$/i,
+      `-${suffix}.png`,
+    );
     link.href = canvas.toDataURL("image/png");
     link.click();
   } catch (err) {
@@ -172,9 +222,17 @@ async function downloadPassCard(boxId, filename, errorMsg, kind) {
   }
 }
 
+function getCanonicalShareUrl() {
+  const path = window.location.pathname || "/";
+  if (path.endsWith("/manga.html")) {
+    return `${CANONICAL_ORIGIN}/manga.html`;
+  }
+  return `${CANONICAL_ORIGIN}/`;
+}
+
 // Compartir resultados en redes sociales o portapapeles
 function sharePassOnSocial(platform, payload) {
-  const pageUrl = window.location.href;
+  const pageUrl = getCanonicalShareUrl();
   const message = `${payload.intro}\n${payload.lines.join("\n")}\n${pageUrl}`;
 
   if (platform === "whatsapp") {
