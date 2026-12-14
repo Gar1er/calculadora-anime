@@ -90,9 +90,10 @@ async function loadRankingAdmin() {
   list.innerHTML = "";
   data.forEach((item, index) => {
     const li = document.createElement("li");
+    li.className = `admin-ranking-row ${index < 3 ? `admin-ranking-place-${index + 1}` : ""}`;
     li.innerHTML = `
       <span>
-        <strong>#${index + 1} ${escapeHtml(item.title)} (${item.votes} votos)</strong>
+        <strong><span class="admin-ranking-position">${String(index + 1).padStart(2, "0")}</span>${escapeHtml(item.title)} <span class="admin-ranking-votes">${Number(item.votes) || 0} votos</span></strong>
         <small>${escapeHtml(item.subtitle || "Sin etiqueta")}</small>
       </span>
       <button type="button" class="btn-mini btn-danger" onclick="deleteRankingItem('${item.id}')">

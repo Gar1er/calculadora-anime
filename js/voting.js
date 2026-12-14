@@ -62,13 +62,18 @@ async function loadLiveWeeklyRanking() {
   const votedTodayId = getTodayVotedAnimeId();
   listEl.innerHTML = "";
 
+  const highestVotes = Math.max(1, ...data.map((item) => Number(item.votes) || 0));
+
   data.forEach((anime, idx) => {
     const num = String(idx + 1).padStart(2, "0");
     const isMyVoteToday = votedTodayId === anime.id;
     const isLockedToday = Boolean(votedTodayId && !isMyVoteToday);
+    const votes = Math.max(0, Number(anime.votes) || 0);
+    const voteShare = Math.max(3, Math.round((votes / highestVotes) * 100));
+    const rankClass = idx < 3 ? `ranking-place-${idx + 1}` : "ranking-place-rest";
 
     const li = document.createElement("li");
-    li.style.justifyContent = "space-between";
+    li.className = `ranking-entry ${rankClass}`;
 
     const btnTitle = isMyVoteToday
       ? "Ya votaste por este anime hoy"
@@ -77,22 +82,26 @@ async function loadLiveWeeklyRanking() {
         : "Votar por este anime";
 
     li.innerHTML = `
-      <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-        <strong>${num}</strong>
-        <span class="anime-title">
-          ${escapeHtmlPublic(anime.title)}
-          ${anime.subtitle ? `<small>(${escapeHtmlPublic(anime.subtitle)})</small>` : ""}
-        </span>
+      <span class="ranking-position" aria-label="Puesto ${idx + 1}">${num}</span>
+      <div class="ranking-entry-main">
+        <div class="ranking-entry-title-line">
+          <span class="anime-title">${escapeHtmlPublic(anime.title)}</span>
+          ${anime.subtitle ? `<span class="ranking-subtitle">${escapeHtmlPublic(anime.subtitle)}</span>` : ""}
+        </div>
+        <div class="ranking-vote-track" aria-hidden="true">
+          <span style="--vote-share:${voteShare}%"></span>
+        </div>
       </div>
       <button
         type="button"
-        class="vote-pill-btn ${isMyVoteToday ? "voted" : ""}"
-        ${isMyVoteToday ? "disabled" : ""}
-        style="${isLockedToday ? "opacity:0.45;cursor:not-allowed;" : ""}"
+        class="vote-pill-btn ${isMyVoteToday ? "voted" : ""} ${isLockedToday ? "vote-locked" : ""}"
+        ${isMyVoteToday || isLockedToday ? "disabled" : ""}
         onclick="startVoteFlow('${anime.id}')"
         title="${btnTitle}"
+        aria-label="${btnTitle}. ${votes} votos"
       >
-        ▲ <span>${anime.votes}</span>
+        <span class="vote-arrow" aria-hidden="true">↑</span>
+        <span class="vote-count">${votes.toLocaleString("es-MX")}</span>
       </button>
     `;
     listEl.appendChild(li);

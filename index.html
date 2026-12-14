@@ -692,6 +692,14 @@
                 <span id="btnDownloadText">Descargar Tarjeta para Redes</span>
               </button>
 
+              <label class="card-format-control" for="cardFormatSelect">
+                <span>Formato</span>
+                <select id="cardFormatSelect" aria-label="Formato de tarjeta">
+                  <option value="post">Post · 4:5</option>
+                  <option value="story">Historia · 9:16</option>
+                </select>
+              </label>
+
               <div class="social-share-bar reward-social-grid">
                 <button
                   type="button"
@@ -906,7 +914,7 @@
           class="editorial-block widget-ranking"
           aria-label="Top Semanal"
         >
-          <div class="section-heading">
+          <div class="ranking-heading">
             <svg
               width="18"
               height="18"
@@ -922,37 +930,16 @@
                 d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"
               ></path>
             </svg>
-            <h2 id="topWeeklyHeading">Top Semanal</h2>
-            <span class="live-indicator">En vivo</span>
+            <div class="ranking-heading-copy">
+              <p class="ranking-eyebrow">VOTACIÓN DE LA COMUNIDAD</p>
+              <h2 id="topWeeklyHeading">Top semanal</h2>
+              <p class="ranking-deck">Los animes que están moviendo a la comunidad</p>
+            </div>
+            <span class="live-indicator">Actualizado</span>
           </div>
 
-          <ol class="ranking-list" id="liveRankingList">
-            <li>
-              <strong>01</strong>
-              <span class="anime-title"
-                >Jujutsu Kaisen <small>(Temporada Actual)</small></span
-              >
-            </li>
-            <li>
-              <strong>02</strong>
-              <span class="anime-title"
-                >One Piece <small>(Arco Final)</small></span
-              >
-            </li>
-            <li>
-              <strong>03</strong>
-              <span class="anime-title"
-                >Solo Leveling <small>(Emisión)</small></span
-              >
-            </li>
-            <li>
-              <strong>04</strong>
-              <span class="anime-title">Dandadan</span>
-            </li>
-            <li>
-              <strong>05</strong>
-              <span class="anime-title">Bleach: TYBW</span>
-            </li>
+          <ol class="ranking-list" id="liveRankingList" aria-live="polite">
+            <li class="ranking-loading">Cargando votos de la comunidad…</li>
           </ol>
         </section>
 

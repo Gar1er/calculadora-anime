@@ -4,9 +4,9 @@
 
 const translations = {
   es: {
-    mainHeading: "Calcula cuánto tardarás en terminar tu próximo anime",
+    mainHeading: "Planea tu próximo maratón de anime",
     mainSub:
-      "Tu centro de control y cálculo otaku definitivo. Define tus episodios, ritmo diario y descarga tu pase personalizado.",
+      "Calcula el tiempo de tu maratón, ajusta tu ritmo y crea una tarjeta para compartir.",
     topWeeklyTitle: "Top Semanal",
     calcHeader: "Anime Time",
     calcSub: "Calculadora & Rangos",
@@ -39,9 +39,9 @@ const translations = {
       "¡Calculé mi maratón de anime en Calculadora Anime! Checa cuánto tardaré:",
   },
   en: {
-    mainHeading: "Calculate how long it will take to finish your next anime",
+    mainHeading: "Plan your next anime marathon",
     mainSub:
-      "Your ultimate otaku calculation center. Set your episodes, daily pace, and download your custom marathon pass.",
+      "Estimate your marathon time, set your pace, and create a card to share.",
     topWeeklyTitle: "Weekly Top",
     calcHeader: "Anime Time",
     calcSub: "Calculator & Ranks",
@@ -74,9 +74,9 @@ const translations = {
       "I calculated my anime marathon on Calculadora Anime! Check how long it will take me:",
   },
   jp: {
-    mainHeading: "次のアニメを見終えるまでの時間を計算しよう",
+    mainHeading: "次のアニメマラソンを計画しよう",
     mainSub:
-      "究極のオタク視聴時間計算ツール。話数と1日の視聴ペースを設定して、専用パスをダウンロードできます。",
+      "視聴時間を計算し、ペースを設定して、共有カードを作成できます。",
     topWeeklyTitle: "週間トップ",
     calcHeader: "アニメタイム",
     calcSub: "電卓 ＆ ランク",
@@ -371,7 +371,7 @@ function downloadResultCard() {
   const errMsg = translations[lang]
     ? translations[lang].alertCanvasError
     : "Hubo un error al generar la tarjeta.";
-  downloadPassCard("resultsArea", "mi-maraton-anime.png", errMsg);
+  downloadPassCard("resultsArea", "mi-maraton-anime.png", errMsg, "anime");
 }
 
 function shareOnSocial(platform) {

@@ -479,7 +479,7 @@ function downloadMangaCard() {
   const errMsg = mangaTranslations[lang]
     ? mangaTranslations[lang].alertCanvasError
     : "Hubo un error al generar la tarjeta.";
-  downloadPassCard("resultsArea", "mi-lectura-manga.png", errMsg);
+  downloadPassCard("resultsArea", "mi-lectura-manga.png", errMsg, "manga");
 }
 
 function shareMangaOnSocial(platform) {
