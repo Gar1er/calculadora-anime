@@ -137,7 +137,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=4" />
+    <link rel="stylesheet" href="css/style.css?v=6" />
   </head>
   <body>
     <header class="site-header">
@@ -322,7 +322,7 @@
                 </div>
               </div>
 
-              <div class="form-group">
+              <div class="form-group autocomplete-group">
                 <label id="labelAnimeField" for="animeName"
                   >Nombre del anime</label
                 >
@@ -355,8 +355,22 @@
                     maxlength="60"
                     placeholder="Ej. Naruto, Bleach..."
                     autocomplete="off"
+                    aria-autocomplete="list"
+                    aria-controls="animeAutocompleteList"
+                    aria-expanded="false"
                   />
                 </div>
+                <div
+                  id="animeAutocompleteList"
+                  class="autocomplete-dropdown"
+                  role="listbox"
+                  hidden
+                ></div>
+                <small
+                  id="animeAutofillHint"
+                  class="autofill-hint"
+                  hidden
+                ></small>
               </div>
             </div>
 
@@ -966,6 +980,40 @@
             <span class="live-indicator">Actualizado</span>
           </div>
 
+          <div class="ranking-season-search">
+            <label for="seasonAnimeSearchInput" class="sr-only">
+              Buscar anime de temporada para votar
+            </label>
+            <div class="input-with-icon ranking-search-input-wrap">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFCF99"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input
+                type="text"
+                id="seasonAnimeSearchInput"
+                maxlength="60"
+                placeholder="Votar por otro anime en emisión..."
+                autocomplete="off"
+              />
+            </div>
+            <div
+              id="seasonSearchResults"
+              class="season-search-results"
+              hidden
+            ></div>
+          </div>
+
           <ol class="ranking-list" id="liveRankingList" aria-live="polite">
             <li class="ranking-loading">Cargando votos de la comunidad…</li>
           </ol>
@@ -1258,8 +1306,8 @@
       defer
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/script.js?v=4"></script>
-    <script src="js/anime.js?v=4"></script>
-    <script src="js/voting.js"></script>
+    <script src="js/script.js?v=6"></script>
+    <script src="js/anime.js?v=6"></script>
+    <script src="js/voting.js?v=6"></script>
   </body>
 </html>

@@ -40,6 +40,15 @@ const translations = {
       "¡Texto copiado al portapapeles! Pégalo en tu historia de Instagram junto con la imagen descargada.",
     shareText:
       "¡Calculé mi maratón de anime en Calculadora Anime! Checa cuánto tardaré:",
+    acSearching: "Buscando en catálogo...",
+    acNoResults: "No aparece en el catálogo. Puedes escribir tus capítulos abajo.",
+    acUseManual: "Usar este nombre manualmente",
+    acAiringTag: "En emisión",
+    acEpsUnit: "caps",
+    acMovieTag: "Película",
+    acHintFilled: "Datos cargados desde AniList (puedes editarlos libremente).",
+    acHintAiring:
+      "Serie en emisión: ajusta manualmente los capítulos que planeas ver.",
   },
   en: {
     tabFull: "Detailed",
@@ -78,6 +87,15 @@ const translations = {
       "Text copied! Now paste it into your Instagram Story along with the downloaded card image.",
     shareText:
       "I calculated my anime marathon on Calculadora Anime! Check how long it will take me:",
+    acSearching: "Searching catalog...",
+    acNoResults: "Not found in catalog. You can enter episodes manually below.",
+    acUseManual: "Use this title manually",
+    acAiringTag: "Airing",
+    acEpsUnit: "eps",
+    acMovieTag: "Movie",
+    acHintFilled: "Loaded from AniList (feel free to edit any field).",
+    acHintAiring:
+      "Currently airing: adjust the episode count manually if needed.",
   },
   jp: {
     tabFull: "詳細",
@@ -114,11 +132,21 @@ const translations = {
     alertIgCopied:
       "テキストがコピーされました！Instagramのストーリーにカード画像と一緒に貼り付けてください。",
     shareText: "アニメポータル＆タイムでアニメのマラソン時間を計算しました！",
+    acSearching: "カタログを検索中...",
+    acNoResults: "見つかりませんでした。下の欄に直接話数を入力できます。",
+    acUseManual: "このタイトルを手動で使用",
+    acAiringTag: "放送中",
+    acEpsUnit: "話",
+    acMovieTag: "映画",
+    acHintFilled: "AniListから自動入力しました（自由に変更できます）。",
+    acHintAiring: "放送中の作品です。必要に応じて話数を調整してください。",
   },
 };
 
 let activeCounterRaf = null;
 let currentAnimeCalcMode = "full"; // "full" | "simple"
+let acDebounceTimer = null;
+let acAbortController = null;
 
 function setAnimeCalcMode(mode) {
   currentAnimeCalcMode = mode === "simple" ? "simple" : "full";
@@ -140,6 +168,7 @@ function setAnimeCalcMode(mode) {
   if (rowNames) rowNames.style.display = isSimple ? "none" : "";
   if (groupFormat) groupFormat.style.display = isSimple ? "none" : "";
   if (skipCard) skipCard.style.display = isSimple ? "none" : "";
+  if (isSimple) closeAnimeAutocomplete();
 
   const lang = document.getElementById("langSelect")?.value || "es";
   const t = translations[lang] || translations.es;
@@ -152,6 +181,275 @@ function setAnimeCalcMode(mode) {
   if (resultsBox && resultsBox.style.display === "flex") {
     calculateAnime();
   }
+}
+
+// ==========================================
+// AUTOCOMPLETADO INTELIGENTE CON ANILIST
+// ==========================================
+function closeAnimeAutocomplete() {
+  const listEl = document.getElementById("animeAutocompleteList");
+  const inputEl = document.getElementById("animeName");
+  if (listEl) listEl.hidden = true;
+  if (inputEl) inputEl.setAttribute("aria-expanded", "false");
+}
+
+function escapeHtmlSafe(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function searchAnimeSuggestions(queryText) {
+  const listEl = document.getElementById("animeAutocompleteList");
+  const inputEl = document.getElementById("animeName");
+  if (!listEl || !inputEl) return;
+
+  const lang = document.getElementById("langSelect")?.value || "es";
+  const t = translations[lang] || translations.es;
+
+  if (acAbortController) {
+    acAbortController.abort();
+  }
+  acAbortController = new AbortController();
+
+  listEl.innerHTML = `<div class="ac-status-msg">${escapeHtmlSafe(t.acSearching)}</div>`;
+  listEl.hidden = false;
+  inputEl.setAttribute("aria-expanded", "true");
+
+  const gqlQuery = `
+    query ($search: String) {
+      Page(page: 1, perPage: 6) {
+        media(search: $search, type: ANIME, sort: [SEARCH_MATCH, POPULARITY_DESC]) {
+          id
+          format
+          status
+          episodes
+          duration
+          seasonYear
+          title {
+            romaji
+            english
+            native
+          }
+          coverImage {
+            medium
+          }
+          nextAiringEpisode {
+            episode
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        query: gqlQuery,
+        variables: { search: queryText },
+      }),
+      signal: acAbortController.signal,
+    });
+
+    if (!res.ok) throw new Error("AniList HTTP error");
+    const json = await res.json();
+    const items = json?.data?.Page?.media || [];
+
+    renderAnimeSuggestions(items, queryText);
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    listEl.innerHTML = `
+      <div class="ac-status-msg">${escapeHtmlSafe(t.acNoResults)}</div>
+      <button type="button" class="ac-manual-btn" id="acManualKeepBtn">
+        ${escapeHtmlSafe(t.acUseManual)}
+      </button>
+    `;
+    document
+      .getElementById("acManualKeepBtn")
+      ?.addEventListener("click", closeAnimeAutocomplete);
+  }
+}
+
+function renderAnimeSuggestions(items, rawQuery) {
+  const listEl = document.getElementById("animeAutocompleteList");
+  if (!listEl) return;
+
+  const lang = document.getElementById("langSelect")?.value || "es";
+  const t = translations[lang] || translations.es;
+
+  if (!items.length) {
+    listEl.innerHTML = `
+      <div class="ac-status-msg">${escapeHtmlSafe(t.acNoResults)}</div>
+      <button type="button" class="ac-manual-btn" id="acManualKeepBtn">
+        ${escapeHtmlSafe(t.acUseManual)} ("${escapeHtmlSafe(rawQuery)}")
+      </button>
+    `;
+    document
+      .getElementById("acManualKeepBtn")
+      ?.addEventListener("click", closeAnimeAutocomplete);
+    return;
+  }
+
+  const buttonsHtml = items
+    .map((media, idx) => {
+      const displayTitle =
+        lang === "jp"
+          ? media.title?.native || media.title?.romaji || media.title?.english
+          : media.title?.english || media.title?.romaji || media.title?.native;
+
+      const secondaryTitle =
+        media.title?.romaji && media.title.romaji !== displayTitle
+          ? ` · ${media.title.romaji}`
+          : "";
+
+      const airedSoFar = media.nextAiringEpisode?.episode
+        ? Math.max(1, media.nextAiringEpisode.episode - 1)
+        : null;
+
+      let metaLabel = "";
+      if (media.format === "MOVIE") {
+        metaLabel = `${t.acMovieTag}${media.duration ? ` · ${media.duration} min` : ""}`;
+      } else if (media.episodes) {
+        metaLabel = `${media.episodes} ${t.acEpsUnit}`;
+      } else if (media.status === "RELEASING") {
+        metaLabel = airedSoFar
+          ? `${t.acAiringTag} (${airedSoFar} ${t.acEpsUnit})`
+          : t.acAiringTag;
+      } else {
+        metaLabel = media.format || "ANIME";
+      }
+
+      if (media.seasonYear) {
+        metaLabel += ` · ${media.seasonYear}`;
+      }
+
+      const coverSrc = media.coverImage?.medium || "";
+
+      return `
+        <button type="button" class="ac-item" role="option" data-ac-idx="${idx}">
+          ${coverSrc ? `<img src="${escapeHtmlSafe(coverSrc)}" alt="" class="ac-cover" loading="lazy" />` : ""}
+          <span class="ac-info">
+            <span class="ac-title">${escapeHtmlSafe(displayTitle)}${escapeHtmlSafe(secondaryTitle)}</span>
+            <span class="ac-meta">${escapeHtmlSafe(metaLabel)}</span>
+          </span>
+        </button>
+      `;
+    })
+    .join("");
+
+  listEl.innerHTML = `${buttonsHtml}
+    <button type="button" class="ac-manual-btn" id="acManualKeepBtn">
+      ${escapeHtmlSafe(t.acUseManual)}
+    </button>
+  `;
+
+  listEl.querySelectorAll(".ac-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const index = Number(btn.getAttribute("data-ac-idx"));
+      const selected = items[index];
+      if (selected) applyAnimeSelection(selected);
+    });
+  });
+
+  document
+    .getElementById("acManualKeepBtn")
+    ?.addEventListener("click", closeAnimeAutocomplete);
+}
+
+function applyAnimeSelection(media) {
+  const lang = document.getElementById("langSelect")?.value || "es";
+  const t = translations[lang] || translations.es;
+
+  const inputEl = document.getElementById("animeName");
+  const epsEl = document.getElementById("episodeCount");
+  const typeEl = document.getElementById("episodeType");
+  const hintEl = document.getElementById("animeAutofillHint");
+
+  const chosenTitle =
+    lang === "jp"
+      ? media.title?.native || media.title?.romaji || media.title?.english
+      : media.title?.english || media.title?.romaji || media.title?.native;
+
+  if (inputEl && chosenTitle) {
+    inputEl.value = chosenTitle.slice(0, 60);
+  }
+
+  // Seleccionar formato automáticamente
+  if (typeEl) {
+    if (media.format === "MOVIE") {
+      typeEl.value = "120";
+    } else if (media.duration && media.duration <= 15) {
+      typeEl.value = "12";
+    } else {
+      typeEl.value = "24";
+    }
+  }
+
+  // Rellenar capítulos o emitir aviso si sigue en emisión
+  const airedSoFar = media.nextAiringEpisode?.episode
+    ? Math.max(1, media.nextAiringEpisode.episode - 1)
+    : null;
+
+  if (epsEl) {
+    if (media.format === "MOVIE" && !media.episodes) {
+      epsEl.value = 1;
+    } else if (media.episodes) {
+      epsEl.value = media.episodes;
+    } else if (airedSoFar) {
+      epsEl.value = airedSoFar;
+    }
+  }
+
+  if (hintEl) {
+    const isOngoingWithoutTotal =
+      media.status === "RELEASING" && !media.episodes;
+    hintEl.innerText = isOngoingWithoutTotal ? t.acHintAiring : t.acHintFilled;
+    hintEl.hidden = false;
+  }
+
+  closeAnimeAutocomplete();
+}
+
+function initAnimeAutocomplete() {
+  const inputEl = document.getElementById("animeName");
+  const groupEl = inputEl?.closest(".autocomplete-group");
+  if (!inputEl || !groupEl) return;
+
+  inputEl.addEventListener("input", () => {
+    const hintEl = document.getElementById("animeAutofillHint");
+    if (hintEl) hintEl.hidden = true;
+
+    const q = inputEl.value.trim();
+    clearTimeout(acDebounceTimer);
+
+    if (q.length < 2) {
+      closeAnimeAutocomplete();
+      return;
+    }
+
+    acDebounceTimer = setTimeout(() => {
+      searchAnimeSuggestions(q);
+    }, 320);
+  });
+
+  inputEl.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeAnimeAutocomplete();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!groupEl.contains(e.target)) {
+      closeAnimeAutocomplete();
+    }
+  });
 }
 
 function animateTimeCounter(targetHours, targetMinutes) {
@@ -286,6 +584,7 @@ function updateRewardTelemetryUI(
 }
 
 function calculateAnime() {
+  closeAnimeAutocomplete();
   const lang = document.getElementById("langSelect").value;
   const isSimple = currentAnimeCalcMode === "simple";
 
@@ -460,6 +759,8 @@ function shareOnSocial(platform) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initAnimeAutocomplete();
+
   const epInput = document.getElementById("episodeCount");
   if (epInput) {
     epInput.addEventListener("input", () => {

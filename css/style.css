@@ -3998,3 +3998,225 @@ input[type="range"] {
   color: #ffcf99;
   box-shadow: inset 0 0 0 1px rgba(255, 87, 43, 0.45);
 }
+
+/* ==========================================
+   AUTOCOMPLETADO ANILIST EN CALCULADORA
+   ========================================== */
+.autocomplete-group {
+  position: relative;
+}
+
+.autocomplete-dropdown {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: #23232b;
+  border: 1px solid rgba(255, 207, 153, 0.22);
+  border-radius: 14px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.autocomplete-dropdown[hidden] {
+  display: none;
+}
+
+.ac-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #fff8f0;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+
+.ac-item:hover,
+.ac-item:focus-visible {
+  background: rgba(255, 207, 153, 0.12);
+  outline: none;
+}
+
+.ac-cover {
+  width: 34px;
+  height: 46px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #17171d;
+}
+
+.ac-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ac-title {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #fff8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ac-meta {
+  font-size: 0.75rem;
+  color: rgba(255, 248, 240, 0.68);
+  font-family: "IBM Plex Mono", monospace;
+}
+
+.ac-status-msg {
+  padding: 10px 12px;
+  font-size: 0.82rem;
+  color: rgba(255, 248, 240, 0.72);
+  text-align: center;
+}
+
+.ac-manual-btn {
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border: 1px dashed rgba(255, 207, 153, 0.28);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ffcf99;
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: center;
+}
+
+.ac-manual-btn:hover {
+  background: rgba(255, 207, 153, 0.1);
+}
+
+.autofill-hint {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.76rem;
+  color: #ffcf99;
+  line-height: 1.3;
+}
+
+.autofill-hint[hidden] {
+  display: none;
+}
+
+/* ==========================================
+   BUSCADOR DE TEMPORADA EN TOP SEMANAL
+   ========================================== */
+.ranking-season-search {
+  position: relative;
+  margin-bottom: 14px;
+}
+
+.ranking-search-input-wrap input {
+  font-size: 0.84rem;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+
+.season-search-results {
+  margin-top: 8px;
+  background: #1d1d24;
+  border: 1px solid rgba(255, 207, 153, 0.22);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.season-search-results[hidden] {
+  display: none;
+}
+
+.season-ac-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.season-ac-row:hover {
+  background: rgba(255, 207, 153, 0.08);
+}
+
+.season-ac-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.season-ac-cover {
+  width: 30px;
+  height: 42px;
+  border-radius: 5px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.season-ac-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.season-ac-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #fff8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.season-ac-sub {
+  font-size: 0.72rem;
+  color: rgba(255, 248, 240, 0.64);
+}
+
+.season-ac-vote-btn {
+  flex-shrink: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 207, 153, 0.35);
+  background: rgba(146, 20, 12, 0.75);
+  color: #fff8f0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 0.14s ease,
+    background 0.14s ease;
+}
+
+.season-ac-vote-btn:hover:not(:disabled) {
+  background: #b5190f;
+  transform: translateY(-1px);
+}
+
+.season-ac-vote-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -11,10 +11,22 @@ const publicSupabase = window.supabase.createClient(
   PUBLIC_SUPABASE_KEY,
 );
 
-let pendingVoteAnimeId = null;
+let pendingVotePayload = null;
+let seasonSearchTimer = null;
+let seasonSearchAbort = null;
 
 function getTodayKey() {
   return new Date().toISOString().slice(0, 10); // YYYY-MM-DD (UTC)
+}
+
+function getCurrentSeasonQueryVars(date = new Date()) {
+  const month = date.getUTCMonth() + 1;
+  const year = date.getUTCFullYear();
+  let season = "FALL";
+  if (month <= 3) season = "WINTER";
+  else if (month <= 6) season = "SPRING";
+  else if (month <= 9) season = "SUMMER";
+  return { season, seasonYear: year };
 }
 
 function getDeviceId() {
@@ -62,7 +74,10 @@ async function loadLiveWeeklyRanking() {
   const votedTodayId = getTodayVotedAnimeId();
   listEl.innerHTML = "";
 
-  const highestVotes = Math.max(1, ...data.map((item) => Number(item.votes) || 0));
+  const highestVotes = Math.max(
+    1,
+    ...data.map((item) => Number(item.votes) || 0),
+  );
 
   data.forEach((anime, idx) => {
     const num = String(idx + 1).padStart(2, "0");
@@ -70,7 +85,8 @@ async function loadLiveWeeklyRanking() {
     const isLockedToday = Boolean(votedTodayId && !isMyVoteToday);
     const votes = Math.max(0, Number(anime.votes) || 0);
     const voteShare = Math.max(3, Math.round((votes / highestVotes) * 100));
-    const rankClass = idx < 3 ? `ranking-place-${idx + 1}` : "ranking-place-rest";
+    const rankClass =
+      idx < 3 ? `ranking-place-${idx + 1}` : "ranking-place-rest";
 
     const li = document.createElement("li");
     li.className = `ranking-entry ${rankClass}`;
@@ -96,7 +112,7 @@ async function loadLiveWeeklyRanking() {
         type="button"
         class="vote-pill-btn ${isMyVoteToday ? "voted" : ""} ${isLockedToday ? "vote-locked" : ""}"
         ${isMyVoteToday || isLockedToday ? "disabled" : ""}
-        onclick="startVoteFlow('${anime.id}')"
+        onclick="startVoteFlow({ animeId: '${anime.id}' })"
         title="${btnTitle}"
         aria-label="${btnTitle}. ${votes} votos"
       >
@@ -105,6 +121,168 @@ async function loadLiveWeeklyRanking() {
       </button>
     `;
     listEl.appendChild(li);
+  });
+}
+
+// ==========================================
+// BUSCADOR DE TEMPORADA ACTUAL PARA VOTAR
+// ==========================================
+function closeSeasonSearchResults() {
+  const box = document.getElementById("seasonSearchResults");
+  if (box) box.hidden = true;
+}
+
+async function searchCurrentSeasonAnime(queryText) {
+  const resultsBox = document.getElementById("seasonSearchResults");
+  if (!resultsBox) return;
+
+  if (seasonSearchAbort) {
+    seasonSearchAbort.abort();
+  }
+  seasonSearchAbort = new AbortController();
+
+  resultsBox.innerHTML = `<div class="ac-status-msg">Buscando animes en emisión...</div>`;
+  resultsBox.hidden = false;
+
+  const { season, seasonYear } = getCurrentSeasonQueryVars();
+
+  const gqlQuery = `
+    query ($search: String) {
+      Page(page: 1, perPage: 8) {
+        media(
+          search: $search
+          type: ANIME
+          status: RELEASING
+          format_in: [TV, TV_SHORT, ONA]
+          isAdult: false
+          sort: [SEARCH_MATCH, POPULARITY_DESC]
+        ) {
+          id
+          season
+          seasonYear
+          title {
+            romaji
+            english
+          }
+          coverImage {
+            medium
+          }
+          nextAiringEpisode {
+            episode
+            airingAt
+          }
+        }
+      }
+    }
+  `;
+
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        query: gqlQuery,
+        variables: { search: queryText },
+      }),
+      signal: seasonSearchAbort.signal,
+    });
+
+    if (!res.ok) throw new Error("AniList search error");
+    const json = await res.json();
+    const rawItems = json?.data?.Page?.media || [];
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const twoWeeksSec = 14 * 24 * 60 * 60;
+
+    // Pasa si es estreno de esta temporada O tiene capítulo programado en los próximos 14 días
+    const items = rawItems
+      .filter((media) => {
+        const isThisSeason =
+          media.season === season && media.seasonYear === seasonYear;
+        const airingAt = media.nextAiringEpisode?.airingAt;
+        const isActivelyAiring =
+          typeof airingAt === "number" &&
+          airingAt >= nowSec - 86400 &&
+          airingAt <= nowSec + twoWeeksSec;
+        return isThisSeason || isActivelyAiring;
+      })
+      .slice(0, 5);
+
+    if (!items.length) {
+      resultsBox.innerHTML = `<div class="ac-status-msg">No se encontraron animes en emisión activa con ese nombre.</div>`;
+      return;
+    }
+
+    const votedTodayId = getTodayVotedAnimeId();
+
+    resultsBox.innerHTML = items
+      .map((media) => {
+        const title =
+          media.title?.english || media.title?.romaji || "Anime en emisión";
+        const epInfo = media.nextAiringEpisode?.episode
+          ? `Cap. ${media.nextAiringEpisode.episode} próximo`
+          : `Temporada ${seasonYear}`;
+        const cover = media.coverImage?.medium || "";
+
+        return `
+          <div class="season-ac-row">
+            <div class="season-ac-left">
+              ${cover ? `<img src="${escapeHtmlPublic(cover)}" alt="" class="season-ac-cover" loading="lazy" />` : ""}
+              <div class="season-ac-meta">
+                <span class="season-ac-title">${escapeHtmlPublic(title)}</span>
+                <span class="season-ac-sub">${escapeHtmlPublic(epInfo)}</span>
+              </div>
+            </div>
+            <button
+              type="button"
+              class="season-ac-vote-btn"
+              ${votedTodayId ? "disabled" : ""}
+              onclick="startVoteFlow({ anilistId: ${Number(media.id)} })"
+            >
+              ${votedTodayId ? "Votado" : "↑ Votar"}
+            </button>
+          </div>
+        `;
+      })
+      .join("");
+  } catch (err) {
+    if (err.name === "AbortError") return;
+    resultsBox.innerHTML = `<div class="ac-status-msg">Error al buscar en temporada actual.</div>`;
+  }
+}
+
+function initSeasonSearchBox() {
+  const input = document.getElementById("seasonAnimeSearchInput");
+  const wrapper = input?.closest(".ranking-season-search");
+  if (!input || !wrapper) return;
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim();
+    clearTimeout(seasonSearchTimer);
+
+    if (q.length < 2) {
+      closeSeasonSearchResults();
+      return;
+    }
+
+    seasonSearchTimer = setTimeout(() => {
+      searchCurrentSeasonAnime(q);
+    }, 340);
+  });
+
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeSeasonSearchResults();
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!wrapper.contains(e.target)) {
+      closeSeasonSearchResults();
+    }
   });
 }
 
@@ -143,18 +321,21 @@ async function loadLiveUpcomingReleases() {
 }
 
 // Flujo de votación protegido con Cloudflare Turnstile (1 voto diario global)
-function startVoteFlow(animeId) {
+function startVoteFlow(target) {
+  const payload =
+    typeof target === "string" ? { animeId: target } : target || {};
   const votedTodayId = getTodayVotedAnimeId();
+
   if (votedTodayId) {
     alert(
-      votedTodayId === animeId
+      payload.animeId && votedTodayId === payload.animeId
         ? "Ya votaste por este anime hoy. Vuelve mañana para votar de nuevo."
         : "Ya usaste tu voto diario en otro anime. Vuelve mañana para votar de nuevo.",
     );
     return;
   }
 
-  pendingVoteAnimeId = animeId;
+  pendingVotePayload = payload;
 
   if (!window.turnstile || TURNSTILE_SITE_KEY.startsWith("PEGA_AQUI")) {
     alert(
@@ -168,18 +349,18 @@ function startVoteFlow(animeId) {
   window.turnstile.render("#turnstileContainer", {
     sitekey: TURNSTILE_SITE_KEY,
     callback: async (token) => {
-      await submitVoteToBackend(pendingVoteAnimeId, token);
+      await submitVoteToBackend(pendingVotePayload, token);
     },
   });
 }
 
-async function submitVoteToBackend(animeId, turnstileToken) {
+async function submitVoteToBackend(votePayload, turnstileToken) {
   try {
     const res = await fetch("/api/vote", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        animeId,
+        ...votePayload,
         turnstileToken,
         deviceId: getDeviceId(),
       }),
@@ -188,14 +369,18 @@ async function submitVoteToBackend(animeId, turnstileToken) {
     const result = await res.json();
     if (!res.ok) {
       if (res.status === 409) {
-        saveTodayVote(animeId);
+        saveTodayVote(result.animeId || votePayload.animeId || "voted");
+        closeSeasonSearchResults();
         loadLiveWeeklyRanking();
       }
       alert(result.error || "No se pudo registrar tu voto.");
       return;
     }
 
-    saveTodayVote(animeId);
+    saveTodayVote(result.animeId || votePayload.animeId);
+    const searchInput = document.getElementById("seasonAnimeSearchInput");
+    if (searchInput) searchInput.value = "";
+    closeSeasonSearchResults();
     loadLiveWeeklyRanking();
   } catch {
     alert("Error de conexión al enviar tu voto.");
@@ -211,6 +396,7 @@ function escapeHtmlPublic(str) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  initSeasonSearchBox();
   loadLiveWeeklyRanking();
   loadLiveUpcomingReleases();
 });
