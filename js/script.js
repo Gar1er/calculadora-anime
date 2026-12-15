@@ -3,34 +3,41 @@
 // ==========================================
 
 const CANONICAL_ORIGIN = "https://calculadoraanime.com";
-const GTM_CONTAINER_ID = "GTM-KSNN7JJB";
+const GA_MEASUREMENT_ID = "G-P6GEYPVNPW";
 
 // Respaldo por si alguna página secundaria no tiene el snippet en <head>
 function initGoogleAnalytics() {
   window.dataLayer = window.dataLayer || [];
+  window.gtag =
+    window.gtag ||
+    function () {
+      window.dataLayer.push(arguments);
+    };
+
   if (
     document.querySelector(
-      `script[src*="googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}"]`,
+      `script[src*="googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}"]`,
     ) ||
-    window.__gtmInitialized
+    window.__gaInitialized
   ) {
     return;
   }
-  window.__gtmInitialized = true;
-  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  window.__gaInitialized = true;
+
+  window.gtag("js", new Date());
+  window.gtag("config", GA_MEASUREMENT_ID);
+
   const script = document.createElement("script");
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
   document.head.appendChild(script);
 }
 
-// Envía eventos personalizados al dataLayer de Google Tag Manager / GA4
+// Envía eventos personalizados a Google Analytics 4
 function trackAnalyticsEvent(eventName, params = {}) {
-  window.dataLayer = window.dataLayer || [];
-  window.dataLayer.push({
-    event: eventName,
-    ...params,
-  });
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, params);
+  }
 }
 
 // Registra interacciones principales (calcular, descargar tarjeta, compartir, votar, apoyar)
