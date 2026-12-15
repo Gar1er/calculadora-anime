@@ -3,32 +3,34 @@
 // ==========================================
 
 const CANONICAL_ORIGIN = "https://calculadoraanime.com";
-const GOOGLE_TAG_ID = "GTM-KSNN7JJB";
+const GTM_CONTAINER_ID = "GTM-KSNN7JJB";
 
-// Inicializa Google Tag / Analytics 4 en todas las páginas
+// Respaldo por si alguna página secundaria no tiene el snippet en <head>
 function initGoogleAnalytics() {
-  if (!GOOGLE_TAG_ID || window.__gaInitialized) return;
-  window.__gaInitialized = true;
-
   window.dataLayer = window.dataLayer || [];
-  window.gtag = function () {
-    window.dataLayer.push(arguments);
-  };
-
-  window.gtag("js", new Date());
-  window.gtag("config", GOOGLE_TAG_ID);
-
+  if (
+    document.querySelector(
+      `script[src*="googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}"]`,
+    ) ||
+    window.__gtmInitialized
+  ) {
+    return;
+  }
+  window.__gtmInitialized = true;
+  window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
   const script = document.createElement("script");
   script.async = true;
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GOOGLE_TAG_ID)}`;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_CONTAINER_ID}`;
   document.head.appendChild(script);
 }
 
-// Envía eventos personalizados a Analytics sin romper si bloquean trackers
+// Envía eventos personalizados al dataLayer de Google Tag Manager / GA4
 function trackAnalyticsEvent(eventName, params = {}) {
-  if (typeof window.gtag === "function") {
-    window.gtag("event", eventName, params);
-  }
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({
+    event: eventName,
+    ...params,
+  });
 }
 
 // Registra interacciones principales (calcular, descargar tarjeta, compartir, votar, apoyar)
