@@ -1034,9 +1034,26 @@ input[type="range"]:focus-visible {
   border-left: 2px solid #92140c;
   margin-left: 8px;
   padding-left: 18px;
+  padding-right: 6px;
+  max-height: 340px;
+  overflow-y: auto;
+  overflow-x: visible;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: #55565f transparent;
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+.release-timeline::-webkit-scrollbar {
+  width: 5px;
+}
+
+.release-timeline::-webkit-scrollbar-thumb {
+  background: #55565f;
+  border-radius: 999px;
 }
 
 .release-timeline li {
