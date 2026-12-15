@@ -4365,3 +4365,45 @@ input[type="range"] {
 .ac-ongoing-hint[hidden] {
   display: none;
 }
+
+/* Miniaturas de portada en Top Semanal y Próximos Estrenos */
+.widget-thumb-cover,
+.widget-thumb-placeholder {
+  width: 36px;
+  height: 50px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: #272830;
+  border: 1px solid rgba(255, 207, 153, 0.16);
+}
+
+.ranking-entry {
+  grid-template-columns: 28px 36px minmax(0, 1fr) auto !important;
+  gap: 10px !important;
+}
+
+@media (max-width: 600px) {
+  .ranking-entry {
+    grid-template-columns: 24px 34px minmax(0, 1fr) auto !important;
+    gap: 8px !important;
+  }
+  .ranking-entry .widget-thumb-cover,
+  .ranking-entry .widget-thumb-placeholder {
+    width: 34px;
+    height: 48px;
+  }
+}
+
+.release-entry-with-cover {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 11px !important;
+}
+
+.release-entry-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}

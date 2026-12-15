@@ -57,6 +57,78 @@ function saveTodayVote(animeId) {
   );
 }
 
+const COVER_CACHE_KEY = "apt_anilist_covers_v1";
+const COVER_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+
+function readCoverCache() {
+  try {
+    return JSON.parse(localStorage.getItem(COVER_CACHE_KEY) || "{}");
+  } catch {
+    return {};
+  }
+}
+
+function writeCoverCache(cache) {
+  try {
+    localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(cache));
+  } catch {}
+}
+
+async function resolveAnimeCoversByTitle(titles) {
+  const uniqueTitles = [
+    ...new Set(titles.map((t) => String(t || "").trim()).filter(Boolean)),
+  ];
+  if (!uniqueTitles.length) return {};
+
+  const cache = readCoverCache();
+  const now = Date.now();
+  const result = {};
+  const missing = [];
+
+  uniqueTitles.forEach((title) => {
+    const key = title.toLowerCase();
+    const entry = cache[key];
+    if (entry && now - entry.ts < COVER_TTL_MS) {
+      result[key] = entry.url;
+    } else {
+      missing.push(title);
+    }
+  });
+
+  if (!missing.length) return result;
+
+  const aliases = missing
+    .map(
+      (title, idx) =>
+        `a${idx}: Media(search: ${JSON.stringify(title)}, type: ANIME, sort: [SEARCH_MATCH, POPULARITY_DESC]) { coverImage { medium } }`,
+    )
+    .join("\n");
+
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ query: `query { ${aliases} }` }),
+    });
+    if (!res.ok) return result;
+    const json = await res.json();
+    const payload = json?.data || {};
+
+    missing.forEach((title, idx) => {
+      const key = title.toLowerCase();
+      const url = payload[`a${idx}`]?.coverImage?.medium || "";
+      cache[key] = { url, ts: now };
+      result[key] = url;
+    });
+    writeCoverCache(cache);
+  } catch {}
+
+  return result;
+}
+
 // Cargar Top Semanal en index.html
 async function loadLiveWeeklyRanking() {
   const listEl = document.getElementById("liveRankingList");
@@ -71,6 +143,7 @@ async function loadLiveWeeklyRanking() {
 
   if (error || !data || !data.length) return;
 
+  const coversMap = await resolveAnimeCoversByTitle(data.map((a) => a.title));
   const votedTodayId = getTodayVotedAnimeId();
   listEl.innerHTML = "";
 
@@ -97,8 +170,20 @@ async function loadLiveWeeklyRanking() {
         ? "Ya usaste tu voto diario. Vuelve mañana."
         : "Votar por este anime";
 
+    const coverUrl =
+      coversMap[
+        String(anime.title || "")
+          .trim()
+          .toLowerCase()
+      ] || "";
+
     li.innerHTML = `
       <span class="ranking-position" aria-label="Puesto ${idx + 1}">${num}</span>
+      ${
+        coverUrl
+          ? `<img src="${escapeHtmlPublic(coverUrl)}" alt="" class="widget-thumb-cover" width="36" height="50" loading="lazy" />`
+          : `<span class="widget-thumb-placeholder" aria-hidden="true"></span>`
+      }
       <div class="ranking-entry-main">
         <div class="ranking-entry-title-line">
           <span class="anime-title">${escapeHtmlPublic(anime.title)}</span>
@@ -296,7 +381,7 @@ async function loadLiveUpcomingReleases() {
     .from("upcoming_releases")
     .select("title, subtitle, release_date, season_title")
     .order("release_date", { ascending: true })
-    .limit(6);
+    .limit(20);
 
   if (error || !data || !data.length) return;
 
@@ -304,14 +389,27 @@ async function loadLiveUpcomingReleases() {
     seasonEl.innerText = data[0].season_title;
   }
 
+  const coversMap = await resolveAnimeCoversByTitle(data.map((r) => r.title));
   listEl.innerHTML = "";
   data.forEach((rel) => {
     const [y, m, d] = rel.release_date.split("-");
     const formattedDate = `${d}/${m}/${y.slice(2)}`;
+    const coverUrl =
+      coversMap[
+        String(rel.title || "")
+          .trim()
+          .toLowerCase()
+      ] || "";
     const li = document.createElement("li");
+    li.className = "release-entry-with-cover";
     li.innerHTML = `
-      <time datetime="${rel.release_date}">${formattedDate}</time>
-      <div>
+      ${
+        coverUrl
+          ? `<img src="${escapeHtmlPublic(coverUrl)}" alt="" class="widget-thumb-cover" width="36" height="50" loading="lazy" />`
+          : `<span class="widget-thumb-placeholder" aria-hidden="true"></span>`
+      }
+      <div class="release-entry-copy">
+        <time datetime="${rel.release_date}">${formattedDate}</time>
         <strong>${escapeHtmlPublic(rel.title)}</strong>
         <span>${escapeHtmlPublic(rel.subtitle)}</span>
       </div>
