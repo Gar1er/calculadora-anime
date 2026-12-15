@@ -46,7 +46,7 @@ function initInteractionTracking() {
     const target = e.target.closest("button, a");
     if (!target) return;
 
-    if (target.id === "btnCalculate" || target.id === "btnCalculateManga") {
+    if (target.id === "btnCalculateMain" || target.id === "btnCalculateManga") {
       trackAnalyticsEvent("calculate_marathon", {
         calculator_type: target.id === "btnCalculateManga" ? "manga" : "anime",
       });
@@ -64,7 +64,7 @@ function initInteractionTracking() {
         location: target.id || "card",
       });
     } else if (
-      target.closest("#rankingList") ||
+      target.closest("#liveRankingList") ||
       target.classList.contains("vote-btn")
     ) {
       trackAnalyticsEvent("vote_weekly_anime");
