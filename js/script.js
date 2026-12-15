@@ -3,6 +3,65 @@
 // ==========================================
 
 const CANONICAL_ORIGIN = "https://calculadoraanime.com";
+const GOOGLE_TAG_ID = "GTM-KSNN7JJB";
+
+// Inicializa Google Tag / Analytics 4 en todas las páginas
+function initGoogleAnalytics() {
+  if (!GOOGLE_TAG_ID || window.__gaInitialized) return;
+  window.__gaInitialized = true;
+
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function () {
+    window.dataLayer.push(arguments);
+  };
+
+  window.gtag("js", new Date());
+  window.gtag("config", GOOGLE_TAG_ID);
+
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GOOGLE_TAG_ID)}`;
+  document.head.appendChild(script);
+}
+
+// Envía eventos personalizados a Analytics sin romper si bloquean trackers
+function trackAnalyticsEvent(eventName, params = {}) {
+  if (typeof window.gtag === "function") {
+    window.gtag("event", eventName, params);
+  }
+}
+
+// Registra interacciones principales (calcular, descargar tarjeta, compartir, votar, apoyar)
+function initInteractionTracking() {
+  document.addEventListener("click", (e) => {
+    const target = e.target.closest("button, a");
+    if (!target) return;
+
+    if (target.id === "btnCalculate" || target.id === "btnCalculateManga") {
+      trackAnalyticsEvent("calculate_marathon", {
+        calculator_type: target.id === "btnCalculateManga" ? "manga" : "anime",
+      });
+    } else if (target.id === "btnDownloadCard") {
+      trackAnalyticsEvent("download_pass_card", {
+        page: window.location.pathname,
+      });
+    } else if (target.classList.contains("btn-social")) {
+      trackAnalyticsEvent("share_result", {
+        network: target.id || "social",
+        page: window.location.pathname,
+      });
+    } else if (target.classList.contains("js-paypal-donate-btn")) {
+      trackAnalyticsEvent("click_support_kofi", {
+        location: target.id || "card",
+      });
+    } else if (
+      target.closest("#rankingList") ||
+      target.classList.contains("vote-btn")
+    ) {
+      trackAnalyticsEvent("vote_weekly_anime");
+    }
+  });
+}
 
 // Configuración centralizada de donaciones voluntarias (Ko-fi / PayPal)
 const PAYPAL_DONATION_CONFIG = {
@@ -261,9 +320,12 @@ function sharePassOnSocial(platform, payload) {
   }
 }
 
-// Inicialización global (Banner de Cookies + Enlaces de apoyo)
+// Inicialización global (Analytics + Banner de Cookies + Enlaces de apoyo)
+initGoogleAnalytics();
+
 document.addEventListener("DOMContentLoaded", () => {
   initPayPalDonationLinks();
+  initInteractionTracking();
 
   const banner = document.getElementById("cookieBanner");
   const acceptBtn = document.getElementById("acceptCookiesBtn");
