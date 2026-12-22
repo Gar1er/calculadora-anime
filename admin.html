@@ -222,6 +222,87 @@
         color: #ffcf99;
         min-height: 20px;
       }
+      .admin-news-section {
+        margin-top: 24px;
+      }
+      .admin-form-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .admin-form-grid-2 {
+          grid-template-columns: 2fr 1fr;
+        }
+        .admin-form-grid-meta {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+      .admin-textarea {
+        width: 100%;
+        min-height: 88px;
+        resize: vertical;
+        padding: 12px 14px;
+        border-radius: 10px;
+        border: 1px solid #303139;
+        background-color: #1e1e24;
+        color: #fff8f0;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+      .admin-textarea:focus {
+        outline: none;
+        border-color: #ff784f;
+      }
+      .admin-news-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+      .admin-news-tag {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 6px;
+        background-color: #26262e;
+        border: 1px solid #353542;
+        color: #ffcf99;
+        font:
+          500 0.72rem "IBM Plex Mono",
+          monospace;
+      }
+      .admin-news-date {
+        color: #9a9ca4;
+        font:
+          500 0.74rem "IBM Plex Mono",
+          monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      .admin-news-row {
+        align-items: flex-start !important;
+      }
+      .admin-news-copy {
+        min-width: 0;
+        flex: 1;
+      }
+      .admin-news-copy p {
+        margin: 4px 0 0;
+        color: #b7b2ab;
+        font-size: 0.84rem;
+        line-height: 1.45;
+      }
+      .admin-news-copy a {
+        display: inline-block;
+        margin-top: 4px;
+        color: #ff9a73;
+        font-size: 0.78rem;
+        text-decoration: none;
+      }
+      .admin-news-copy a:hover {
+        text-decoration: underline;
+      }
     </style>
   </head>
   <body>
@@ -250,8 +331,8 @@
         <span class="eyebrow-pill">Acceso Restringido</span>
         <h1 style="font-size: 1.55rem; margin: 0">Panel de Control</h1>
         <p style="color: #c7bfb5; font-size: 0.92rem; margin: 0">
-          Inicia sesión con tu cuenta autorizada de Supabase Auth para
-          administrar el Top Semanal y Próximos Estrenos.
+          Inicia sesión con tu cuenta autorizada de Admin para administrar el
+          Top Semanal, Próximos Estrenos y Noticias.
         </p>
 
         <form
@@ -259,16 +340,16 @@
           style="display: flex; flex-direction: column; gap: 14px"
         >
           <div class="form-group">
-            <label for="adminEmail">Correo de Administrador</label>
+            <label for="adminEmail">Contraseña</label>
             <input
               type="email"
               id="adminEmail"
               required
-              placeholder="correro@algo.com"
+              placeholder="••••••••••••"
             />
           </div>
           <div class="form-group">
-            <label for="adminPassword">Contraseña</label>
+            <label for="adminPassword">Correo</label>
             <input
               type="password"
               id="adminPassword"
@@ -448,11 +529,128 @@
             <ul id="adminReleasesList" class="admin-list"></ul>
           </section>
         </div>
+
+        <!-- Sección: Noticias (anime_news) -->
+        <section class="admin-panel-card admin-news-section">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              gap: 12px;
+              flex-wrap: wrap;
+            "
+          >
+            <div>
+              <h2 style="font-size: 1.2rem; margin: 0">Noticias</h2>
+              <p style="color: #a8a096; font-size: 0.84rem; margin: 4px 0 0">
+                Publica notas breves para noticias.html con enlace a la fuente
+                original.
+              </p>
+            </div>
+          </div>
+
+          <form
+            id="addNewsForm"
+            style="display: flex; flex-direction: column; gap: 12px"
+          >
+            <div class="admin-form-grid admin-form-grid-2">
+              <div class="form-group">
+                <label for="newNewsCategory">Categoría</label>
+                <select
+                  id="newNewsCategory"
+                  class="neu-select-mini"
+                  style="width: 100%; height: 44px"
+                >
+                  <option value="Estrenos">Estrenos</option>
+                  <option value="Manga">Manga</option>
+                  <option value="Confirmado">Confirmado</option>
+                  <option value="Temporada">Temporada</option>
+                  <option value="Industria">Industria</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="newNewsDate">Fecha de publicación</label>
+                <input type="date" id="newNewsDate" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="newNewsBody">Contenido de la noticia</label>
+              <textarea
+                id="newNewsBody"
+                class="admin-textarea"
+                required
+                maxlength="600"
+                placeholder="Escribe la noticia breve tal como aparecerá en noticias.html."
+              ></textarea>
+            </div>
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="newNewsSourceLabel"
+                  >Nombre de la fuente (opcional)</label
+                >
+                <input
+                  type="text"
+                  id="newNewsSourceLabel"
+                  maxlength="60"
+                  placeholder="Ej. Crunchyroll, ANN, Sitio Oficial"
+                />
+              </div>
+              <div class="form-group">
+                <label for="newNewsSourceUrl"
+                  >Enlace a la fuente (opcional)</label
+                >
+                <input
+                  type="url"
+                  id="newNewsSourceUrl"
+                  placeholder="https://..."
+                />
+              </div>
+            </div>
+
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+                gap: 12px;
+              "
+            >
+              <label
+                for="newNewsPinned"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 8px;
+                  color: #c7bfb5;
+                  font-size: 0.88rem;
+                  cursor: pointer;
+                "
+              >
+                <input type="checkbox" id="newNewsPinned" />
+                Fijar noticia arriba (pinned)
+              </label>
+
+              <button
+                type="submit"
+                class="btn-calculate"
+                style="padding: 12px 20px; width: auto"
+              >
+                Publicar noticia
+              </button>
+            </div>
+          </form>
+
+          <ul id="adminNewsList" class="admin-list"></ul>
+        </section>
       </section>
     </main>
 
     <!-- Cliente Oficial Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/admin.js?v=7"></script>
+    <script src="js/admin.js?v=8"></script>
   </body>
 </html>

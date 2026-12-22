@@ -4880,3 +4880,85 @@ input[type="range"] {
 .news-copy-btn:hover {
   color: #fff8f0;
 }
+
+.admin-news-section {
+  margin-top: 24px;
+}
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  .admin-form-grid-2 {
+    grid-template-columns: 2fr 1fr;
+  }
+  .admin-form-grid-meta {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.admin-textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #303139;
+  background-color: #1e1e24;
+  color: #fff8f0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+.admin-textarea:focus {
+  outline: none;
+  border-color: #ff784f;
+}
+.admin-news-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.admin-news-tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background-color: #26262e;
+  border: 1px solid #353542;
+  color: #ffcf99;
+  font:
+    500 0.72rem "IBM Plex Mono",
+    monospace;
+}
+.admin-news-date {
+  color: #9a9ca4;
+  font:
+    500 0.74rem "IBM Plex Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.admin-news-row {
+  align-items: flex-start !important;
+}
+.admin-news-copy {
+  min-width: 0;
+  flex: 1;
+}
+.admin-news-copy p {
+  margin: 4px 0 0;
+  color: #b7b2ab;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+.admin-news-copy a {
+  display: inline-block;
+  margin-top: 4px;
+  color: #ff9a73;
+  font-size: 0.78rem;
+  text-decoration: none;
+}
+.admin-news-copy a:hover {
+  text-decoration: underline;
+}

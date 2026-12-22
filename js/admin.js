@@ -4,6 +4,7 @@
 
 const SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
+const NEWS_TABLE = "anime_news";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -72,7 +73,11 @@ document.getElementById("btnLogout").addEventListener("click", async () => {
 // 2. CARGA Y GESTIÓN DE DATOS EN SUPABASE
 // ==========================================
 async function loadAdminData() {
-  await Promise.all([loadRankingAdmin(), loadReleasesAdmin()]);
+  const dateInput = document.getElementById("newNewsDate");
+  if (dateInput && !dateInput.value) {
+    dateInput.value = new Date().toISOString().split("T")[0];
+  }
+  await Promise.all([loadRankingAdmin(), loadReleasesAdmin(), loadNewsAdmin()]);
 }
 
 async function loadRankingAdmin() {
@@ -185,6 +190,134 @@ async function deleteReleaseItem(id) {
   if (error) return setStatus("Error: " + error.message);
   setStatus("Estreno eliminado.");
   loadReleasesAdmin();
+}
+
+// ==========================================
+// GESTIÓN DE NOTICIAS (SUPABASE: anime_news)
+// ==========================================
+async function loadNewsAdmin() {
+  const list = document.getElementById("adminNewsList");
+  if (!list) return;
+
+  const { data, error } = await supabaseClient
+    .from(NEWS_TABLE)
+    .select("*")
+    .order("pinned", { ascending: false })
+    .order("published_at", { ascending: false });
+
+  if (error) {
+    setStatus("Error cargando noticias: " + error.message);
+    return;
+  }
+
+  list.innerHTML = "";
+  if (!data || !data.length) {
+    list.innerHTML = `
+      <li style="justify-content:center;color:#9a9ca4;font-size:0.86rem;">
+        Aún no hay noticias publicadas.
+      </li>
+    `;
+    return;
+  }
+
+  data.forEach((item) => {
+    const li = document.createElement("li");
+    li.className = "admin-news-row";
+    const safeUrl =
+      item.source_url && /^https?:\/\//i.test(item.source_url)
+        ? escapeHtml(item.source_url)
+        : "";
+    const dateLabel = item.published_at
+      ? String(item.published_at).slice(0, 10)
+      : "";
+    const sourceText = item.source_label
+      ? escapeHtml(item.source_label)
+      : "Ver fuente original";
+
+    li.innerHTML = `
+      <div class="admin-news-copy">
+        <div class="admin-news-meta">
+          <span class="admin-news-tag">${escapeHtml(item.category || "General")}</span>
+          ${
+            item.pinned
+              ? `<span class="admin-news-tag" style="color:#ff784f;border-color:#6e2f1e;">Fijada</span>`
+              : ""
+          }
+          <span class="admin-news-date">${escapeHtml(dateLabel)}</span>
+        </div>
+        <p style="margin-top:6px;color:#fff8f0;">${escapeHtml(item.body || "")}</p>
+        ${
+          safeUrl
+            ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer">${sourceText}</a>`
+            : item.source_label
+              ? `<span style="display:inline-block;margin-top:4px;color:#9a9ca4;font-size:0.78rem;">Fuente: ${sourceText}</span>`
+              : ""
+        }
+      </div>
+      <button type="button" class="btn-mini btn-danger" onclick="deleteNewsItem('${item.id}')">
+        Eliminar
+      </button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+async function addNewsItem(payload) {
+  setStatus("Publicando noticia...");
+  const { error } = await supabaseClient.from(NEWS_TABLE).insert([payload]);
+
+  if (error) {
+    setStatus("Error al publicar noticia: " + error.message);
+    return false;
+  }
+
+  setStatus("Noticia publicada.");
+  loadNewsAdmin();
+  return true;
+}
+
+async function deleteNewsItem(id) {
+  if (!confirm("¿Seguro que quieres eliminar esta noticia?")) return;
+  const { error } = await supabaseClient.from(NEWS_TABLE).delete().eq("id", id);
+
+  if (error) return setStatus("Error al eliminar noticia: " + error.message);
+  setStatus("Noticia eliminada.");
+  loadNewsAdmin();
+}
+
+const addNewsForm = document.getElementById("addNewsForm");
+if (addNewsForm) {
+  addNewsForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const category = document.getElementById("newNewsCategory").value;
+    const body = document.getElementById("newNewsBody").value.trim();
+    const source_label = document
+      .getElementById("newNewsSourceLabel")
+      .value.trim();
+    const source_url = document.getElementById("newNewsSourceUrl").value.trim();
+    const pinned = Boolean(document.getElementById("newNewsPinned")?.checked);
+    const dateVal = document.getElementById("newNewsDate").value;
+
+    if (!body || !dateVal) return;
+
+    const published_at = new Date(`${dateVal}T12:00:00Z`).toISOString();
+
+    const ok = await addNewsItem({
+      category,
+      body,
+      source_label: source_label || null,
+      source_url: source_url || null,
+      pinned,
+      published_at,
+    });
+
+    if (ok) {
+      e.target.reset();
+      document.getElementById("newNewsDate").value = new Date()
+        .toISOString()
+        .split("T")[0];
+    }
+  });
 }
 
 document
