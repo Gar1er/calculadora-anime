@@ -19,7 +19,7 @@
     <title>Política de Privacidad — Calculadora Anime</title>
     <meta
       name="description"
-      content="Política de privacidad y uso de cookies de Calculadora Anime. Información sobre procesamiento local, servicios de terceros, analíticas y publicidad."
+      content="Política de privacidad y uso de cookies de Calculadora Anime. Información sobre procesamiento local, APIs externas (AniList, Jikan), Supabase, analíticas y publicidad."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1E1E24" />
@@ -88,11 +88,11 @@
         </div>
 
         <span class="legal-updated"
-          >Última actualización: 14 de diciembre de 2026</span
+          >Última actualización: 22 de diciembre de 2026</span
         >
 
         <section class="legal-section">
-          <h2>1. Procesamiento 100% Local en el Navegador</h2>
+          <h2>1. Procesamiento Local en el Navegador</h2>
           <p>
             En <strong>Calculadora Anime</strong>
             (<code>https://calculadoraanime.com</code>), respetamos tu
@@ -114,22 +114,33 @@
         <section class="legal-section">
           <h2>2. APIs y Servicios Técnicos de Terceros</h2>
           <p>
-            Para ofrecer información actualizada de temporada y proteger la
-            integridad de la votación comunitaria, el sitio interactúa con los
-            siguientes servicios externos:
+            Para ofrecer información actualizada de temporada, filtro de
+            episodios de relleno y proteger la integridad de la votación
+            comunitaria, el sitio interactúa con los siguientes servicios
+            externos:
           </p>
           <ul>
             <li>
               <strong>AniList GraphQL API:</strong> Se utiliza únicamente para
-              consultar metadatos públicos de catálogo (títulos, fechas de
-              estreno y número de episodios) mostrados en los paneles
-              informativos. No se envía información personal del usuario en
-              estas consultas.
+              el autocompletado de anime y manga y para consultar metadatos
+              públicos de catálogo (títulos, fechas de estreno y número de
+              episodios o capítulos). No se envía información personal del
+              usuario en estas consultas.
             </li>
             <li>
-              <strong>Supabase:</strong> Se emplea exclusivamente para almacenar
-              y actualizar los conteos agregados y anónimos de votos en la
-              sección <em>Top Semanal</em>.
+              <strong>Jikan API (MyAnimeList):</strong> Se emplea de forma
+              opcional al activar la opción <em>Omitir relleno</em> para
+              consultar qué episodios son canon y cuáles son de relleno según
+              datos públicos de MyAnimeList. No se transmiten datos personales.
+            </li>
+            <li>
+              <strong>Supabase:</strong> Se utiliza exclusivamente para
+              almacenar y mostrar los conteos agregados y anónimos de votos en
+              el <em>Top Semanal</em> (<code>weekly_ranking</code>), el
+              calendario de
+              <em>Próximos Estrenos</em> (<code>upcoming_releases</code>) y las
+              publicaciones de la sección de
+              <em>Noticias</em> (<code>anime_news</code>).
             </li>
             <li>
               <strong>Cloudflare Turnstile:</strong> Se utiliza como mecanismo
@@ -145,7 +156,7 @@
             Para mantener esta herramienta gratuita, podemos mostrar anuncios
             gestionados por proveedores externos como
             <strong>Google AdSense</strong> y medir el tráfico de forma agregada
-            mediante herramientas de analítica web.
+            mediante herramientas de analítica web (Google Analytics).
           </p>
           <ul>
             <li>
@@ -184,20 +195,32 @@
           <h2>4. Almacenamiento Local del Navegador</h2>
           <p>
             Utilizamos el almacenamiento local del navegador
-            (<code>localStorage</code>) únicamente para recordar si ya aceptaste
-            el aviso informativo de cookies y evitar votos duplicados desde el
-            mismo navegador en el ranking semanal.
+            (<code>localStorage</code>) únicamente para:
           </p>
+          <ul>
+            <li>Recordar si ya aceptaste el aviso informativo de cookies.</li>
+            <li>
+              Evitar votos duplicados desde el mismo navegador en el ranking
+              semanal.
+            </li>
+            <li>
+              Guardar temporalmente en caché los conteos de episodios canon
+              obtenidos de Jikan (clave <code>apt_jikan_canon_v1</code>, con
+              vigencia de 7 días) para acelerar futuras consultas y reducir
+              peticiones externas.
+            </li>
+          </ul>
         </section>
 
         <section class="legal-section">
-          <h2>5. Enlaces a Redes Sociales y Apoyo Voluntario</h2>
+          <h2>5. Enlaces a Redes Sociales, Fuentes y Apoyo Voluntario</h2>
           <p>
             Al pulsar los botones para compartir resultados en WhatsApp,
-            X/Twitter, Facebook o Instagram, o al acceder a nuestra página de
-            apoyo voluntario en Ko-fi/PayPal, serás redirigido a dichas
-            plataformas externas, las cuales operan bajo sus propias políticas
-            de privacidad y términos de servicio.
+            X/Twitter, Facebook o Instagram, al abrir enlaces a fuentes
+            originales en la sección de <em>Noticias</em> o al acceder a nuestra
+            página de apoyo voluntario en Ko-fi/PayPal, serás redirigido a
+            plataformas externas que operan bajo sus propias políticas de
+            privacidad y términos de servicio.
           </p>
         </section>
 
@@ -228,8 +251,8 @@
         <div class="footer-brand">
           <span class="footer-logo">Calculadora Anime</span>
           <p class="footer-privacy-note">
-            Procesamiento 100% local en tu navegador. No almacenamos tus datos
-            ni tus cálculos en servidores externos.
+            Procesamiento local en tu navegador. No almacenamos tus datos ni tus
+            cálculos en servidores externos.
           </p>
         </div>
 
@@ -237,6 +260,10 @@
           <a href="index.html">Inicio</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="acerca.html">Acerca de</a>
           <span class="footer-sep" aria-hidden="true">•</span>

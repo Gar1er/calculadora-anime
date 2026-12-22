@@ -19,7 +19,7 @@
     <title>Acerca del Proyecto — Calculadora Anime</title>
     <meta
       name="description"
-      content="Conoce qué es Calculadora Anime, nuestra misión, cómo funciona nuestro motor de cálculo de maratones de anime y manga, y las tecnologías detrás de la plataforma."
+      content="Conoce qué es Calculadora Anime, nuestra misión, cómo funciona nuestro motor de cálculo de maratones de anime y manga, el filtro de relleno y las tecnologías detrás de la plataforma."
     />
     <meta name="robots" content="index, follow" />
     <meta name="theme-color" content="#1E1E24" />
@@ -32,7 +32,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=6" />
+    <link rel="stylesheet" href="css/style.css?v=7" />
   </head>
   <body>
     <header class="site-header">
@@ -86,7 +86,7 @@
         </div>
 
         <span class="legal-updated"
-          >VERSIÓN 2.5 // MOTOR LOCAL &amp; DATOS DE TEMPORADA</span
+          >VERSIÓN 2.6 // MOTOR LOCAL, FILTRO CANON &amp; NOTICIAS</span
         >
 
         <section class="legal-section">
@@ -114,18 +114,25 @@
             <li>
               <strong>Calculadoras de Anime y Manga:</strong> Incluye modo
               detallado y cálculo rápido para estimar horas totales de
-              visualización o lectura según tu ritmo diario.
+              visualización o lectura según tu ritmo diario y capítulos ya
+              vistos o leídos.
             </li>
             <li>
-              <strong>Cálculo Inteligente con Omisión de OP/ED:</strong> Sabemos
-              que al hacer maratón se suelen saltar el Opening (1:30 min) y el
-              Ending (1:30 min). Con un solo clic puedes descontar 3 minutos por
-              episodio para obtener el tiempo neto real.
+              <strong>Omisión de OP/ED y Filtro de Relleno (Canon):</strong>
+              Descuenta 3 minutos por episodio al saltar Opening y Ending, o
+              activa el filtro de relleno para contar únicamente episodios canon
+              mediante datos de MyAnimeList (Jikan) con respaldo local para
+              series clásicas.
+            </li>
+            <li>
+              <strong>Autocompletado Inteligente:</strong> Busca cualquier anime
+              o manga al instante con metadatos de AniList, incluyendo
+              estimaciones actualizadas para mangas populares en publicación.
             </li>
             <li>
               <strong>Proyección de Fecha en Calendario:</strong> Calcula
               automáticamente el día exacto en que terminarás la serie o lectura
-              según los capítulos que planeas avanzar por día.
+              según tu ritmo diario.
             </li>
             <li>
               <strong>Pase Otaku Exportable:</strong> Genera una tarjeta visual
@@ -133,9 +140,10 @@
               compartir en redes sociales.
             </li>
             <li>
-              <strong>Tendencias y Próximos Estrenos:</strong> Consulta los
-              próximos lanzamientos de temporada y participa en el Top Semanal
-              votado por la comunidad.
+              <strong>Top Semanal, Estrenos y Noticias:</strong> Consulta los
+              próximos lanzamientos de temporada, lee notas breves en nuestra
+              sección de noticias y participa en el Top Semanal votado por la
+              comunidad.
             </li>
           </ul>
         </section>
@@ -144,15 +152,17 @@
           <h2>Tecnología y Fuentes de Datos</h2>
           <p>
             Todos los cálculos de tiempo, rangos y generación de tarjetas se
-            ejecutan de manera 100% local en tu navegador sin almacenar tus
-            datos personales.
+            ejecutan de manera local en tu navegador sin almacenar tus datos
+            personales.
           </p>
           <p>
-            Para mantener actualizadas las secciones editoriales de
-            <em>Próximos Estrenos</em> y el catálogo del <em>Top Semanal</em>,
-            integramos metadatos públicos mediante la
-            <strong>API de AniList</strong>, combinados con un sistema propio de
-            votación comunitaria protegido contra automatización.
+            Integramos metadatos públicos mediante la
+            <strong>API de AniList</strong> para búsquedas, estrenos y catálogo,
+            la <strong>API de Jikan (MyAnimeList)</strong> para la detección de
+            episodios de relleno, y <strong>Supabase</strong> para gestionar el
+            <em>Top Semanal</em>, los <em>Próximos Estrenos</em> y el feed de
+            <em>Noticias</em>, protegido contra automatización con Cloudflare
+            Turnstile.
           </p>
         </section>
 
@@ -182,8 +192,8 @@
         <div class="footer-brand">
           <span class="footer-logo">Calculadora Anime</span>
           <p class="footer-privacy-note">
-            Procesamiento 100% local en tu navegador. No almacenamos tus datos
-            ni tus cálculos en servidores externos.
+            Procesamiento local en tu navegador. No almacenamos tus datos ni tus
+            cálculos en servidores externos.
           </p>
         </div>
 
@@ -191,6 +201,10 @@
           <a href="index.html">Inicio</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
           <span class="footer-sep" aria-hidden="true">•</span>
           <a href="acerca.html">Acerca de</a>
           <span class="footer-sep" aria-hidden="true">•</span>
