@@ -41,7 +41,8 @@ const translations = {
     shareText:
       "¡Calculé mi maratón de anime en Calculadora Anime! Checa cuánto tardaré:",
     acSearching: "Buscando en catálogo...",
-    acNoResults: "No aparece en el catálogo. Puedes escribir tus capítulos abajo.",
+    acNoResults:
+      "No aparece en el catálogo. Puedes escribir tus capítulos abajo.",
     acUseManual: "Usar este nombre manualmente",
     acAiringTag: "En emisión",
     acEpsUnit: "caps",
@@ -613,6 +614,15 @@ function calculateAnime() {
     epInputEl.value = 50000;
   }
 
+  const watchedEl = document.getElementById("watchedEpisodes");
+  let watchedEps = parseInt(watchedEl?.value, 10) || 0;
+  if (watchedEps < 0) watchedEps = 0;
+  if (watchedEps > eps) watchedEps = eps;
+  if (watchedEl && Number(watchedEl.value) !== watchedEps) {
+    watchedEl.value = watchedEps;
+  }
+  const remainingEps = Math.max(0, eps - watchedEps);
+
   const epsPerDay = parseInt(document.getElementById("pacingRange").value, 10);
   const skipOpEd = isSimple
     ? false
@@ -631,10 +641,11 @@ function calculateAnime() {
     return;
   }
 
-  const totalMinutes = eps * durationPerEp;
+  const totalMinutes = remainingEps * durationPerEp;
   const hours = Math.floor(totalMinutes / 60);
   const minutes = totalMinutes % 60;
-  const daysNeeded = Math.ceil(eps / epsPerDay);
+  const daysNeeded =
+    remainingEps === 0 ? 0 : Math.ceil(remainingEps / epsPerDay);
 
   const today = new Date();
   today.setDate(today.getDate() + daysNeeded);
@@ -694,7 +705,13 @@ function calculateAnime() {
     document.getElementById("resBadge").innerText = `Rango: ${rank}`;
   }
 
-  updateRewardTelemetryUI(lang, eps, epsPerDay, daysNeeded, targetDateStr);
+  updateRewardTelemetryUI(
+    lang,
+    remainingEps,
+    epsPerDay,
+    daysNeeded,
+    targetDateStr,
+  );
 
   const resultsBox = document.getElementById("resultsArea");
   const rankWrapper = document.getElementById("rewardRankWrapper");

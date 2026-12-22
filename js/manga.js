@@ -669,19 +669,31 @@ function calculateManga() {
     return;
   }
 
+  const readInputEl = document.getElementById("readMangaCount");
+  let readRaw = parseInt(readInputEl?.value, 10) || 0;
+  if (readRaw < 0) readRaw = 0;
+  if (readRaw > rawCount) readRaw = rawCount;
+  if (readInputEl && Number(readInputEl.value) !== readRaw) {
+    readInputEl.value = readRaw;
+  }
+  const remainingCount = Math.max(0, rawCount - readRaw);
+
   const formatData = mangaFormats[pubKey] || mangaFormats.weekly;
   let totalChapters = 0;
   let totalVolumes = 0;
 
   if (unit === "volumes") {
-    totalVolumes = rawCount;
-    totalChapters = rawCount * formatData.capsPerVol;
+    totalVolumes = remainingCount;
+    totalChapters = remainingCount * formatData.capsPerVol;
   } else {
-    totalChapters = rawCount;
-    totalVolumes = Math.max(
-      1,
-      Math.round((rawCount / formatData.capsPerVol) * 10) / 10,
-    );
+    totalChapters = remainingCount;
+    totalVolumes =
+      remainingCount === 0
+        ? 0
+        : Math.max(
+            1,
+            Math.round((remainingCount / formatData.capsPerVol) * 10) / 10,
+          );
   }
 
   let minsPerCap = formatData.minsPerCap;

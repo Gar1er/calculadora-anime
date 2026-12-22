@@ -463,6 +463,72 @@
               </div>
             </div>
 
+            <!-- Fila extra: Ya leídos -->
+            <div class="form-group">
+              <label id="labelReadField" for="readMangaCount">
+                Ya leídos
+                <span class="label-optional">(opcional, misma unidad)</span>
+              </label>
+              <div class="number-stepper">
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  aria-label="Restar uno leído"
+                  onclick="
+                    const el = document.getElementById('readMangaCount');
+                    el.value = Math.max(0, (parseInt(el.value, 10) || 0) - 1);
+                  "
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <input
+                  type="number"
+                  id="readMangaCount"
+                  min="0"
+                  max="50000"
+                  value="0"
+                  placeholder="Ej. 0, 20..."
+                />
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  aria-label="Sumar uno leído"
+                  onclick="
+                    const el = document.getElementById('readMangaCount');
+                    el.value = Math.min(
+                      50000,
+                      (parseInt(el.value, 10) || 0) + 1,
+                    );
+                  "
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
             <!-- Fila 3: Tipo de Publicación -->
             <div class="form-group">
               <label id="labelPubTypeField" for="pubType"
@@ -1443,6 +1509,6 @@
     <!-- Librería html2canvas para generar la imagen -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="js/script.js?v=7"></script>
-    <script src="js/manga.js?v=7"></script>
+    <script src="js/manga.js?v=8"></script>
   </body>
 </html>

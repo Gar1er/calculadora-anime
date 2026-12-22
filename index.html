@@ -480,6 +480,72 @@
               </div>
             </div>
 
+            <!-- Fila extra: Capítulos ya vistos -->
+            <div class="form-group">
+              <label id="labelWatchedField" for="watchedEpisodes">
+                Capítulos ya vistos
+                <span class="label-optional">(opcional)</span>
+              </label>
+              <div class="number-stepper">
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  aria-label="Restar un capítulo visto"
+                  onclick="
+                    const el = document.getElementById('watchedEpisodes');
+                    el.value = Math.max(0, (parseInt(el.value, 10) || 0) - 1);
+                  "
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+                <input
+                  type="number"
+                  id="watchedEpisodes"
+                  min="0"
+                  max="50000"
+                  value="0"
+                  placeholder="Ej. 0, 50..."
+                />
+                <button
+                  type="button"
+                  class="stepper-btn"
+                  aria-label="Sumar un capítulo visto"
+                  onclick="
+                    const el = document.getElementById('watchedEpisodes');
+                    el.value = Math.min(
+                      50000,
+                      (parseInt(el.value, 10) || 0) + 1,
+                    );
+                  "
+                >
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
             <!-- Slider de Ritmo Diario -->
             <div class="pacing-control">
               <div class="pacing-label-row">
