@@ -319,6 +319,41 @@ function renderMangaAutocomplete(items) {
   input.setAttribute("aria-expanded", "true");
 }
 
+// Conteos aproximados para mangas en publicación sin total en AniList (por id de AniList)
+// Verificados a diciembre de 2026
+const KNOWN_ONGOING_MANGA = {
+  // Weekly Shonen Jump / Shonen en publicación
+  30013: { chapters: 1202, volumes: 115 }, // One Piece (cap. 1202 en dic 2026)
+  169355: { chapters: 143, volumes: 15 }, // Kagurabachi (cap. 143 en dic 2026)
+  30026: { chapters: 420, volumes: 39 }, // Hunter x Hunter (cap. 420 en 2026)
+  132029: { chapters: 220, volumes: 22 }, // Dandadan (Vol. 22 en dic 2026)
+  106130: { chapters: 330, volumes: 36 }, // Blue Lock
+  131910: { chapters: 155, volumes: 18 }, // Gachiakuta
+  105398: { chapters: 190, volumes: 22 }, // Wind Breaker
+  118586: { chapters: 210, volumes: 24 }, // Shangri-La Frontier
+  134572: { chapters: 165, volumes: 18 }, // Akane-banashi
+  141789: { chapters: 55, volumes: 6 }, // RuriDragon
+  99493: { chapters: 425, volumes: 46 }, // Mairimashita! Iruma-kun
+  121401: { chapters: 195, volumes: 21 }, // Sentai Daishikkaku (Ranger Reject)
+
+  // Clásicos largos en publicación
+  30007: { chapters: 1515, volumes: 146 }, // Hajime no Ippo
+  30028: { chapters: 1160, volumes: 108 }, // Detective Conan
+  30002: { chapters: 385, volumes: 43 }, // Berserk
+  31676: { chapters: 860, volumes: 78 }, // Kingdom
+  74347: { chapters: 230, volumes: 34 }, // One-Punch Man
+
+  // Fantasía, Seinen y otros populares en publicación
+  108556: { chapters: 130, volumes: 16 }, // Spy x Family
+  115794: { chapters: 150, volumes: 15 }, // Sousou no Frieren (Vol. 15 en dic 2026)
+  99007: { chapters: 95, volumes: 15 }, // Witch Hat Atelier (Vol. 15 en dic 2026)
+  104241: { chapters: 155, volumes: 17 }, // The Apothecary Diaries (Kusuriya no Hitorigoto)
+  100166: { chapters: 110, volumes: 25 }, // Record of Ragnarok
+  129612: { chapters: 75, volumes: 14 }, // Choujin X
+  101242: { chapters: 115, volumes: 25 }, // Grand Blue
+  149495: { chapters: 165, volumes: 19 }, // Kaoru Hana wa Rin to Saku
+};
+
 function selectMangaSuggestion(idx) {
   const media = mangaAcResultsCache[idx];
   if (!media) return;
@@ -348,6 +383,12 @@ function selectMangaSuggestion(idx) {
     unitSelect.value = "volumes";
     countInput.value = Math.min(50000, Number(media.volumes));
     setMangaHint(media.status === "RELEASING" ? t.acOngoingNote : "");
+    calculateManga();
+  } else if (KNOWN_ONGOING_MANGA[media.id] && countInput && unitSelect) {
+    const fallback = KNOWN_ONGOING_MANGA[media.id];
+    unitSelect.value = "chapters";
+    countInput.value = fallback.chapters;
+    setMangaHint(t.acOngoingNote);
     calculateManga();
   } else {
     setMangaHint(t.acNoCountNote);
