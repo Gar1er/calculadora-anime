@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-P6GEYPVNPW"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-P6GEYPVNPW");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Noticias de anime y manga | Calculadora Anime</title>
+    <meta
+      name="description"
+      content="Avisos rápidos, estrenos confirmados y novedades de anime y manga en formato de hilo corto desde Calculadora Anime."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/noticias.html" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=9" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link">Ranking</a>
+          <a href="noticias.html" class="nav-link active" aria-current="page"
+            >Noticias</a
+          >
+        </nav>
+
+        <div class="header-controls">
+          <a href="#footerSupportLink" class="nav-support-link">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+              ></path>
+            </svg>
+            <span>Apoyar</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <a
+          href="noticias.html"
+          class="mobile-nav-link active"
+          aria-current="page"
+          >Noticias</a
+        >
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support"
+          >Apoyar proyecto</a
+        >
+      </nav>
+    </header>
+
+    <main class="subpage-shell subpage-feed-shell">
+      <section class="profile-header" aria-labelledby="newsProfileTitle">
+        <div class="profile-avatar" aria-hidden="true">CA</div>
+        <div class="profile-copy">
+          <div class="profile-name-row">
+            <h1 id="newsProfileTitle">Calculadora Anime</h1>
+            <span class="profile-handle">@calculadoraanime</span>
+          </div>
+          <p class="profile-bio">
+            Notas breves sobre estrenos, temporadas confirmadas y manga.
+            Redactado en formato hilo, sin imágenes de terceros.
+          </p>
+        </div>
+      </section>
+
+      <div class="feed-filters" role="group" aria-label="Filtrar por categoría">
+        <button type="button" class="feed-filter-btn active" data-cat="Todas">
+          Todas
+        </button>
+        <button type="button" class="feed-filter-btn" data-cat="Estrenos">
+          Estrenos
+        </button>
+        <button type="button" class="feed-filter-btn" data-cat="Manga">
+          Manga
+        </button>
+        <button type="button" class="feed-filter-btn" data-cat="Confirmado">
+          Confirmado
+        </button>
+      </div>
+
+      <section
+        class="news-feed"
+        id="newsFeedList"
+        aria-live="polite"
+        aria-label="Publicaciones recientes"
+      >
+        <article class="news-post news-empty">Cargando publicaciones…</article>
+      </section>
+    </main>
+
+    <!-- Sección Editorial e Informativa (SEO & AdSense Content) -->
+    <section
+      class="seo-editorial-section"
+      aria-label="Sobre la sección de noticias"
+    >
+      <div class="editorial-header">
+        <span class="eyebrow-pill">Guía editorial</span>
+        <h2>¿Por qué nuestras noticias son en formato hilo corto?</h2>
+        <p>
+          Resumimos lo más relevante de anime y manga en notas directas para que
+          te enteres en segundos, con enlaces a las fuentes y sin saturar la
+          pantalla.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+              ></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+          </div>
+          <h3>Redacción propia y directa</h3>
+          <p>
+            Cada publicación resume el anuncio clave en pocas líneas, sin copiar
+            artículos enteros ni usar imágenes de terceros con derechos de
+            autor.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon
+                points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"
+              ></polygon>
+            </svg>
+          </div>
+          <h3>Carga rápida en móvil</h3>
+          <p>
+            Al ser un feed ligero de texto con filtros por categoría
+            (<em>Estrenos</em>, <em>Manga</em> y <em>Confirmado</em>), abre casi
+            al instante incluso con datos móviles.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"
+              ></path>
+              <path
+                d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"
+              ></path>
+            </svg>
+          </div>
+          <h3>Enlace directo a la fuente</h3>
+          <p>
+            Cuando una noticia viene de un comunicado o anuncio oficial,
+            incluimos el enlace directo para que puedas confirmar los detalles
+            completos.
+          </p>
+        </article>
+      </div>
+
+      <div class="faq-box">
+        <h3>Preguntas Frecuentes</h3>
+        <details class="faq-item">
+          <summary>¿Qué tipo de noticias publican aquí?</summary>
+          <p>
+            Principalmente fechas de estreno de nuevas temporadas,
+            confirmaciones de secuelas o películas, y novedades relevantes de
+            manga y de las herramientas de <strong>Calculadora Anime</strong>.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>
+            ¿Por qué no incluyen imágenes o pósters en cada nota?
+          </summary>
+          <p>
+            Para respetar los derechos de autor de estudios y editoriales, y
+            para mantener una lectura limpia, rápida y sin elementos pesados.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Puedo compartir una nota del feed?</summary>
+          <p>
+            Sí. Cada publicación tiene un botón de <strong>Copiar texto</strong>
+            que guarda el resumen junto con el enlace a esta sección para que lo
+            pegues donde quieras.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            personales en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            id="footerSupportLink"
+            href="#paypal-pending"
+            class="footer-support-link js-paypal-donate-btn"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            <span>Apoya CalculadoraAnime</span>
+          </a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js?v=9"></script>
+    <script src="js/noticias.js?v=1"></script>
+  </body>
+</html>

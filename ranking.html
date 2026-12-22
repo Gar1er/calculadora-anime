@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-P6GEYPVNPW"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-P6GEYPVNPW");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ranking semanal de anime | Calculadora Anime</title>
+    <meta
+      name="description"
+      content="Consulta cómo va el ranking semanal de anime votado por la comunidad de Calculadora Anime. Clasificación actualizada de las series en emisión."
+    />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/ranking.html" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=9" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link active" aria-current="page"
+            >Ranking</a
+          >
+          <a href="noticias.html" class="nav-link">Noticias</a>
+        </nav>
+
+        <div class="header-controls">
+          <a href="#footerSupportLink" class="nav-support-link">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+              ></path>
+            </svg>
+            <span>Apoyar</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a
+          href="ranking.html"
+          class="mobile-nav-link active"
+          aria-current="page"
+          >Ranking semanal</a
+        >
+        <a href="noticias.html" class="mobile-nav-link">Noticias</a>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support"
+          >Apoyar proyecto</a
+        >
+      </nav>
+    </header>
+
+    <main class="subpage-shell">
+      <section class="subpage-hero" aria-labelledby="rankingPageTitle">
+        <span class="subpage-kicker">Clasificación de la comunidad</span>
+        <h1 id="rankingPageTitle">Ranking semanal</h1>
+        <p class="subpage-lead">
+          Vista de solo lectura con las posiciones acumuladas de la semana. Para
+          sumar tu voto, hazlo desde la calculadora principal.
+        </p>
+        <div class="subpage-actions">
+          <a href="index.html#liveRankingList" class="btn-link-primary"
+            >Ir a votar en la calculadora</a
+          >
+          <span class="meta-mono" id="rankingUpdatedLabel">Actualizando…</span>
+        </div>
+      </section>
+
+      <section class="ranking-board" aria-label="Tabla del ranking semanal">
+        <div class="ranking-board-head">
+          <span>Posición</span>
+          <span>Anime</span>
+          <span class="align-right">Votos</span>
+        </div>
+        <ol class="ranking-board-list" id="rankingBoardList" aria-live="polite">
+          <li class="board-empty">Cargando clasificación semanal…</li>
+        </ol>
+      </section>
+    </main>
+
+    <!-- Sección Editorial e Informativa (SEO & AdSense Content) -->
+    <section
+      class="seo-editorial-section"
+      aria-label="Cómo funciona el ranking semanal"
+    >
+      <div class="editorial-header">
+        <span class="eyebrow-pill">Guía del ranking</span>
+        <h2>¿Cómo se arma el Top Semanal de la comunidad?</h2>
+        <p>
+          La clasificación refleja los animes en emisión que más están dando de
+          qué hablar esta semana, con votos validados para mantener resultados
+          justos.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            </svg>
+          </div>
+          <h3>Votación protegida anti-bots</h3>
+          <p>
+            Cada voto desde la calculadora principal pasa por verificación de
+            seguridad para evitar spam y asegurar que las posiciones representen
+            el interés real de la comunidad.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+          </div>
+          <h3>Vista de solo lectura</h3>
+          <p>
+            Esta página está diseñada para consultar rápidamente cómo queda el
+            podio y las posiciones de la semana sin distracciones ni recargar el
+            widget de votación.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </div>
+          <h3>¿No ves tu anime favorito?</h3>
+          <p>
+            Desde la página principal puedes buscar otros animes en emisión para
+            sumar tu voto y ayudarlos a entrar al Top Semanal.
+          </p>
+        </article>
+      </div>
+
+      <div class="faq-box">
+        <h3>Preguntas Frecuentes</h3>
+        <details class="faq-item">
+          <summary>¿Dónde puedo votar por mi anime favorito?</summary>
+          <p>
+            En la página de inicio (<strong>Anime</strong>), dentro del bloque
+            lateral de <strong>Top semanal</strong>. Solo elige tu serie o
+            búscala en el campo de emisión para registrar tu voto.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Cada cuánto se actualiza la tabla del ranking?</summary>
+          <p>
+            La lista se consulta en vivo desde nuestra base de datos cada vez
+            que abres o recargas esta página, mostrando el conteo acumulado de
+            la semana.
+          </p>
+        </details>
+        <details class="faq-item">
+          <summary>¿Necesito crear una cuenta para ver o votar?</summary>
+          <p>
+            No. Puedes consultar el ranking y votar desde la calculadora
+            principal sin registrarte ni compartir datos personales.
+          </p>
+        </details>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            personales en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            id="footerSupportLink"
+            href="#paypal-pending"
+            class="footer-support-link js-paypal-donate-btn"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            <span>Apoya CalculadoraAnime</span>
+          </a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js?v=9"></script>
+    <script src="js/ranking-view.js?v=1"></script>
+  </body>
+</html>

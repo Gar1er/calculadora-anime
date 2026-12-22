@@ -162,8 +162,8 @@
         >
           <svg
             class="brand-icon"
-            width="28"
-            height="28"
+            width="24"
+            height="24"
             viewBox="0 0 24 24"
             fill="none"
             stroke="#FFCF99"
@@ -182,6 +182,16 @@
           <span class="brand-name">Calculadora Anime</span>
         </a>
 
+        <!-- Navegación Desktop (visible en >= 768px) -->
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link active" aria-current="page"
+            >Anime</a
+          >
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link">Ranking</a>
+          <a href="noticias.html" class="nav-link">Noticias</a>
+        </nav>
+
         <div class="header-controls">
           <a
             href="#footerSupportLink"
@@ -194,7 +204,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
-              stroke-width="2.2"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
@@ -205,6 +215,7 @@
             </svg>
             <span>Apoyar</span>
           </a>
+
           <label for="langSelect" class="sr-only">Seleccionar idioma</label>
           <div class="select-shell select-shell-mini">
             <select
@@ -212,9 +223,9 @@
               class="neu-select-mini"
               aria-label="Seleccionar idioma"
             >
-              <option value="es">Español (MX)</option>
-              <option value="en">English</option>
-              <option value="jp">日本語</option>
+              <option value="es">ES</option>
+              <option value="en">EN</option>
+              <option value="jp">JP</option>
             </select>
             <svg
               class="select-chevron"
@@ -223,7 +234,7 @@
               viewBox="0 0 24 24"
               fill="none"
               stroke="#FFCF99"
-              stroke-width="2.2"
+              stroke-width="2"
               stroke-linecap="round"
               stroke-linejoin="round"
               aria-hidden="true"
@@ -231,8 +242,67 @@
               <polyline points="6 9 12 15 18 9"></polyline>
             </svg>
           </div>
+
+          <!-- Botón Hamburguesa (solo móvil) -->
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div>
       </div>
+
+      <!-- Menú Desplegable Móvil -->
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link active" aria-current="page">
+          Anime
+        </a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <a href="noticias.html" class="mobile-nav-link">Noticias</a>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support">
+          Apoyar proyecto
+        </a>
+      </nav>
     </header>
 
     <main class="app-layout">
