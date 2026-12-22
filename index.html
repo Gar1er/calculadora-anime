@@ -674,6 +674,38 @@
               </span>
             </label>
 
+            <!-- Checkbox: Omitir Relleno (Jikan / MyAnimeList) -->
+            <label
+              class="checkbox-card"
+              id="fieldSkipFillerCard"
+              for="skipFiller"
+            >
+              <input type="checkbox" id="skipFiller" />
+              <span class="custom-checkbox" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#FFF8F0"
+                  stroke-width="3"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <polyline
+                    class="check-stroke"
+                    points="20 6 9 17 4 12"
+                  ></polyline>
+                </svg>
+              </span>
+              <span class="toggle-copy">
+                <strong id="labelSkipFiller">Omitir relleno</strong>
+                <small id="labelSkipFillerSub"
+                  >Consulta MyAnimeList (Jikan) para contar solo capítulos
+                  canon</small
+                >
+              </span>
+            </label>
+            <small id="fillerStatusHint" class="autofill-hint" hidden></small>
+
             <button
               type="button"
               id="btnCalculateMain"
@@ -1456,7 +1488,7 @@
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js?v=9"></script>
-    <script src="js/anime.js?v=8"></script>
+    <script src="js/anime.js?v=9"></script>
     <script src="js/voting.js?v=8"></script>
   </body>
 </html>
