@@ -6633,3 +6633,584 @@ input[type="range"] {
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   MI LISTA Y PROGRESO DE ANIME (mi-lista.html)
+   ========================================================================== */
+.mylist-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.mylist-stat-card {
+  background-color: #23232a;
+  border: 1px solid #2e2e38;
+  border-radius: 12px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mylist-stat-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: rgba(255, 248, 240, 0.65);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mylist-stat-value {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.45rem;
+  font-weight: 600;
+  color: #fff8f0;
+  line-height: 1.2;
+}
+
+.mylist-stat-value-accent {
+  color: #ffcf99;
+}
+
+.mylist-stat-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 248, 240, 0.55);
+}
+
+.mylist-add-panel {
+  background-color: #23232a;
+  border: 1px solid #2e2e38;
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mylist-search-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mylist-search-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #fff8f0;
+}
+
+.mylist-manual-toggle {
+  background: transparent;
+  border: 1px solid #343440;
+  color: #ffcf99;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mylist-manual-toggle:hover {
+  background-color: #2b2b34;
+  border-color: #ffcf99;
+}
+
+.mylist-search-wrap {
+  position: relative;
+}
+
+.mylist-search-results {
+  margin-top: 8px;
+  background-color: #1e1e24;
+  border: 1px solid #32323e;
+  border-radius: 10px;
+  overflow: hidden;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.mylist-search-results[hidden] {
+  display: none;
+}
+
+.mylist-search-status {
+  padding: 14px 16px;
+  font-size: 0.88rem;
+  color: rgba(255, 248, 240, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.mylist-search-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #282832;
+  transition: background-color 140ms ease;
+}
+
+.mylist-search-item:last-child {
+  border-bottom: none;
+}
+
+.mylist-search-item:hover {
+  background-color: #26262f;
+}
+
+.mylist-search-cover {
+  width: 40px;
+  height: 56px;
+  border-radius: 6px;
+  object-fit: cover;
+  background-color: #2a2a34;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  color: #ffcf99;
+}
+
+.mylist-search-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mylist-search-name {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #fff8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mylist-search-meta {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.76rem;
+  color: rgba(255, 248, 240, 0.62);
+  margin-top: 2px;
+}
+
+.mylist-add-btn {
+  background-color: #92140c;
+  color: #fff8f0;
+  border: 1px solid #a81c13;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 150ms ease;
+}
+
+.mylist-add-btn:hover:not(:disabled) {
+  background-color: #ab1a10;
+}
+
+.mylist-add-btn:disabled {
+  background-color: #2a2a33;
+  border-color: #353542;
+  color: rgba(255, 248, 240, 0.5);
+  cursor: default;
+}
+
+.mylist-manual-form {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #2e2e38;
+  align-items: end;
+}
+
+.mylist-manual-form[hidden] {
+  display: none;
+}
+
+.mylist-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mylist-field label {
+  font-size: 0.78rem;
+  color: rgba(255, 248, 240, 0.72);
+  font-weight: 500;
+}
+
+.mylist-field input {
+  background-color: #1e1e24;
+  border: 1px solid #32323e;
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: #fff8f0;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.9rem;
+}
+
+.mylist-field input:focus {
+  outline: none;
+  border-color: #ffcf99;
+}
+
+.mylist-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.mylist-backup-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mylist-secondary-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-color: #23232a;
+  color: #fff8f0;
+  border: 1px solid #343440;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.mylist-secondary-btn:hover {
+  background-color: #2b2b34;
+  border-color: #ffcf99;
+}
+
+.mylist-feedback {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.86rem;
+  background-color: #23232a;
+  border: 1px solid #3b3b48;
+  color: #ffcf99;
+}
+
+.mylist-feedback[hidden] {
+  display: none;
+}
+
+.mylist-feedback.is-error {
+  border-color: #92140c;
+  color: #ffb4a8;
+}
+
+.mylist-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mylist-card {
+  background-color: #23232a;
+  border: 1px solid #2e2e38;
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.mylist-card-cover {
+  width: 60px;
+  height: 84px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #1e1e24;
+  border: 1px solid #2e2e38;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #ffcf99;
+}
+
+.mylist-card-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mylist-card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mylist-card-title {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #fff8f0;
+  line-height: 1.3;
+}
+
+.mylist-card-meta {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  color: rgba(255, 248, 240, 0.65);
+}
+
+.mylist-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mylist-progress-track {
+  flex: 1;
+  height: 7px;
+  background-color: #1e1e24;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid #2d2d37;
+}
+
+.mylist-progress-fill {
+  height: 100%;
+  background-color: #ffcf99;
+  border-radius: 999px;
+  transition: width 180ms ease;
+}
+
+.mylist-progress-fill.is-completed {
+  background-color: #7cc992;
+}
+
+.mylist-progress-text {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  color: #ffcf99;
+  white-space: nowrap;
+}
+
+.mylist-card-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.mylist-ep-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.mylist-step-btn {
+  width: 34px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid #353542;
+  background-color: #1e1e24;
+  color: #fff8f0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mylist-step-btn:hover:not(:disabled) {
+  background-color: #2c2c36;
+  border-color: #ffcf99;
+  color: #ffcf99;
+}
+
+.mylist-step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mylist-ep-input {
+  width: 58px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 7px;
+  border: 1px solid #353542;
+  background-color: #1e1e24;
+  color: #fff8f0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.mylist-ep-input::-webkit-outer-spin-button,
+.mylist-ep-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.mylist-ep-input:focus {
+  outline: none;
+  border-color: #ffcf99;
+  color: #ffcf99;
+}
+
+.mylist-status-select {
+  background-color: #1e1e24;
+  color: #fff8f0;
+  border: 1px solid #353542;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.mylist-status-select:focus {
+  outline: none;
+  border-color: #ffcf99;
+}
+
+.mylist-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mylist-calc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  background-color: #1e1e24;
+  border: 1px solid #363644;
+  color: #ffcf99;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+
+.mylist-calc-link:hover {
+  background-color: #2b2b34;
+  border-color: #ffcf99;
+}
+
+.mylist-delete-btn {
+  padding: 6px 10px;
+  border-radius: 7px;
+  background-color: transparent;
+  border: 1px solid #3a2a2e;
+  color: rgba(255, 248, 240, 0.7);
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.mylist-delete-btn:hover {
+  background-color: #92140c;
+  border-color: #92140c;
+  color: #fff8f0;
+}
+
+.mylist-empty-state {
+  background-color: #23232a;
+  border: 1px dashed #363644;
+  border-radius: 12px;
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.mylist-empty-state h3 {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.08rem;
+  color: #fff8f0;
+}
+
+.mylist-empty-state p {
+  font-size: 0.9rem;
+  color: rgba(255, 248, 240, 0.68);
+  max-width: 480px;
+}
+
+@media (max-width: 900px) {
+  .mylist-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mylist-manual-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .mylist-card {
+    grid-template-columns: 54px minmax(0, 1fr);
+  }
+
+  .mylist-card-controls {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-top: 10px;
+    border-top: 1px solid #2d2d37;
+  }
+}
+
+@media (max-width: 560px) {
+  .mylist-summary-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mylist-stat-card {
+    padding: 12px 14px;
+  }
+
+  .mylist-stat-value {
+    font-size: 1.22rem;
+  }
+
+  .mylist-manual-form {
+    grid-template-columns: 1fr;
+  }
+}

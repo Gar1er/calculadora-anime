@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-P6GEYPVNPW"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-P6GEYPVNPW");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mi Lista y Progreso de Anime | Calculadora Anime</title>
+    <meta
+      name="description"
+      content="Lleva el control de tus animes vistos, en curso y pendientes sin crear cuenta. Suma capítulos con un clic, calcula horas pendientes y respalda tu lista en JSON."
+    />
+    <meta
+      name="keywords"
+      content="mi lista de anime, tracker anime sin registro, seguimiento episodios anime, progreso anime local, calcular episodios restantes anime"
+    />
+    <meta name="author" content="Calculadora Anime" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/mi-lista.html" />
+
+    <!-- Idiomas soportados -->
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://calculadoraanime.com/mi-lista.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calculadoraanime.com/mi-lista.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href="https://calculadoraanime.com/mi-lista.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://calculadoraanime.com/mi-lista.html"
+    />
+
+    <!-- Favicons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Calculadora Anime" />
+    <meta property="og:locale" content="es_MX" />
+    <meta
+      property="og:url"
+      content="https://calculadoraanime.com/mi-lista.html"
+    />
+    <meta
+      property="og:title"
+      content="Mi Lista y Progreso de Anime | Calculadora Anime"
+    />
+    <meta
+      property="og:description"
+      content="Organiza tu lista de anime localmente en tu navegador sin registro. Actualiza capítulos vistos, revisa tus horas vistas y calcula cuánto te falta para terminar."
+    />
+    <meta
+      property="og:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Mi Lista y Progreso de Anime en Calculadora Anime"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:url"
+      content="https://calculadoraanime.com/mi-lista.html"
+    />
+    <meta
+      name="twitter:title"
+      content="Mi Lista y Progreso de Anime | Calculadora Anime"
+    />
+    <meta
+      name="twitter:description"
+      content="Controla tus animes en curso, pendientes y completados sin crear cuenta. Exporta e importa tu respaldo JSON cuando quieras."
+    />
+    <meta
+      name="twitter:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+
+    <!-- Datos Estructurados Schema.org (JSON-LD) -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Mi Lista y Progreso de Anime",
+          "url": "https://calculadoraanime.com/mi-lista.html",
+          "applicationCategory": "EntertainmentApplication",
+          "operatingSystem": "All",
+          "description": "Herramienta local en el navegador para llevar el seguimiento de episodios vistos, horas invertidas y tiempo pendiente por anime sin registro.",
+          "inLanguage": "es",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Calculadora Anime",
+            "url": "https://calculadoraanime.com/"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Dónde se guarda mi lista de anime?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Tu lista se guarda únicamente en el almacenamiento local (localStorage) de tu navegador. No necesitas crear cuenta ni enviamos tu historial a servidores externos."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo transfiero mi progreso a otro dispositivo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Usa el botón Exportar JSON para descargar una copia de tu lista y luego cárgala en otro navegador o teléfono con el botón Importar JSON."
+              }
+            }
+          ]
+        }
+      ]
+    </script>
+
+    <!-- Tipografías y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=13" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link">Ranking</a>
+          <a href="noticias.html" class="nav-link">Noticias</a>
+          <a href="mi-lista.html" class="nav-link active" aria-current="page"
+            >Mi Lista</a
+          >
+        </nav>
+
+        <div class="header-controls">
+          <a href="#footerSupportLink" class="nav-support-link">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+              ></path>
+            </svg>
+            <span>Apoyar</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <a href="noticias.html" class="mobile-nav-link">Noticias</a>
+        <a href="relleno.html" class="mobile-nav-link">Guía de Relleno</a>
+        <a href="continuar-manga.html" class="mobile-nav-link"
+          >Continuar en Manga</a
+        >
+        <a href="guias.html" class="mobile-nav-link">Orden para ver</a>
+        <a href="calendario.html" class="mobile-nav-link">Calendario</a>
+        <a href="comparador.html" class="mobile-nav-link">Comparador</a>
+        <a
+          href="mi-lista.html"
+          class="mobile-nav-link active"
+          aria-current="page"
+          >Mi Lista</a
+        >
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support"
+          >Apoyar proyecto</a
+        >
+      </nav>
+    </header>
+
+    <main class="subpage-shell subpage-shell-wide">
+      <section class="subpage-hero" aria-labelledby="myListPageTitle">
+        <span class="subpage-kicker">Seguimiento local sin registro</span>
+        <h1 id="myListPageTitle">Mi Lista y Progreso de Anime</h1>
+        <p class="subpage-lead">
+          Lleva el control de los animes que estás viendo, los pendientes y los
+          completados directamente en tu navegador. Actualiza capítulos al
+          instante y envía los episodios faltantes a la calculadora.
+        </p>
+      </section>
+
+      <!-- Resumen superior compacto -->
+      <section
+        class="mylist-summary-grid"
+        aria-label="Resumen de progreso de tu lista"
+      >
+        <article class="mylist-stat-card">
+          <span class="mylist-stat-label">Animes en lista</span>
+          <span class="mylist-stat-value" id="statTotalAnimes">0</span>
+          <span class="mylist-stat-sub" id="statBreakdownLabel"
+            >0 viendo · 0 completados</span
+          >
+        </article>
+        <article class="mylist-stat-card">
+          <span class="mylist-stat-label">Episodios vistos</span>
+          <span class="mylist-stat-value" id="statTotalEpisodes">0</span>
+          <span class="mylist-stat-sub">Acumulado total</span>
+        </article>
+        <article class="mylist-stat-card">
+          <span class="mylist-stat-label">Horas vistas</span>
+          <span
+            class="mylist-stat-value mylist-stat-value-accent"
+            id="statHoursWatched"
+            >0 h</span
+          >
+          <span class="mylist-stat-sub">Tiempo aproximado</span>
+        </article>
+        <article class="mylist-stat-card">
+          <span class="mylist-stat-label">Horas pendientes</span>
+          <span class="mylist-stat-value" id="statHoursPending">0 h</span>
+          <span class="mylist-stat-sub">Para terminar los en curso</span>
+        </article>
+      </section>
+
+      <!-- Buscador para agregar animes -->
+      <section class="mylist-add-panel" aria-label="Agregar anime a tu lista">
+        <div class="mylist-search-header">
+          <h2 class="mylist-search-title">Agregar anime a tu lista</h2>
+          <button
+            type="button"
+            id="toggleManualAddBtn"
+            class="mylist-manual-toggle"
+            aria-expanded="false"
+            aria-controls="manualAddForm"
+          >
+            + Agregar manualmente
+          </button>
+        </div>
+
+        <div class="mylist-search-wrap">
+          <div class="filler-search-field">
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <label for="myListSearchInput" class="sr-only"
+              >Buscar anime en AniList</label
+            >
+            <input
+              type="search"
+              id="myListSearchInput"
+              placeholder="Busca cualquier anime (ej. Frieren, One Piece, Steins;Gate)..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div
+            id="myListSearchResults"
+            class="mylist-search-results"
+            role="region"
+            aria-live="polite"
+            hidden
+          ></div>
+        </div>
+
+        <form id="manualAddForm" class="mylist-manual-form" hidden>
+          <div class="mylist-field">
+            <label for="manualTitleInput">Título del anime</label>
+            <input
+              type="text"
+              id="manualTitleInput"
+              placeholder="Ej. Monster"
+              required
+              maxlength="120"
+            />
+          </div>
+          <div class="mylist-field">
+            <label for="manualEpisodesInput">Total de episodios</label>
+            <input
+              type="number"
+              id="manualEpisodesInput"
+              min="1"
+              max="5000"
+              value="12"
+              required
+            />
+          </div>
+          <div class="mylist-field">
+            <label for="manualDurationInput">Min. por episodio</label>
+            <input
+              type="number"
+              id="manualDurationInput"
+              min="1"
+              max="240"
+              value="24"
+              required
+            />
+          </div>
+          <button type="submit" class="mylist-add-btn">Agregar</button>
+        </form>
+      </section>
+
+      <!-- Filtros y respaldo JSON -->
+      <section class="mylist-toolbar" aria-label="Filtros y respaldo">
+        <div
+          class="filler-filter-group"
+          role="group"
+          aria-label="Filtrar por estado"
+        >
+          <button
+            type="button"
+            class="feed-filter-btn active"
+            data-status-filter="all"
+            aria-pressed="true"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            class="feed-filter-btn"
+            data-status-filter="watching"
+            aria-pressed="false"
+          >
+            Viendo
+          </button>
+          <button
+            type="button"
+            class="feed-filter-btn"
+            data-status-filter="pending"
+            aria-pressed="false"
+          >
+            Pendientes
+          </button>
+          <button
+            type="button"
+            class="feed-filter-btn"
+            data-status-filter="completed"
+            aria-pressed="false"
+          >
+            Completados
+          </button>
+        </div>
+
+        <div class="mylist-backup-actions">
+          <button
+            type="button"
+            id="exportListBtn"
+            class="mylist-secondary-btn"
+          >
+            Exportar JSON
+          </button>
+          <button
+            type="button"
+            id="importListBtn"
+            class="mylist-secondary-btn"
+          >
+            Importar JSON
+          </button>
+          <input
+            type="file"
+            id="importListInput"
+            accept="application/json,.json"
+            hidden
+          />
+        </div>
+      </section>
+
+      <div
+        id="myListFeedback"
+        class="mylist-feedback"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <!-- Listado de animes del usuario -->
+      <section
+        id="myListContainer"
+        class="mylist-items"
+        aria-live="polite"
+        aria-label="Animes guardados en tu lista"
+      ></section>
+    </main>
+
+    <!-- Sección Editorial breve (Privacidad local) -->
+    <section
+      class="seo-editorial-section"
+      aria-label="Cómo funciona el guardado local en tu navegador"
+    >
+      <div class="editorial-header">
+        <span class="eyebrow-pill">Privacidad y guardado local</span>
+        <h2>Tu lista se guarda solo en tu navegador</h2>
+        <p>
+          En Calculadora Anime no necesitas crear una cuenta ni iniciar sesión
+          para llevar el control de tus series. Todo tu progreso se almacena en
+          el <code>localStorage</code> de tu propio dispositivo.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <h3>Sin registro ni seguimiento</h3>
+          <p>
+            Los animes que agregas, tus capítulos vistos y tus estados nunca se
+            envían a una base de datos externa. Solo tu navegador tiene acceso a
+            esa información.
+          </p>
+        </article>
+        <article class="editorial-card">
+          <h3>Respaldo portátil en JSON</h3>
+          <p>
+            Si vas a cambiar de teléfono, navegador o limpiar los datos de
+            navegación, usa <strong>Exportar JSON</strong> para guardar una
+            copia y recupérala después con <strong>Importar JSON</strong>.
+          </p>
+        </article>
+        <article class="editorial-card">
+          <h3>Conectado con la calculadora</h3>
+          <p>
+            Cada serie en tu lista incluye el botón
+            <strong>Calcular restante</strong>, que abre la calculadora
+            principal con los episodios que te faltan ya precargados.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            personales en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="relleno.html">Guía de Relleno</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="continuar-manga.html">Continuar en Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="guias.html">Orden para ver</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="calendario.html">Calendario</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="comparador.html">Comparador</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="mi-lista.html">Mi Lista</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            id="footerSupportLink"
+            href="#paypal-pending"
+            class="footer-support-link js-paypal-donate-btn"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            <span>Apoya CalculadoraAnime</span>
+          </a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js?v=9"></script>
+    <script src="js/mi-lista.js?v=1"></script>
+  </body>
+</html>
