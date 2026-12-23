@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-P6GEYPVNPW"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-P6GEYPVNPW");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Comparador de Animes y Maratón | Calculadora Anime
+    </title>
+    <meta
+      name="description"
+      content="Compara 2 o 3 animes lado a lado: episodios totales, duración estimada, días de maratón, fecha de finalización y porcentaje de relleno canon vs. filler."
+    />
+    <meta
+      name="keywords"
+      content="comparador de animes, comparar maraton anime, cuanto tarda ver anime, anime corto vs largo, comparar episodios anime, tiempo canon anime"
+    />
+    <meta name="author" content="Calculadora Anime" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/comparador.html" />
+
+    <!-- Idiomas soportados -->
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://calculadoraanime.com/comparador.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calculadoraanime.com/comparador.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href="https://calculadoraanime.com/comparador.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://calculadoraanime.com/comparador.html"
+    />
+
+    <!-- Favicons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Calculadora Anime" />
+    <meta property="og:locale" content="es_MX" />
+    <meta
+      property="og:url"
+      content="https://calculadoraanime.com/comparador.html"
+    />
+    <meta
+      property="og:title"
+      content="Comparador de Animes y Maratón | Calculadora Anime"
+    />
+    <meta
+      property="og:description"
+      content="Compara 2 o 3 series de anime lado a lado según tu ritmo diario: horas totales, días de maratón, fecha aproximada de fin y tiempo ahorrado sin relleno."
+    />
+    <meta
+      property="og:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Comparador de Animes y Maratón en Calculadora Anime"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:url"
+      content="https://calculadoraanime.com/comparador.html"
+    />
+    <meta
+      name="twitter:title"
+      content="Comparador de Animes y Maratón | Calculadora Anime"
+    />
+    <meta
+      name="twitter:description"
+      content="Elige tu próximo maratón comparando 2 o 3 animes lado a lado: episodios, horas, días estimados, fecha de fin y % de relleno."
+    />
+    <meta
+      name="twitter:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+
+    <!-- Datos Estructurados Schema.org (JSON-LD: WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "Comparador de Animes y Maratón",
+          "url": "https://calculadoraanime.com/comparador.html",
+          "applicationCategory": "EntertainmentApplication",
+          "operatingSystem": "Web",
+          "description": "Herramienta interactiva para comparar 2 o 3 animes lado a lado según episodios, duración, ritmo diario, fecha estimada de finalización y porcentaje de relleno.",
+          "inLanguage": "es",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Calculadora Anime",
+            "url": "https://calculadoraanime.com/"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cómo elijo entre un maratón de anime largo o uno corto?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Un anime corto de 12 a 24 episodios encaja bien en fines de semana o semanas con poco tiempo libre, mientras que una serie larga de más de 100 capítulos conviene cuando buscas una rutina diaria constante durante varios meses."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué incluye la opción de saltar openings y endings?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Resta aproximadamente 3 minutos por episodio (1:30 de opening y 1:30 de ending) para estimar el tiempo neto de historia, manteniendo un mínimo realista por capítulo."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Cómo se calcula el tiempo ahorrado en versión canon?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Cuando el anime cuenta con registro en nuestra base de relleno, comparamos la duración de todos sus episodios contra la duración de sus capítulos canon para mostrarte cuántas horas ahorras al omitir el relleno."
+              }
+            }
+          ]
+        }
+      ]
+    </script>
+
+    <!-- Tipografías y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=14" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link">Ranking</a>
+          <a href="noticias.html" class="nav-link">Noticias</a>
+        </nav>
+
+        <div class="header-controls">
+          <a href="#footerSupportLink" class="nav-support-link">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+              ></path>
+            </svg>
+            <span>Apoyar</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <a href="noticias.html" class="mobile-nav-link">Noticias</a>
+        <a href="relleno.html" class="mobile-nav-link">Guía de Relleno</a>
+        <a href="continuar-manga.html" class="mobile-nav-link"
+          >Continuar en Manga</a
+        >
+        <a href="guias.html" class="mobile-nav-link">Orden para ver</a>
+        <a href="calendario.html" class="mobile-nav-link">Calendario</a>
+        <a
+          href="comparador.html"
+          class="mobile-nav-link active"
+          aria-current="page"
+          >Comparador</a
+        >
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support"
+          >Apoyar proyecto</a
+        >
+      </nav>
+    </header>
+
+    <main class="subpage-shell subpage-shell-wide">
+      <section class="subpage-hero" aria-labelledby="comparePageTitle">
+        <span class="subpage-kicker">Planificación lado a lado</span>
+        <h1 id="comparePageTitle">Comparador de Animes y Maratón</h1>
+        <p class="subpage-lead">
+          Selecciona 2 o 3 series para comparar sus episodios, duración real,
+          días de maratón, fecha aproximada de finalización y tiempo ahorrado en
+          versión canon antes de decidir qué ver primero.
+        </p>
+        <div class="subpage-actions">
+          <a href="index.html" class="btn-link-primary">Ir a la calculadora</a>
+          <span class="meta-mono" id="compareCatalogStatus"
+            >Cargando catálogo…</span
+          >
+        </div>
+      </section>
+
+      <!-- Controles globales de ritmo y selección -->
+      <section class="compare-controls-panel" aria-label="Configuración del comparador">
+        <div class="compare-search-block">
+          <div class="compare-block-head">
+            <label for="compareSearchInput" class="compare-field-label"
+              >Buscar y agregar animes (2 a 3)</label
+            >
+            <span class="meta-mono" id="compareSelectedCount">0 / 3 seleccionados</span>
+          </div>
+
+          <div class="compare-search-wrap">
+            <svg
+              class="compare-search-icon"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="search"
+              id="compareSearchInput"
+              class="compare-search-input"
+              placeholder="Busca por título (ej. Naruto, Attack on Titan, Frieren, One Piece)…"
+              autocomplete="off"
+              aria-autocomplete="list"
+              aria-controls="compareSearchDropdown"
+            />
+            <div
+              id="compareSearchDropdown"
+              class="compare-search-dropdown"
+              role="listbox"
+              hidden
+            ></div>
+          </div>
+
+          <div
+            id="compareSelectedChips"
+            class="compare-selected-chips"
+            aria-label="Animes seleccionados"
+          ></div>
+        </div>
+
+        <div class="compare-pacing-block">
+          <div class="compare-pace-row">
+            <div class="compare-block-head">
+              <label for="compareEpsPerDay" class="compare-field-label"
+                >Ritmo diario</label
+              >
+              <span class="compare-pace-value meta-mono" id="compareEpsPerDayValue"
+                >3 eps / día</span
+              >
+            </div>
+            <input
+              type="range"
+              id="compareEpsPerDay"
+              class="compare-range"
+              min="1"
+              max="20"
+              step="1"
+              value="3"
+              aria-label="Episodios por día"
+            />
+            <div class="compare-range-marks meta-mono" aria-hidden="true">
+              <span>1/día</span>
+              <span>5/día</span>
+              <span>10/día</span>
+              <span>20/día</span>
+            </div>
+          </div>
+
+          <label class="compare-toggle-row" for="compareSkipOpEd">
+            <input
+              type="checkbox"
+              id="compareSkipOpEd"
+              class="compare-toggle-input"
+            />
+            <span class="compare-toggle-switch" aria-hidden="true"></span>
+            <span class="compare-toggle-copy">
+              <strong>Saltar openings y endings</strong>
+              <small>Resta ~3 min por episodio para estimar el tiempo neto</small>
+            </span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Estado de carga / error / columnas de comparación -->
+      <section aria-live="polite" aria-label="Resultados de comparación">
+        <div id="compareFeedback" class="compare-feedback" hidden></div>
+        <div id="compareGrid" class="compare-grid" data-count="0"></div>
+      </section>
+    </main>
+
+    <!-- Sección Editorial (SEO y valor para AdSense) -->
+    <section class="editorial-section" aria-labelledby="compareEditorialTitle">
+      <div class="editorial-header">
+        <h2 id="compareEditorialTitle">
+          Cómo elegir tu próximo maratón: anime largo vs. corto
+        </h2>
+        <p>
+          Decidir entre una serie de 12 episodios y un shōnen de cientos de
+          capítulos depende menos del hype del momento y más del tiempo real que
+          puedes dedicar cada semana.
+        </p>
+      </div>
+
+      <div class="editorial-grid">
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9"></circle>
+              <polyline points="12 7 12 12 15 14"></polyline>
+            </svg>
+          </div>
+          <h3>Cuándo conviene un anime corto</h3>
+          <p>
+            Las series de 12 a 26 episodios (entre 4 y 10 horas totales) son
+            ideales para fines de semana o semanas con horario apretado. Te
+            permiten cerrar una historia completa en pocos días sin riesgo de
+            abandonarla a mitad de camino.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <h3>Cuándo apostar por un maratón largo</h3>
+          <p>
+            Si disfrutas ver 2 o 3 episodios fijos cada noche como rutina, un
+            anime largo ofrece meses de acompañamiento y evolución de personajes.
+            Revisar su fecha estimada de fin te ayuda a evitar la fatiga de
+            maratón.
+          </p>
+        </article>
+
+        <article class="editorial-card">
+          <div class="editorial-card-icon" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="#FFCF99"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <polygon points="5 4 15 12 5 20 5 4"></polygon>
+              <line x1="19" y1="5" x2="19" y2="19"></line>
+            </svg>
+          </div>
+          <h3>El impacto del relleno y los OP/ED</h3>
+          <p>
+            Omitir openings y endings ahorra alrededor de 1 hora cada 20
+            episodios. En series extensas con alto porcentaje de relleno,
+            combinar ese ajuste con una ruta solo canon puede recortar decenas
+            de horas sin perder la trama principal.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            personales en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="relleno.html">Guía de Relleno</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="continuar-manga.html">Continuar en Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="guias.html">Orden para ver</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="calendario.html">Calendario</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="comparador.html">Comparador</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            id="footerSupportLink"
+            href="#paypal-pending"
+            class="footer-support-link js-paypal-donate-btn"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            <span>Apoya CalculadoraAnime</span>
+          </a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js?v=9"></script>
+    <script src="js/comparador.js?v=1"></script>
+  </body>
+</html>
