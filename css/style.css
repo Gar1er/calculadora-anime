@@ -5802,3 +5802,326 @@ input[type="range"] {
     margin-left: 0;
   }
 }
+
+/* ==========================================
+   CALENDARIO DE ESTRENOS DE ANIME
+   ========================================== */
+.cal-controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.cal-filter-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cal-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cal-filter-label {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  color: rgba(255, 248, 240, 0.52);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-right: 2px;
+}
+
+.cal-context-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 207, 153, 0.2);
+  background: #23232a;
+  font-size: 0.86rem;
+  color: rgba(255, 248, 240, 0.8);
+}
+
+.cal-context-banner strong {
+  color: #ffcf99;
+  font-weight: 600;
+}
+
+.cal-context-reset {
+  padding: 5px 11px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 207, 153, 0.32);
+  background: #1e1e24;
+  color: #ffcf99;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.cal-context-reset:hover {
+  background: rgba(255, 207, 153, 0.1);
+  border-color: rgba(255, 207, 153, 0.5);
+}
+
+.cal-context-reset:focus-visible,
+.cal-load-more-btn:focus-visible {
+  outline: 2px solid #ffcf99;
+  outline-offset: 2px;
+}
+
+.cal-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 720px) {
+  .cal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1040px) {
+  .cal-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.cal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 248, 240, 0.08);
+  border-radius: 12px;
+  background: #23232a;
+  transition: border-color 160ms ease;
+}
+
+.cal-card:hover {
+  border-color: rgba(255, 207, 153, 0.24);
+}
+
+.cal-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+}
+
+.cal-cover,
+.cal-cover-fallback {
+  width: 74px;
+  height: 106px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 248, 240, 0.08);
+}
+
+.cal-cover-fallback {
+  display: grid;
+  place-items: center;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: rgba(255, 207, 153, 0.76);
+}
+
+.cal-card-head {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cal-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 248, 240, 0.14);
+  background: #1e1e24;
+  color: rgba(255, 248, 240, 0.8);
+}
+
+.cal-status-badge[data-status="airing"] {
+  border-color: rgba(255, 207, 153, 0.38);
+  background: rgba(255, 207, 153, 0.1);
+  color: #ffcf99;
+}
+
+.cal-status-badge[data-status="upcoming"] {
+  border-color: rgba(146, 20, 12, 0.85);
+  background: rgba(146, 20, 12, 0.32);
+  color: #fff8f0;
+}
+
+.cal-status-badge[data-status="finished"] {
+  border-color: rgba(255, 248, 240, 0.12);
+  background: #1e1e24;
+  color: rgba(255, 248, 240, 0.68);
+}
+
+.cal-format-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 248, 240, 0.1);
+  background: #1e1e24;
+  color: rgba(255, 248, 240, 0.72);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.69rem;
+  font-weight: 500;
+}
+
+.cal-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff8f0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.cal-subtitle {
+  margin: 0;
+  font-size: 0.78rem;
+  color: rgba(255, 248, 240, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-meta-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 248, 240, 0.06);
+}
+
+.cal-meta-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cal-meta-label {
+  font-size: 0.68rem;
+  color: rgba(255, 248, 240, 0.52);
+}
+
+.cal-meta-value {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #fff8f0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-meta-value.is-muted {
+  color: rgba(255, 248, 240, 0.62);
+  font-weight: 500;
+}
+
+.cal-card-foot {
+  margin-top: auto;
+  padding-top: 11px;
+  border-top: 1px solid rgba(255, 248, 240, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cal-date-note {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.72rem;
+  color: rgba(255, 248, 240, 0.56);
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-pagination {
+  margin-top: 22px;
+  display: flex;
+  justify-content: center;
+}
+
+.cal-pagination[hidden] {
+  display: none;
+}
+
+.cal-load-more-btn {
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 207, 153, 0.32);
+  background: #23232a;
+  color: #ffcf99;
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.cal-load-more-btn:hover {
+  background: rgba(255, 207, 153, 0.09);
+  border-color: rgba(255, 207, 153, 0.5);
+}
+
+@media (max-width: 520px) {
+  .cal-card {
+    padding: 14px;
+  }
+
+  .cal-cover,
+  .cal-cover-fallback {
+    width: 62px;
+    height: 90px;
+  }
+
+  .cal-card-foot {
+    flex-wrap: wrap;
+  }
+
+  .cal-card-foot .filler-calc-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+}
