@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <!-- Google tag (gtag.js) -->
+    <script
+      async
+      src="https://www.googletagmanager.com/gtag/js?id=G-P6GEYPVNPW"
+    ></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        dataLayer.push(arguments);
+      }
+      gtag("js", new Date());
+      gtag("config", "G-P6GEYPVNPW");
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>¿Qué anime ver hoy? - Ruleta de Anime | Calculadora Anime</title>
+    <meta
+      name="description"
+      content="¿No sabes qué anime ver hoy? Gira la ruleta aleatoria de anime, filtra por género, duración o estado, descubre tu próxima serie y calcula cuánto tardarás en verla."
+    />
+    <meta
+      name="keywords"
+      content="que anime ver hoy, ruleta de anime, generador anime aleatorio, recomendar anime, elegir anime, calcular tiempo anime"
+    />
+    <meta name="author" content="Calculadora Anime" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#1E1E24" />
+    <link rel="canonical" href="https://calculadoraanime.com/ruleta.html" />
+
+    <!-- Idiomas soportados -->
+    <link
+      rel="alternate"
+      hreflang="es"
+      href="https://calculadoraanime.com/ruleta.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="en"
+      href="https://calculadoraanime.com/ruleta.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="ja"
+      href="https://calculadoraanime.com/ruleta.html"
+    />
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href="https://calculadoraanime.com/ruleta.html"
+    />
+
+    <!-- Favicons & PWA -->
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="apple-touch-icon" href="favicon.svg" />
+    <link rel="manifest" href="manifest.json" />
+
+    <!-- Open Graph / Facebook / WhatsApp -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Calculadora Anime" />
+    <meta property="og:locale" content="es_MX" />
+    <meta
+      property="og:url"
+      content="https://calculadoraanime.com/ruleta.html"
+    />
+    <meta
+      property="og:title"
+      content="¿Qué anime ver hoy? - Ruleta de Anime | Calculadora Anime"
+    />
+    <meta
+      property="og:description"
+      content="Filtra por género, duración y estado, gira la ruleta y encuentra tu próximo anime en segundos. Envíalo directo a la calculadora o a Mi Lista."
+    />
+    <meta
+      property="og:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+    <meta
+      property="og:image:alt"
+      content="Ruleta de anime en Calculadora Anime"
+    />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:url"
+      content="https://calculadoraanime.com/ruleta.html"
+    />
+    <meta
+      name="twitter:title"
+      content="¿Qué anime ver hoy? - Ruleta de Anime | Calculadora Anime"
+    />
+    <meta
+      name="twitter:description"
+      content="¿Bloqueo de espectador? Gira la ruleta de anime filtrando por género, duración o estado y calcula tu maratón en un clic."
+    />
+    <meta
+      name="twitter:image"
+      content="https://calculadoraanime.com/og-preview.png"
+    />
+
+    <!-- Datos Estructurados Schema.org (JSON-LD: WebApplication + FAQPage) -->
+    <script type="application/ld+json">
+      [
+        {
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          "name": "¿Qué anime ver hoy? - Ruleta de Anime",
+          "url": "https://calculadoraanime.com/ruleta.html",
+          "description": "Selector aleatorio de anime con filtros por género, duración y estado, conectado con AniList, la calculadora de tiempo y Mi Lista.",
+          "applicationCategory": "EntertainmentApplication",
+          "operatingSystem": "Web",
+          "inLanguage": "es",
+          "isPartOf": {
+            "@type": "WebSite",
+            "name": "Calculadora Anime",
+            "url": "https://calculadoraanime.com/"
+          }
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "¿Cómo funciona la ruleta de anime?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Elige tus filtros de género, duración o estado y pulsa Girar / Sorpréndeme. La herramienta consulta animes populares y bien valorados en AniList y selecciona uno al azar sin repetir el último resultado."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Puedo guardar el anime recomendado en Mi Lista?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Sí. Al pulsar Agregar a Mi Lista, el anime se guarda de forma local en tu navegador bajo la misma lista que usas en la sección Mi Lista, sin necesidad de crear cuenta."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "¿Qué hace el botón Calcular tiempo?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Abre la calculadora principal con el título y la cantidad de episodios del anime elegido ya precargados para que sepas cuántas horas o días te tomará terminarlo."
+              }
+            }
+          ]
+        }
+      ]
+    </script>
+
+    <!-- Tipografías y Estilos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css?v=15" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a
+          href="index.html"
+          class="brand-mark"
+          aria-label="Inicio Calculadora Anime"
+        >
+          <svg
+            class="brand-icon"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#FFCF99"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <polygon
+              points="10 8 16 12 10 16 10 8"
+              fill="#92140C"
+              stroke="#FFCF99"
+            ></polygon>
+          </svg>
+          <span class="brand-name">Calculadora Anime</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Navegación principal">
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="ranking.html" class="nav-link">Ranking</a>
+          <a href="noticias.html" class="nav-link">Noticias</a>
+          <a href="mi-lista.html" class="nav-link">Mi Lista</a>
+        </nav>
+
+        <div class="header-controls">
+          <a href="#footerSupportLink" class="nav-support-link">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+              ></path>
+            </svg>
+            <span>Apoyar</span>
+          </a>
+
+          <button
+            type="button"
+            id="mobileMenuBtn"
+            class="mobile-menu-btn"
+            aria-label="Abrir menú de navegación"
+            aria-expanded="false"
+            aria-controls="mobileNavDrawer"
+          >
+            <svg
+              class="icon-menu"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="7" x2="20" y2="7"></line>
+              <line x1="4" y1="12" x2="20" y2="12"></line>
+              <line x1="4" y1="17" x2="20" y2="17"></line>
+            </svg>
+            <svg
+              class="icon-close"
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.75"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav
+        id="mobileNavDrawer"
+        class="mobile-nav-drawer"
+        aria-label="Menú móvil"
+        hidden
+      >
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <a href="noticias.html" class="mobile-nav-link">Noticias</a>
+        <a href="relleno.html" class="mobile-nav-link">Guía de Relleno</a>
+        <a href="continuar-manga.html" class="mobile-nav-link"
+          >Continuar en Manga</a
+        >
+        <a href="guias.html" class="mobile-nav-link">Orden para ver</a>
+        <a href="calendario.html" class="mobile-nav-link">Calendario</a>
+        <a href="comparador.html" class="mobile-nav-link">Comparador</a>
+        <a href="ruleta.html" class="mobile-nav-link active" aria-current="page"
+          >Ruleta</a
+        >
+        <a href="mi-lista.html" class="mobile-nav-link">Mi Lista</a>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support"
+          >Apoyar proyecto</a
+        >
+      </nav>
+    </header>
+
+    <main class="subpage-shell subpage-shell-wide">
+      <section class="subpage-hero" aria-labelledby="ruletaPageTitle">
+        <span class="subpage-kicker">Selector aleatorio inteligente</span>
+        <h1 id="ruletaPageTitle">¿Qué anime ver hoy? — Ruleta</h1>
+        <p class="subpage-lead">
+          Deja de hacer scroll infinito en tu catálogo. Ajusta el género, la
+          duración o el estado y gira la ruleta para descubrir tu próxima serie
+          al instante.
+        </p>
+        <div class="subpage-actions">
+          <a href="index.html" class="btn-link-primary">Ir a la calculadora</a>
+        </div>
+      </section>
+
+      <!-- Panel de filtros rápidos y botón de giro -->
+      <section class="ruleta-panel" aria-label="Filtros de la ruleta">
+        <div class="ruleta-filters-grid">
+          <div class="ruleta-filter-group">
+            <label for="ruletaGenreSelect" class="ruleta-filter-label"
+              >Género</label
+            >
+            <select id="ruletaGenreSelect" class="ruleta-select">
+              <option value="all">Todos</option>
+              <option value="Action">Acción</option>
+              <option value="Adventure">Aventura</option>
+              <option value="Comedy">Comedia</option>
+              <option value="Drama">Drama</option>
+              <option value="Fantasy">Fantasía</option>
+              <option value="Romance">Romance</option>
+              <option value="Sci-Fi">Sci-Fi</option>
+              <option value="Mystery">Misterio</option>
+              <option value="Sports">Deportes</option>
+              <option value="Slice of Life">Slice of Life</option>
+            </select>
+          </div>
+
+          <div class="ruleta-filter-group">
+            <label for="ruletaDurationSelect" class="ruleta-filter-label"
+              >Duración</label
+            >
+            <select id="ruletaDurationSelect" class="ruleta-select">
+              <option value="any">Cualquiera</option>
+              <option value="short">Corto (1–13 eps)</option>
+              <option value="medium">Medio (14–26 eps)</option>
+              <option value="long">Largo (27+ eps)</option>
+              <option value="movie">Película</option>
+            </select>
+          </div>
+
+          <div class="ruleta-filter-group">
+            <label for="ruletaStatusSelect" class="ruleta-filter-label"
+              >Estado</label
+            >
+            <select id="ruletaStatusSelect" class="ruleta-select">
+              <option value="any">Cualquiera</option>
+              <option value="FINISHED">Finalizado</option>
+              <option value="RELEASING">En emisión</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ruleta-spin-bar">
+          <button type="button" id="ruletaSpinBtn" class="ruleta-spin-btn">
+            <svg
+              class="ruleta-spin-icon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path
+                d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"
+              ></path>
+              <path d="M21 3v5h-5"></path>
+            </svg>
+            <span id="ruletaSpinBtnLabel">Girar / Sorpréndeme</span>
+          </button>
+          <p class="ruleta-hint" id="ruletaStatusMsg" aria-live="polite">
+            Elige tus filtros o deja todo en "Todos" para una recomendación
+            sorpresa.
+          </p>
+        </div>
+
+        <!-- Visor breve de animación tipo slot -->
+        <div
+          id="ruletaSlotBox"
+          class="ruleta-slot-box"
+          hidden
+          aria-live="polite"
+        >
+          <span class="ruleta-slot-kicker">Buscando tu próximo anime…</span>
+          <div id="ruletaSlotTitle" class="ruleta-slot-title">—</div>
+        </div>
+      </section>
+
+      <!-- Feedback breve (Mi Lista / errores) -->
+      <div
+        id="ruletaFeedback"
+        class="ruleta-feedback"
+        role="status"
+        aria-live="polite"
+        hidden
+      ></div>
+
+      <!-- Tarjeta de resultado -->
+      <section
+        id="ruletaResultSection"
+        class="ruleta-result-section"
+        aria-label="Anime recomendado"
+        hidden
+      >
+        <article class="ruleta-result-card">
+          <div class="ruleta-cover-wrap" id="ruletaCoverWrap">
+            <img
+              id="ruletaCoverImg"
+              class="ruleta-cover-img"
+              src=""
+              alt=""
+              loading="lazy"
+            />
+            <div id="ruletaCoverFallback" class="ruleta-cover-fallback" hidden>
+              AN
+            </div>
+          </div>
+
+          <div class="ruleta-result-body">
+            <div class="ruleta-result-head">
+              <div class="ruleta-badges" id="ruletaMetaBadges"></div>
+              <h2 id="ruletaResultTitle" class="ruleta-result-title"></h2>
+              <p
+                id="ruletaResultSubtitle"
+                class="ruleta-result-subtitle"
+                hidden
+              ></p>
+            </div>
+
+            <dl class="ruleta-stats-grid">
+              <div class="ruleta-stat-item">
+                <dt>Formato</dt>
+                <dd id="ruletaStatFormat">—</dd>
+              </div>
+              <div class="ruleta-stat-item">
+                <dt>Episodios</dt>
+                <dd id="ruletaStatEpisodes">—</dd>
+              </div>
+              <div class="ruleta-stat-item">
+                <dt>Duración total</dt>
+                <dd id="ruletaStatTotalTime">—</dd>
+              </div>
+              <div class="ruleta-stat-item">
+                <dt>Puntuación</dt>
+                <dd id="ruletaStatScore">—</dd>
+              </div>
+              <div class="ruleta-stat-item">
+                <dt>Año</dt>
+                <dd id="ruletaStatYear">—</dd>
+              </div>
+            </dl>
+
+            <div class="ruleta-genres" id="ruletaGenresList"></div>
+
+            <p id="ruletaSynopsis" class="ruleta-synopsis"></p>
+
+            <div class="ruleta-result-actions">
+              <a
+                id="ruletaCalcLink"
+                href="index.html"
+                class="btn-link-primary ruleta-action-btn"
+              >
+                Calcular tiempo
+              </a>
+              <button
+                type="button"
+                id="ruletaAddListBtn"
+                class="ruleta-btn-secondary ruleta-action-btn"
+              >
+                Agregar a Mi Lista
+              </button>
+              <button
+                type="button"
+                id="ruletaRespinBtn"
+                class="ruleta-btn-ghost ruleta-action-btn"
+              >
+                Volver a girar
+              </button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Sección Editorial (SEO y consejos contra el bloqueo de espectador) -->
+      <section class="editorial-section" aria-labelledby="ruletaEditorialTitle">
+        <div class="editorial-header">
+          <span class="editorial-kicker">Consejos para elegir qué ver</span>
+          <h2 id="ruletaEditorialTitle">
+            Cómo superar el bloqueo de espectador en anime
+          </h2>
+          <p>
+            Tener cientos de series pendientes puede paralizarte más que no
+            tener nada que ver. Estas reglas prácticas te ayudan a decidir en
+            menos de dos minutos.
+          </p>
+        </div>
+
+        <div class="editorial-grid">
+          <article class="editorial-card">
+            <div class="editorial-card-icon" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFCF99"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <circle cx="12" cy="12" r="9"></circle>
+                <polyline points="12 7 12 12 15 14"></polyline>
+              </svg>
+            </div>
+            <h3>Elige primero por duración, no por fama</h3>
+            <p>
+              Si tienes poco tiempo libre, una serie corta de 12 episodios o una
+              película te dará un cierre satisfactorio sin sentir la presión de
+              comprometerte con cientos de capítulos.
+            </p>
+          </article>
+
+          <article class="editorial-card">
+            <div class="editorial-card-icon" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFCF99"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+            </div>
+            <h3>Aplica la regla de los 3 episodios</h3>
+            <p>
+              No te obligues a investigar reseñas durante una hora. Gira la
+              ruleta, dale oportunidad a los primeros tres capítulos y, si no
+              conecta con tu estado de ánimo actual, gira de nuevo sin culpa.
+            </p>
+          </article>
+
+          <article class="editorial-card">
+            <div class="editorial-card-icon" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FFCF99"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                <path
+                  d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"
+                ></path>
+              </svg>
+            </div>
+            <h3>Alterna géneros para evitar saturación</h3>
+            <p>
+              Después de terminar un shonen largo o un drama intenso, cambiar a
+              una comedia, un slice of life o un misterio breve refresca la
+              experiencia y devuelve las ganas de empezar algo nuevo.
+            </p>
+          </article>
+        </div>
+
+        <div class="faq-box">
+          <h3>Preguntas Frecuentes</h3>
+          <details class="faq-item">
+            <summary>¿La ruleta puede repetir el mismo anime seguido?</summary>
+            <p>
+              No. Al pulsar <strong>Volver a girar</strong>, la ruleta descarta
+              automáticamente el último título mostrado siempre que haya más
+              opciones disponibles para tus filtros.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿De dónde salen las recomendaciones?</summary>
+            <p>
+              Consultamos la API pública de AniList filtrando contenido apto
+              para todo público (sin títulos adultos) y guardamos resultados en
+              caché temporal durante 15 minutos. Si AniList no responde, usamos
+              nuestro catálogo de respaldo automáticamente.
+            </p>
+          </details>
+          <details class="faq-item">
+            <summary>¿Dónde se guarda lo que agrego a Mi Lista?</summary>
+            <p>
+              Todo se guarda en el <code>localStorage</code> de tu propio
+              navegador bajo la misma lista de
+              <a href="mi-lista.html">Mi Lista</a>. Tus datos no salen de tu
+              dispositivo.
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <span class="footer-logo">Calculadora Anime</span>
+          <p class="footer-privacy-note">
+            Procesamiento 100% local en tu navegador. No almacenamos tus datos
+            personales en servidores externos.
+          </p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Enlaces legales y de navegación">
+          <a href="index.html">Inicio</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="manga.html">Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ranking.html">Ranking</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="noticias.html">Noticias</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="relleno.html">Guía de Relleno</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="continuar-manga.html">Continuar en Manga</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="guias.html">Orden para ver</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="calendario.html">Calendario</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="comparador.html">Comparador</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="ruleta.html">Ruleta</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="mi-lista.html">Mi Lista</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="acerca.html">Acerca de</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="privacidad.html">Privacidad</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="terminos.html">Términos</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a href="contacto.html">Contacto</a>
+          <span class="footer-sep" aria-hidden="true">•</span>
+          <a
+            id="footerSupportLink"
+            href="#paypal-pending"
+            class="footer-support-link js-paypal-donate-btn"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+          >
+            <span>Apoya CalculadoraAnime</span>
+          </a>
+        </nav>
+
+        <p class="footer-copy">
+          &copy; 2026 Calculadora Anime. Todos los derechos reservados.
+        </p>
+      </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/script.js?v=9"></script>
+    <script src="js/ruleta.js?v=1"></script>
+  </body>
+</html>
