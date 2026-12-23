@@ -940,9 +940,66 @@ function shareOnSocial(platform) {
   });
 }
 
+function preloadAnimeFromQueryParams() {
+  const params = new URLSearchParams(window.location.search);
+  const animeParam = (params.get("anime") || "").trim();
+  const epsParam = parseInt(params.get("eps") || "", 10);
+  const totalParam = parseInt(params.get("total") || "", 10);
+  const canonParam = parseInt(params.get("canon") || "", 10);
+  const malParam = parseInt(params.get("mal") || "", 10);
+  const skipFillerParam = params.get("skipFiller") === "1";
+
+  if (!animeParam && Number.isNaN(epsParam)) return;
+
+  const animeInput = document.getElementById("animeName");
+  const epInput = document.getElementById("episodeCount");
+  const skipFillerEl = document.getElementById("skipFiller");
+  const fillerHintEl = document.getElementById("fillerStatusHint");
+  const autofillHintEl = document.getElementById("animeAutofillHint");
+
+  if (animeInput && animeParam) {
+    animeInput.value = animeParam.slice(0, 60);
+  }
+
+  if (!Number.isNaN(malParam) && malParam > 0) {
+    selectedAnimeMalId = malParam;
+  }
+  if (!Number.isNaN(totalParam) && totalParam > 0) {
+    selectedAnimeTotalEps = totalParam;
+  }
+  if (!Number.isNaN(canonParam) && canonParam >= 0) {
+    selectedAnimeCanonEps = canonParam;
+  }
+
+  if (epInput && !Number.isNaN(epsParam) && epsParam > 0) {
+    epInput.value = Math.min(50000, epsParam);
+  }
+
+  if (
+    skipFillerParam &&
+    skipFillerEl &&
+    !Number.isNaN(totalParam) &&
+    totalParam > 0 &&
+    !Number.isNaN(canonParam) &&
+    canonParam >= 0 &&
+    canonParam < totalParam
+  ) {
+    skipFillerEl.checked = true;
+    if (fillerHintEl) {
+      const skipped = totalParam - canonParam;
+      fillerHintEl.innerText = `Precargado desde la Guía de Relleno: ${canonParam} episodios canon de ${totalParam} (${skipped} omitidos).`;
+      fillerHintEl.hidden = false;
+    }
+  } else if (autofillHintEl && animeParam && !Number.isNaN(epsParam) && epsParam > 0) {
+    autofillHintEl.innerText = "Datos precargados desde la Guía de Relleno (puedes editarlos libremente).";
+    autofillHintEl.hidden = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initAnimeAutocomplete();
   initSkipFillerToggle();
+  preloadAnimeFromQueryParams();
 
   const epInput = document.getElementById("episodeCount");
   if (epInput) {

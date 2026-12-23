@@ -902,8 +902,73 @@ function shareMangaOnSocial(platform) {
   });
 }
 
+function preloadMangaFromQueryParams() {
+  const params = new URLSearchParams(window.location.search);
+  const mangaParam = (params.get("manga") || "").trim();
+  const totalParam = parseInt(params.get("total") || "", 10);
+  const readParam = parseInt(params.get("read") || "", 10);
+  const remainingParam = parseInt(params.get("remaining") || "", 10);
+  const chapterParam = (params.get("chapter") || "").trim();
+  const volumeParam = (params.get("volume") || "").trim();
+
+  if (
+    !mangaParam &&
+    Number.isNaN(totalParam) &&
+    Number.isNaN(remainingParam)
+  ) {
+    return;
+  }
+
+  const mangaInput = document.getElementById("mangaName");
+  const countInput = document.getElementById("mangaCount");
+  const readInput = document.getElementById("readMangaCount");
+  const unitSelect = document.getElementById("mangaUnit");
+  const hintEl = document.getElementById("mangaOngoingHint");
+
+  if (mangaInput && mangaParam) {
+    mangaInput.value = mangaParam.slice(0, 60);
+  }
+
+  if (unitSelect) {
+    unitSelect.value = "chapters";
+  }
+
+  if (!Number.isNaN(totalParam) && totalParam > 0) {
+    if (countInput) countInput.value = Math.min(50000, totalParam);
+    if (readInput && !Number.isNaN(readParam) && readParam >= 0) {
+      readInput.value = Math.min(totalParam, readParam);
+    }
+  } else if (
+    countInput &&
+    !Number.isNaN(remainingParam) &&
+    remainingParam > 0
+  ) {
+    countInput.value = Math.min(50000, remainingParam);
+    if (readInput) readInput.value = 0;
+  }
+
+  if (hintEl) {
+    const parts = [];
+    if (chapterParam) parts.push(`cap. ${chapterParam}`);
+    if (volumeParam) parts.push(`tomo ${volumeParam}`);
+    const resumeText = parts.length ? `continúa en ${parts.join(" · ")}` : "";
+    const remText =
+      !Number.isNaN(remainingParam) && remainingParam >= 0
+        ? remainingParam === 0
+          ? "Ya estás al día con el total registrado."
+          : `${remainingParam.toLocaleString("es-MX")} capítulos restantes.`
+        : "";
+    const msg = ["Precargado desde la guía", resumeText]
+      .filter(Boolean)
+      .join(": ");
+    hintEl.innerText = remText ? `${msg}. ${remText}` : `${msg}.`;
+    hintEl.hidden = false;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initMangaAutocomplete();
+  preloadMangaFromQueryParams();
 
   const mangaCountInput = document.getElementById("mangaCount");
   if (mangaCountInput) {
