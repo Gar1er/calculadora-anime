@@ -5507,3 +5507,298 @@ input[type="range"] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==========================================
+   GUÍAS Y ORDEN PARA VER ANIME
+   ========================================== */
+.guide-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guide-card {
+  border: 1px solid rgba(255, 248, 240, 0.08);
+  border-radius: 12px;
+  background: #23232a;
+  overflow: hidden;
+  transition: border-color 160ms ease;
+}
+
+.guide-card:hover {
+  border-color: rgba(255, 207, 153, 0.24);
+}
+
+.guide-card[open] {
+  border-color: rgba(255, 207, 153, 0.28);
+}
+
+.guide-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.guide-summary::-webkit-details-marker {
+  display: none;
+}
+
+.guide-summary:focus-visible {
+  outline: 2px solid #ffcf99;
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+
+.guide-summary-cover,
+.guide-summary-fallback {
+  width: 52px;
+  height: 74px;
+  border-radius: 7px;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 248, 240, 0.08);
+}
+
+.guide-summary-fallback {
+  display: grid;
+  place-items: center;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: rgba(255, 207, 153, 0.78);
+}
+
+.guide-summary-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-summary-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.guide-title {
+  margin: 0;
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #fff8f0;
+}
+
+.guide-order-meta {
+  font-size: 0.8rem;
+  color: rgba(255, 248, 240, 0.58);
+}
+
+.guide-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.guide-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 248, 240, 0.1);
+  background: #1e1e24;
+  color: rgba(255, 248, 240, 0.76);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.guide-tag.is-accent {
+  border-color: rgba(255, 207, 153, 0.28);
+  color: #ffcf99;
+}
+
+.guide-summary-stats {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  color: rgba(255, 248, 240, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-chevron {
+  flex-shrink: 0;
+  color: rgba(255, 207, 153, 0.82);
+  transition: transform 180ms ease;
+}
+
+.guide-card[open] .guide-chevron {
+  transform: rotate(180deg);
+}
+
+.guide-body {
+  padding: 4px 18px 18px;
+  border-top: 1px solid rgba(255, 248, 240, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.guide-timeline {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.guide-step {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 14px;
+}
+
+.guide-step:last-child {
+  padding-bottom: 0;
+}
+
+.guide-step::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 28px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 248, 240, 0.12);
+}
+
+.guide-step:last-child::before {
+  display: none;
+}
+
+.guide-step-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 207, 153, 0.34);
+  color: #ffcf99;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-step.is-optional .guide-step-num {
+  border-color: rgba(255, 248, 240, 0.14);
+  color: rgba(255, 248, 240, 0.62);
+}
+
+.guide-step-content {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 248, 240, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.guide-step-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.guide-step-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: #fff8f0;
+}
+
+.guide-step-priority {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.69rem;
+  font-weight: 600;
+  border: 1px solid rgba(255, 248, 240, 0.12);
+  color: rgba(255, 248, 240, 0.66);
+}
+
+.guide-step-priority.is-required {
+  border-color: rgba(255, 207, 153, 0.32);
+  background: rgba(255, 207, 153, 0.08);
+  color: #ffcf99;
+}
+
+.guide-step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  color: rgba(255, 248, 240, 0.62);
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-step-note {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: rgba(255, 248, 240, 0.74);
+}
+
+.guide-footer {
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 248, 240, 0.06);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guide-footer-note {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.75rem;
+  color: rgba(255, 248, 240, 0.58);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 520px) {
+  .guide-summary {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .guide-summary-cover,
+  .guide-summary-fallback {
+    width: 44px;
+    height: 64px;
+  }
+
+  .guide-body {
+    padding: 4px 14px 14px;
+  }
+
+  .guide-footer .filler-calc-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+}
