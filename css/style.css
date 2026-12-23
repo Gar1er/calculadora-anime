@@ -18,6 +18,7 @@
 html {
   font-size: 16px;
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -26,6 +27,7 @@ body {
   font-family: "DM Sans", sans-serif;
   line-height: 1.55;
   min-height: 100vh;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -86,6 +88,8 @@ body {
    ENCABEZADO COMPACTO (MOBILE-FIRST)
    ========================================================================== */
 .site-header {
+  width: 100%;
+  max-width: 100%;
   padding: 16px 20px;
   border-bottom: 1px solid #2a2a32;
   background-color: #1e1e24;
@@ -95,7 +99,9 @@ body {
 }
 
 .header-inner {
+  width: 100%;
   max-width: 1200px;
+  min-width: 0;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -107,6 +113,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
   text-decoration: none;
   color: #fff8f0;
   transition: transform 200ms ease-out;
@@ -1096,9 +1103,10 @@ input[type="range"]:focus-visible {
    SECCIÓN EDITORIAL SEO Y FAQ
    ========================================================================== */
 .seo-editorial-section {
+  width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 44px 20px 24px;
+  padding: 44px 16px 24px;
   border-top: 1px solid #2a2a32;
   display: flex;
   flex-direction: column;
@@ -1106,6 +1114,7 @@ input[type="range"]:focus-visible {
 }
 
 .editorial-header {
+  width: 100%;
   max-width: 680px;
   display: flex;
   flex-direction: column;
@@ -1128,7 +1137,7 @@ input[type="range"]:focus-visible {
 
 .editorial-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 
@@ -4671,6 +4680,7 @@ input[type="range"] {
    ========================================== */
 .subpage-shell {
   width: min(100% - 32px, 840px);
+  min-width: 0;
   margin: 0 auto;
   padding: 40px 0 64px;
 }
@@ -5083,6 +5093,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  min-width: 0;
+  width: 100%;
   padding: 16px;
   margin-bottom: 24px;
   border: 1px solid rgba(255, 248, 240, 0.08);
@@ -5095,11 +5107,13 @@ input[type="range"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .filler-search-field {
   position: relative;
   flex: 1 1 260px;
+  min-width: 0;
   display: flex;
   align-items: center;
 }
@@ -5991,8 +6005,10 @@ input[type="range"] {
 
 .cal-grid {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
+  width: 100%;
+  min-width: 0;
 }
 
 @media (min-width: 720px) {
@@ -6011,6 +6027,8 @@ input[type="range"] {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  width: 100%;
   padding: 16px;
   border: 1px solid rgba(255, 248, 240, 0.08);
   border-radius: 12px;
@@ -6215,23 +6233,56 @@ input[type="range"] {
 }
 
 @media (max-width: 520px) {
+  .cal-controls-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cal-controls-row .filler-sort-select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cal-controls-row .filler-sort-select select {
+    width: 100%;
+    max-width: 100%;
+    text-overflow: ellipsis;
+  }
+
   .cal-card {
     padding: 14px;
+    gap: 12px;
+  }
+
+  .cal-card-top {
+    gap: 12px;
   }
 
   .cal-cover,
   .cal-cover-fallback {
-    width: 62px;
-    height: 90px;
+    width: 88px;
+    height: auto;
+    aspect-ratio: 2 / 3;
   }
 
   .cal-card-foot {
     flex-wrap: wrap;
+    gap: 8px 10px;
+  }
+
+  .cal-date-note {
+    min-width: 0;
+    flex: 1 1 auto;
   }
 
   .cal-card-foot .filler-calc-btn {
-    width: 100%;
-    margin-left: 0;
+    width: auto;
+    margin-left: auto;
+    padding: 0 14px;
+    min-height: 36px;
+    white-space: nowrap;
   }
 }
 
@@ -6734,12 +6785,12 @@ input[type="range"] {
 
 @media (max-width: 960px) {
   .compare-controls-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .compare-grid,
   .compare-grid[data-count="2"] {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -7287,7 +7338,7 @@ input[type="range"] {
   }
 
   .mylist-manual-form {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .mylist-card {
@@ -7307,7 +7358,7 @@ input[type="range"] {
 
 @media (max-width: 560px) {
   .mylist-summary-grid {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
 
@@ -7320,7 +7371,7 @@ input[type="range"] {
   }
 
   .mylist-manual-form {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -7685,11 +7736,11 @@ input[type="range"] {
 
 @media (max-width: 860px) {
   .ruleta-filters-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ruleta-result-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .ruleta-cover-wrap {
