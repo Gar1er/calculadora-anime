@@ -303,6 +303,98 @@
       .admin-news-copy a:hover {
         text-decoration: underline;
       }
+      .admin-fillers-section {
+        margin-top: 24px;
+      }
+      .filler-status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font:
+          600 0.7rem "IBM Plex Mono",
+          monospace;
+        border: 1px solid #353542;
+        white-space: nowrap;
+      }
+      .filler-status-badge.is-new {
+        background-color: #26262e;
+        color: #c7bfb5;
+        border-color: #3a3a47;
+      }
+      .filler-status-badge.is-catalog {
+        background-color: #2f2618;
+        color: #ffcf99;
+        border-color: #5c4521;
+      }
+      .filler-status-badge.is-existing {
+        background-color: #182f24;
+        color: #8ce0b3;
+        border-color: #285941;
+      }
+      .filler-editor-card {
+        margin-top: 8px;
+        padding: 18px;
+        border-radius: 16px;
+        background-color: #1b1b21;
+        border: 1px solid #303139;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      .filler-preview-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #2c2c36;
+      }
+      .filler-preview-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+      .filler-preview-info img {
+        width: 52px;
+        height: 74px;
+        object-fit: cover;
+        border-radius: 8px;
+        background-color: #26262e;
+        flex-shrink: 0;
+      }
+      .filler-metrics-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      @media (min-width: 720px) {
+        .filler-metrics-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+      .filler-field-hint {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.76rem;
+        color: #a8a096;
+      }
+      .filler-field-hint.is-warning {
+        color: #ffcf99;
+      }
+      .filler-validation-msg {
+        font-size: 0.84rem;
+        min-height: 18px;
+        margin: 0;
+      }
+      .filler-validation-msg.is-error {
+        color: #ff9a9a;
+      }
+      .filler-validation-msg.is-ok {
+        color: #8ce0b3;
+      }
     </style>
   </head>
   <body>
@@ -646,11 +738,246 @@
 
           <ul id="adminNewsList" class="admin-list"></ul>
         </section>
+
+        <!-- Sección: Administrador de Guías de Relleno (anime_catalog + anime_fillers) -->
+        <section
+          id="fillerAdminSection"
+          class="admin-panel-card admin-fillers-section"
+        >
+          <div>
+            <h2 style="font-size: 1.2rem; margin: 0">
+              Administrador de Guías de Relleno
+            </h2>
+            <p style="color: #a8a096; font-size: 0.86rem; margin: 4px 0 0">
+              Busca cualquier anime en AniList, importa sus metadatos y crea o
+              edita su guía de relleno directamente en Supabase.
+            </p>
+          </div>
+
+          <div class="split-fields">
+            <div class="form-group">
+              <label for="fillerSearchInput">Buscar anime en AniList</label>
+              <input
+                type="text"
+                id="fillerSearchInput"
+                placeholder="Ej. Naruto Shippuden, Bleach, One Piece, Boruto..."
+              />
+            </div>
+            <div style="display: flex; align-items: flex-end">
+              <button
+                type="button"
+                id="btnSearchFillerAniList"
+                class="btn-calculate"
+                style="padding: 12px 18px"
+              >
+                Buscar en AniList
+              </button>
+            </div>
+          </div>
+
+          <p
+            id="fillerAdminStatus"
+            class="admin-status"
+            style="margin: 0"
+            role="status"
+          ></p>
+
+          <div id="fillerAniListResults" class="anilist-results"></div>
+
+          <!-- Formulario de creación / edición -->
+          <form
+            id="fillerAdminForm"
+            class="filler-editor-card"
+            style="display: none"
+          >
+            <div class="filler-preview-header">
+              <div class="filler-preview-info">
+                <img
+                  id="fillerPreviewCover"
+                  src=""
+                  alt="Portada del anime seleccionado"
+                />
+                <div style="min-width: 0">
+                  <strong
+                    id="fillerEditorHeading"
+                    style="
+                      display: block;
+                      color: #fff8f0;
+                      font-size: 1.02rem;
+                    "
+                  ></strong>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      margin-top: 4px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <span
+                      id="fillerEditorStateBadge"
+                      class="filler-status-badge is-new"
+                    ></span>
+                    <small
+                      id="fillerEditorMetaSummary"
+                      style="color: #a8a096; font-size: 0.8rem"
+                    ></small>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="btnCancelFillerEdit"
+                class="btn-mini btn-danger"
+              >
+                Cerrar editor
+              </button>
+            </div>
+
+            <input type="hidden" id="fillerMalId" />
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="fillerAnilistId">ID de AniList</label>
+                <input type="number" id="fillerAnilistId" readonly required />
+              </div>
+              <div class="form-group">
+                <label for="fillerSeasonYear">Año de estreno</label>
+                <input
+                  type="number"
+                  id="fillerSeasonYear"
+                  min="1950"
+                  max="2100"
+                  placeholder="Ej. 2007"
+                />
+              </div>
+            </div>
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="fillerTitleEnglish">Nombre en inglés</label>
+                <input
+                  type="text"
+                  id="fillerTitleEnglish"
+                  placeholder="Opcional si AniList no tiene título en inglés"
+                />
+              </div>
+              <div class="form-group">
+                <label for="fillerTitleRomaji">Nombre romanizado</label>
+                <input type="text" id="fillerTitleRomaji" required />
+              </div>
+            </div>
+
+            <div class="admin-form-grid admin-form-grid-2">
+              <div class="form-group">
+                <label for="fillerCoverImage">URL de portada</label>
+                <input
+                  type="url"
+                  id="fillerCoverImage"
+                  placeholder="https://..."
+                />
+              </div>
+              <div class="form-group">
+                <label for="fillerTotalEpisodes">Total de episodios</label>
+                <input
+                  type="number"
+                  id="fillerTotalEpisodes"
+                  min="1"
+                  required
+                  placeholder="Ej. 500"
+                />
+                <small id="fillerEpisodesHint" class="filler-field-hint"></small>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="fillerRangesInput"
+                >Rangos de episodios de relleno (separados por comas)</label
+              >
+              <textarea
+                id="fillerRangesInput"
+                class="admin-textarea"
+                placeholder="Ej. 9-11, 27-29, 100-105 (déjalo vacío si es 100% canon)"
+              ></textarea>
+              <small class="filler-field-hint">
+                Al escribir o pegar rangos se recalculan automáticamente los
+                episodios de relleno, canon y el porcentaje. Puedes ajustar los
+                números manualmente si lo necesitas.
+              </small>
+            </div>
+
+            <div class="filler-metrics-grid">
+              <div class="form-group">
+                <label for="fillerEpisodesCount">Episodios relleno</label>
+                <input
+                  type="number"
+                  id="fillerEpisodesCount"
+                  min="0"
+                  value="0"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="fillerRecapEpisodes">Recopilatorios</label>
+                <input
+                  type="number"
+                  id="fillerRecapEpisodes"
+                  min="0"
+                  value="0"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="fillerCanonEpisodes">Episodios canon</label>
+                <input
+                  type="number"
+                  id="fillerCanonEpisodes"
+                  min="0"
+                  value="0"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="fillerPercentValue">% Relleno</label>
+                <input
+                  type="number"
+                  id="fillerPercentValue"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  value="0"
+                  readonly
+                />
+              </div>
+            </div>
+
+            <p id="fillerValidationMsg" class="filler-validation-msg"></p>
+
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <button
+                type="submit"
+                id="btnSaveFillerGuide"
+                class="btn-calculate"
+                style="padding: 12px 22px; width: auto"
+              >
+                Guardar guía en Supabase
+              </button>
+            </div>
+          </form>
+        </section>
       </section>
     </main>
 
     <!-- Cliente Oficial Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/admin.js?v=8"></script>
+    <script src="js/admin.js?v=9"></script>
   </body>
 </html>

@@ -5,6 +5,8 @@
 const SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
 const NEWS_TABLE = "anime_news";
+const CATALOG_TABLE = "anime_catalog";
+const FILLERS_TABLE = "anime_fillers";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -477,6 +479,604 @@ function escapeHtml(str) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+// ==========================================
+// 4. ADMINISTRADOR DE GUÍAS DE RELLENO
+// ==========================================
+const fillerSearchCache = new Map();
+let lastFillerSearchTerm = "";
+let selectedFillerContext = null;
+
+function setFillerStatus(msg, isError = false) {
+  const el = document.getElementById("fillerAdminStatus");
+  if (!el) return;
+  el.innerText = msg;
+  el.style.color = isError ? "#ff9a9a" : "#ffcf99";
+}
+
+function setFillerValidation(msg, type = "") {
+  const el = document.getElementById("fillerValidationMsg");
+  if (!el) return;
+  el.innerText = msg;
+  el.className = `filler-validation-msg${type ? ` is-${type}` : ""}`;
+}
+
+function formatAniListDate(d) {
+  if (!d || !d.year) return null;
+  const y = String(d.year).padStart(4, "0");
+  const m = String(d.month || 1).padStart(2, "0");
+  const day = String(d.day || 1).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function compactEpisodeRanges(nums) {
+  if (!nums.length) return [];
+  const sorted = [...new Set(nums)].sort((a, b) => a - b);
+  const ranges = [];
+  let start = sorted[0];
+  let prev = sorted[0];
+
+  for (let i = 1; i < sorted.length; i++) {
+    const n = sorted[i];
+    if (n === prev + 1) {
+      prev = n;
+    } else {
+      ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+      start = prev = n;
+    }
+  }
+  ranges.push(start === prev ? `${start}` : `${start}-${prev}`);
+  return ranges;
+}
+
+function parseAndValidateFillerRanges(rawText, totalEpisodes) {
+  const trimmed = String(rawText || "").trim();
+  if (!trimmed) {
+    return { ok: true, ranges: [], count: 0 };
+  }
+
+  const tokens = trimmed
+    .split(/[,\n;]+/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+
+  const episodesSet = new Set();
+
+  for (const token of tokens) {
+    const match = token.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!match) {
+      return {
+        ok: false,
+        error: `Formato inválido en "${token}". Usa números o rangos como "9-11, 27-29".`,
+      };
+    }
+
+    const start = Number(match[1]);
+    const end = match[2] != null ? Number(match[2]) : start;
+
+    if (!Number.isInteger(start) || !Number.isInteger(end) || start < 1) {
+      return {
+        ok: false,
+        error: `El rango "${token}" debe contener episodios positivos (>= 1).`,
+      };
+    }
+
+    if (end < start) {
+      return {
+        ok: false,
+        error: `El rango "${token}" está invertido (${start} es mayor que ${end}).`,
+      };
+    }
+
+    if (totalEpisodes > 0 && end > totalEpisodes) {
+      return {
+        ok: false,
+        error: `El episodio ${end} en "${token}" supera el total de episodios (${totalEpisodes}).`,
+      };
+    }
+
+    if (end - start > 5000) {
+      return {
+        ok: false,
+        error: `El rango "${token}" es demasiado grande.`,
+      };
+    }
+
+    for (let ep = start; ep <= end; ep++) {
+      episodesSet.add(ep);
+    }
+  }
+
+  const uniqueEps = [...episodesSet];
+  return {
+    ok: true,
+    ranges: compactEpisodeRanges(uniqueEps),
+    count: uniqueEps.length,
+  };
+}
+
+function formatSupabaseError(tableName, error) {
+  const msg = String(error?.message || "");
+  const code = String(error?.code || "");
+  const isRls =
+    code === "42501" ||
+    /row-level security|permission denied|violates row-level security/i.test(
+      msg,
+    );
+
+  if (isRls) {
+    return `Permiso denegado por RLS en "${tableName}". Verifica que existan políticas INSERT/UPDATE para usuarios autenticados en Supabase (${msg}).`;
+  }
+  return `Error en "${tableName}": ${msg || "operación rechazada"}`;
+}
+
+function getFillerStateMeta(inCatalog, hasGuide) {
+  if (hasGuide) {
+    return { label: "Guía existente", cls: "is-existing", btn: "Editar guía" };
+  }
+  if (inCatalog) {
+    return {
+      label: "Registrado sin guía",
+      cls: "is-catalog",
+      btn: "Crear guía",
+    };
+  }
+  return { label: "Sin registrar", cls: "is-new", btn: "Registrar y crear" };
+}
+
+function recalculateFillerFromRanges(updateFillerFromRanges = true) {
+  const totalInput = document.getElementById("fillerTotalEpisodes");
+  const rangesInput = document.getElementById("fillerRangesInput");
+  const fillerInput = document.getElementById("fillerEpisodesCount");
+  const recapInput = document.getElementById("fillerRecapEpisodes");
+  const canonInput = document.getElementById("fillerCanonEpisodes");
+  const percentInput = document.getElementById("fillerPercentValue");
+
+  const total = Number(totalInput.value) || 0;
+  const recap = Math.max(0, Number(recapInput.value) || 0);
+  const parsed = parseAndValidateFillerRanges(rangesInput.value, total);
+
+  if (!parsed.ok) {
+    setFillerValidation(parsed.error, "error");
+    return { ok: false, error: parsed.error };
+  }
+
+  let filler = updateFillerFromRanges
+    ? parsed.count
+    : Math.max(0, Number(fillerInput.value) || 0);
+
+  if (updateFillerFromRanges) {
+    fillerInput.value = String(filler);
+  }
+
+  const canon =
+    updateFillerFromRanges || document.activeElement !== canonInput
+      ? Math.max(0, total - filler - recap)
+      : Math.max(0, Number(canonInput.value) || 0);
+
+  if (updateFillerFromRanges || document.activeElement !== canonInput) {
+    canonInput.value = String(canon);
+  }
+
+  const percent =
+    total > 0 ? Math.round((filler / total) * 10000) / 100 : 0;
+  percentInput.value = String(Math.min(100, Math.max(0, percent)));
+
+  if (total <= 0) {
+    setFillerValidation(
+      "Ingresa el total de episodios (debe ser mayor a 0).",
+      "error",
+    );
+    return { ok: false, error: "Total de episodios inválido." };
+  }
+
+  if (filler + recap > total) {
+    const err = `Relleno (${filler}) + recopilatorios (${recap}) supera el total de episodios (${total}).`;
+    setFillerValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (canon + filler + recap > total) {
+    const err = `Canon (${canon}) + relleno (${filler}) + recopilatorios (${recap}) supera el total (${total}).`;
+    setFillerValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  const summary =
+    parsed.ranges.length > 0
+      ? `Rangos válidos (${parsed.ranges.length} bloques · ${parsed.count} eps de relleno).`
+      : "Sin rangos de relleno (100% canon o conteo manual).";
+  setFillerValidation(summary, "ok");
+
+  return {
+    ok: true,
+    ranges: parsed.ranges,
+    total,
+    filler,
+    recap,
+    canon,
+    percent: Math.min(100, Math.max(0, percent)),
+  };
+}
+
+function renderFillerSearchResults() {
+  const container = document.getElementById("fillerAniListResults");
+  if (!container) return;
+
+  const items = [...fillerSearchCache.values()];
+  if (!items.length) {
+    container.innerHTML =
+      "<p style='color:#C7BFB5;font-size:0.86rem;'>No se encontraron resultados en AniList.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  items.forEach(({ media, catalogRow, fillerRow }) => {
+    const displayTitle =
+      media.title?.english || media.title?.romaji || `Anime #${media.id}`;
+    const year = media.seasonYear || media.startDate?.year || "Año N/D";
+    const epsText = media.episodes ? `${media.episodes} eps` : "Eps N/D";
+    const state = getFillerStateMeta(Boolean(catalogRow), Boolean(fillerRow));
+    const coverUrl =
+      media.coverImage?.medium || media.coverImage?.large || "";
+
+    const row = document.createElement("div");
+    row.className = "anilist-item";
+    row.innerHTML = `
+      <div class="anilist-item-info">
+        ${
+          coverUrl
+            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(displayTitle)}" />`
+            : ""
+        }
+        <div>
+          <strong>${escapeHtml(displayTitle)}</strong>
+          <small>ID ${media.id} · ${escapeHtml(String(year))} · ${escapeHtml(epsText)}</small>
+        </div>
+      </div>
+      <div class="anilist-actions" style="align-items:center;">
+        <span class="filler-status-badge ${state.cls}">${state.label}</span>
+        <button type="button" class="btn-mini">${state.btn}</button>
+      </div>
+    `;
+
+    row
+      .querySelector("button")
+      .addEventListener("click", () => selectAnimeForFillerEditor(media.id));
+
+    container.appendChild(row);
+  });
+}
+
+async function searchAniListForFillers(searchTerm) {
+  const container = document.getElementById("fillerAniListResults");
+  if (!container) return;
+
+  lastFillerSearchTerm = searchTerm;
+  setFillerStatus(`Buscando "${searchTerm}" en AniList y verificando estado en Supabase...`);
+  container.innerHTML =
+    "<p style='color:#FFCF99;font-size:0.86rem;'>Consultando AniList...</p>";
+
+  const query = `
+    query ($search: String) {
+      Page(page: 1, perPage: 10) {
+        media(type: ANIME, search: $search, sort: POPULARITY_DESC, isAdult: false) {
+          id
+          idMal
+          title { romaji english }
+          format
+          status
+          episodes
+          duration
+          season
+          seasonYear
+          averageScore
+          popularity
+          genres
+          coverImage { large medium }
+          startDate { year month day }
+        }
+      }
+    }
+  `;
+
+  try {
+    const res = await fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({ query, variables: { search: searchTerm } }),
+    });
+
+    if (!res.ok) {
+      throw new Error(`AniList respondió con estado ${res.status}`);
+    }
+
+    const json = await res.json();
+    const mediaList = json?.data?.Page?.media || [];
+
+    fillerSearchCache.clear();
+    if (!mediaList.length) {
+      setFillerStatus("Sin resultados en AniList.");
+      renderFillerSearchResults();
+      return;
+    }
+
+    const ids = mediaList.map((m) => m.id);
+    const [catRes, fillRes] = await Promise.all([
+      supabaseClient.from(CATALOG_TABLE).select("*").in("anilist_id", ids),
+      supabaseClient.from(FILLERS_TABLE).select("*").in("anilist_id", ids),
+    ]);
+
+    if (catRes.error) {
+      setFillerStatus(formatSupabaseError(CATALOG_TABLE, catRes.error), true);
+    } else if (fillRes.error) {
+      setFillerStatus(formatSupabaseError(FILLERS_TABLE, fillRes.error), true);
+    } else {
+      setFillerStatus(
+        `${mediaList.length} resultados encontrados. Selecciona un anime para administrar su guía.`,
+      );
+    }
+
+    const catalogMap = new Map(
+      (catRes.data || []).map((row) => [row.anilist_id, row]),
+    );
+    const fillerMap = new Map(
+      (fillRes.data || []).map((row) => [row.anilist_id, row]),
+    );
+
+    mediaList.forEach((media) => {
+      fillerSearchCache.set(media.id, {
+        media,
+        catalogRow: catalogMap.get(media.id) || null,
+        fillerRow: fillerMap.get(media.id) || null,
+      });
+    });
+
+    renderFillerSearchResults();
+  } catch (err) {
+    container.innerHTML =
+      "<p style='color:#FFD6D6;font-size:0.86rem;'>Error consultando AniList API.</p>";
+    setFillerStatus("Error al consultar AniList: " + err.message, true);
+  }
+}
+
+function selectAnimeForFillerEditor(anilistId) {
+  const entry = fillerSearchCache.get(anilistId);
+  if (!entry) return;
+
+  selectedFillerContext = entry;
+  const { media, catalogRow, fillerRow } = entry;
+  const form = document.getElementById("fillerAdminForm");
+  const state = getFillerStateMeta(Boolean(catalogRow), Boolean(fillerRow));
+
+  const titleEnglish =
+    catalogRow?.title_english ?? media.title?.english ?? "";
+  const titleRomaji =
+    catalogRow?.title_romaji ?? media.title?.romaji ?? "";
+  const displayTitle = titleEnglish || titleRomaji || `Anime #${media.id}`;
+  const coverImage =
+    catalogRow?.cover_image ||
+    media.coverImage?.large ||
+    media.coverImage?.medium ||
+    "";
+  const seasonYear =
+    catalogRow?.season_year ?? media.seasonYear ?? media.startDate?.year ?? "";
+  const resolvedTotal =
+    fillerRow?.total_episodes ?? catalogRow?.episodes ?? media.episodes ?? "";
+
+  document.getElementById("fillerPreviewCover").src = coverImage;
+  document.getElementById("fillerEditorHeading").innerText = displayTitle;
+  const badge = document.getElementById("fillerEditorStateBadge");
+  badge.innerText = state.label;
+  badge.className = `filler-status-badge ${state.cls}`;
+  document.getElementById("fillerEditorMetaSummary").innerText =
+    `AniList #${media.id}${media.status ? ` · ${media.status}` : ""}`;
+
+  document.getElementById("fillerAnilistId").value = media.id;
+  document.getElementById("fillerMalId").value =
+    fillerRow?.mal_id ?? catalogRow?.mal_id ?? media.idMal ?? "";
+  document.getElementById("fillerTitleEnglish").value = titleEnglish;
+  document.getElementById("fillerTitleRomaji").value = titleRomaji;
+  document.getElementById("fillerCoverImage").value = coverImage;
+  document.getElementById("fillerSeasonYear").value = seasonYear;
+  document.getElementById("fillerTotalEpisodes").value = resolvedTotal;
+
+  const epsHint = document.getElementById("fillerEpisodesHint");
+  if (media.episodes == null) {
+    epsHint.innerText =
+      "AniList devolvió episodios como null (en emisión o sin confirmar). Ingresa o ajusta el total manualmente.";
+    epsHint.className = "filler-field-hint is-warning";
+  } else {
+    epsHint.innerText = `AniList reporta ${media.episodes} episodios (editable).`;
+    epsHint.className = "filler-field-hint";
+  }
+
+  const existingRanges = Array.isArray(fillerRow?.filler_ranges)
+    ? fillerRow.filler_ranges.join(", ")
+    : typeof fillerRow?.filler_ranges === "string"
+      ? fillerRow.filler_ranges
+      : "";
+
+  document.getElementById("fillerRangesInput").value = existingRanges;
+  document.getElementById("fillerRecapEpisodes").value = String(
+    fillerRow?.recap_episodes ?? 0,
+  );
+
+  if (fillerRow) {
+    document.getElementById("fillerEpisodesCount").value = String(
+      fillerRow.filler_episodes ?? 0,
+    );
+    document.getElementById("fillerCanonEpisodes").value = String(
+      fillerRow.canon_episodes ?? 0,
+    );
+    document.getElementById("fillerPercentValue").value = String(
+      fillerRow.filler_percent ?? 0,
+    );
+    recalculateFillerFromRanges(false);
+  } else {
+    recalculateFillerFromRanges(true);
+  }
+
+  form.style.display = "flex";
+  form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function saveFillerGuide(e) {
+  e.preventDefault();
+  if (!selectedFillerContext) return;
+
+  const validation = recalculateFillerFromRanges(false);
+  if (!validation.ok) {
+    setFillerStatus("Corrige los errores de validación antes de guardar.", true);
+    return;
+  }
+
+  const saveBtn = document.getElementById("btnSaveFillerGuide");
+  const originalLabel = saveBtn.innerText;
+  saveBtn.disabled = true;
+  saveBtn.innerText = "Guardando...";
+
+  const { media, catalogRow } = selectedFillerContext;
+  const anilistId = Number(document.getElementById("fillerAnilistId").value);
+  const malIdRaw = document.getElementById("fillerMalId").value;
+  const malId = malIdRaw ? Number(malIdRaw) : null;
+  const titleEnglish =
+    document.getElementById("fillerTitleEnglish").value.trim() || null;
+  const titleRomaji =
+    document.getElementById("fillerTitleRomaji").value.trim();
+  const coverImage =
+    document.getElementById("fillerCoverImage").value.trim() || null;
+  const seasonYearRaw = document.getElementById("fillerSeasonYear").value;
+  const seasonYear = seasonYearRaw ? Number(seasonYearRaw) : null;
+
+  const catalogPayload = {
+    anilist_id: anilistId,
+    mal_id: malId,
+    title_romaji: titleRomaji,
+    title_english: titleEnglish,
+    format: catalogRow?.format ?? media.format ?? null,
+    status: catalogRow?.status ?? media.status ?? null,
+    episodes: validation.total,
+    duration: catalogRow?.duration ?? media.duration ?? null,
+    season: catalogRow?.season ?? media.season ?? null,
+    season_year: seasonYear,
+    average_score: catalogRow?.average_score ?? media.averageScore ?? null,
+    popularity: catalogRow?.popularity ?? media.popularity ?? null,
+    genres: catalogRow?.genres ?? media.genres ?? [],
+    cover_image: coverImage,
+    start_date:
+      catalogRow?.start_date ?? formatAniListDate(media.startDate) ?? null,
+  };
+
+  const fillerPayload = {
+    anilist_id: anilistId,
+    mal_id: malId,
+    total_episodes: validation.total,
+    canon_episodes: validation.canon,
+    filler_episodes: validation.filler,
+    recap_episodes: validation.recap,
+    filler_percent: validation.percent,
+    filler_ranges: validation.ranges,
+  };
+
+  try {
+    setFillerStatus("Guardando metadatos en anime_catalog...");
+    const catRes = await supabaseClient
+      .from(CATALOG_TABLE)
+      .upsert(catalogPayload, { onConflict: "anilist_id" });
+
+    if (catRes.error) {
+      const errMsg = formatSupabaseError(CATALOG_TABLE, catRes.error);
+      setFillerStatus(errMsg, true);
+      setStatus(errMsg);
+      return;
+    }
+
+    setFillerStatus("Guardando guía en anime_fillers...");
+    const fillRes = await supabaseClient
+      .from(FILLERS_TABLE)
+      .upsert(fillerPayload, { onConflict: "anilist_id" });
+
+    if (fillRes.error) {
+      const errMsg = formatSupabaseError(FILLERS_TABLE, fillRes.error);
+      setFillerStatus(errMsg, true);
+      setStatus(errMsg);
+      return;
+    }
+
+    // Actualiza el estado local en caché para reflejar "Guía existente"
+    selectedFillerContext.catalogRow = {
+      ...(catalogRow || {}),
+      ...catalogPayload,
+    };
+    selectedFillerContext.fillerRow = fillerPayload;
+    fillerSearchCache.set(anilistId, selectedFillerContext);
+    renderFillerSearchResults();
+
+    const badge = document.getElementById("fillerEditorStateBadge");
+    badge.innerText = "Guía existente";
+    badge.className = "filler-status-badge is-existing";
+
+    const okMsg = `Guía guardada correctamente para "${titleEnglish || titleRomaji}" (ID ${anilistId}). Ya está disponible en relleno.html.`;
+    setFillerStatus(okMsg, false);
+    setStatus(okMsg);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerText = originalLabel;
+  }
+}
+
+const btnSearchFillerAniList = document.getElementById(
+  "btnSearchFillerAniList",
+);
+const fillerSearchInput = document.getElementById("fillerSearchInput");
+
+if (btnSearchFillerAniList && fillerSearchInput) {
+  btnSearchFillerAniList.addEventListener("click", () => {
+    const term = fillerSearchInput.value.trim();
+    if (term) searchAniListForFillers(term);
+  });
+
+  fillerSearchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const term = fillerSearchInput.value.trim();
+      if (term) searchAniListForFillers(term);
+    }
+  });
+}
+
+const fillerAdminForm = document.getElementById("fillerAdminForm");
+if (fillerAdminForm) {
+  fillerAdminForm.addEventListener("submit", saveFillerGuide);
+
+  document
+    .getElementById("fillerRangesInput")
+    .addEventListener("input", () => recalculateFillerFromRanges(true));
+  document
+    .getElementById("fillerTotalEpisodes")
+    .addEventListener("input", () => recalculateFillerFromRanges(true));
+  document
+    .getElementById("fillerRecapEpisodes")
+    .addEventListener("input", () => recalculateFillerFromRanges(true));
+  document
+    .getElementById("fillerEpisodesCount")
+    .addEventListener("input", () => recalculateFillerFromRanges(false));
+  document
+    .getElementById("fillerCanonEpisodes")
+    .addEventListener("input", () => recalculateFillerFromRanges(false));
+
+  document
+    .getElementById("btnCancelFillerEdit")
+    .addEventListener("click", () => {
+      fillerAdminForm.style.display = "none";
+      selectedFillerContext = null;
+      setFillerValidation("");
+    });
 }
 
 checkSession();
