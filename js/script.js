@@ -387,3 +387,46 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+
+// ==========================================
+// MENÚ DESPLEGABLE DE HERRAMIENTAS (DESKTOP)
+// ==========================================
+document.addEventListener("DOMContentLoaded", () => {
+  const moreBtn = document.getElementById("desktopMoreBtn");
+  const moreMenu = document.getElementById("desktopMoreMenu");
+  if (!moreBtn || !moreMenu) return;
+
+  function setMoreOpen(isOpen) {
+    moreBtn.setAttribute("aria-expanded", String(isOpen));
+    moreMenu.hidden = !isOpen;
+  }
+
+  moreBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isExpanded = moreBtn.getAttribute("aria-expanded") === "true";
+    setMoreOpen(!isExpanded);
+  });
+
+  moreMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => setMoreOpen(false));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!moreMenu.hidden && !e.target.closest(".desktop-more-wrap")) {
+      setMoreOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !moreMenu.hidden) {
+      setMoreOpen(false);
+      moreBtn.focus();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (window.innerWidth < 768 && !moreMenu.hidden) {
+      setMoreOpen(false);
+    }
+  });
+});

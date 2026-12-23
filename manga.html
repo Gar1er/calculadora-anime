@@ -169,7 +169,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=9" />
+    <link rel="stylesheet" href="css/style.css?v=15" />
   </head>
   <body>
     <header class="site-header">
@@ -203,10 +203,8 @@
 
         <!-- Navegación Desktop (visible en >= 768px) -->
         <nav class="desktop-nav" aria-label="Navegación principal">
-          <a href="index.html" class="nav-link active" aria-current="page"
-            >Anime</a
-          >
-          <a href="manga.html" class="nav-link">Manga</a>
+          <a href="index.html" class="nav-link">Anime</a>
+          <a href="manga.html" class="nav-link active" aria-current="page">Manga</a>
           <a href="ranking.html" class="nav-link">Ranking</a>
           <a href="noticias.html" class="nav-link">Noticias</a>
           <a href="mi-lista.html" class="nav-link">Mi Lista</a>
@@ -236,6 +234,62 @@
             <span>Apoyar</span>
           </a>
 
+          <!-- Menú desplegable de herramientas (solo escritorio) -->
+          <div class="desktop-more-wrap">
+            <button
+              type="button"
+              id="desktopMoreBtn"
+              class="desktop-more-btn"
+              aria-haspopup="true"
+              aria-expanded="false"
+              aria-controls="desktopMoreMenu"
+              aria-label="Más herramientas"
+            >
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <line x1="4" y1="7" x2="20" y2="7"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+                <line x1="4" y1="17" x2="20" y2="17"></line>
+              </svg>
+              <span>Más</span>
+              <svg
+                class="desktop-more-chevron"
+                width="13"
+                height="13"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div
+              id="desktopMoreMenu"
+              class="desktop-more-menu"
+              role="menu"
+              hidden
+            >
+              <a href="calendario.html" class="desktop-more-link" role="menuitem">Calendario</a>
+              <a href="comparador.html" class="desktop-more-link" role="menuitem">Comparador</a>
+              <a href="ruleta.html" class="desktop-more-link" role="menuitem">Ruleta</a>
+              <a href="relleno.html" class="desktop-more-link" role="menuitem">Relleno</a>
+              <a href="continuar-manga.html" class="desktop-more-link" role="menuitem">Continuar Manga</a>
+              <a href="guias.html" class="desktop-more-link" role="menuitem">Guías</a>
+            </div>
+          </div>
           <label for="langSelect" class="sr-only">Seleccionar idioma</label>
           <div class="select-shell select-shell-mini">
             <select
@@ -312,19 +366,20 @@
         aria-label="Menú móvil"
         hidden
       >
-        <a href="index.html" class="mobile-nav-link active" aria-current="page">
-          Anime
-        </a>
-        <a href="manga.html" class="mobile-nav-link">Manga</a>
-        <a href="ranking.html" class="mobile-nav-link">Ranking semanal</a>
+        <span class="mobile-nav-section-label">Principal</span>
+        <a href="index.html" class="mobile-nav-link">Anime</a>
+        <a href="manga.html" class="mobile-nav-link active" aria-current="page">Manga</a>
+        <a href="ranking.html" class="mobile-nav-link">Ranking</a>
         <a href="noticias.html" class="mobile-nav-link">Noticias</a>
-        <a href="relleno.html" class="mobile-nav-link">Guía de Relleno</a>
-        <a href="continuar-manga.html" class="mobile-nav-link">Continuar en Manga</a>
-        <a href="guias.html" class="mobile-nav-link">Orden para ver</a>
+        <a href="mi-lista.html" class="mobile-nav-link">Mi Lista</a>
+        <div class="mobile-nav-divider" aria-hidden="true"></div>
+        <span class="mobile-nav-section-label">Herramientas</span>
         <a href="calendario.html" class="mobile-nav-link">Calendario</a>
         <a href="comparador.html" class="mobile-nav-link">Comparador</a>
         <a href="ruleta.html" class="mobile-nav-link">Ruleta</a>
-        <a href="mi-lista.html" class="mobile-nav-link">Mi Lista</a>
+        <a href="relleno.html" class="mobile-nav-link">Relleno</a>
+        <a href="continuar-manga.html" class="mobile-nav-link">Continuar Manga</a>
+        <a href="guias.html" class="mobile-nav-link">Guías</a>
         <div class="mobile-nav-divider" aria-hidden="true"></div>
         <a href="#footerSupportLink" class="mobile-nav-link mobile-nav-support">
           Apoyar proyecto
