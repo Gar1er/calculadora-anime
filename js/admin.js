@@ -7,6 +7,7 @@ const SUPABASE_ANON_KEY = "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
 const NEWS_TABLE = "anime_news";
 const CATALOG_TABLE = "anime_catalog";
 const FILLERS_TABLE = "anime_fillers";
+const BRIDGES_TABLE = "manga_bridges";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
@@ -749,15 +750,7 @@ function renderFillerSearchResults() {
   });
 }
 
-async function searchAniListForFillers(searchTerm) {
-  const container = document.getElementById("fillerAniListResults");
-  if (!container) return;
-
-  lastFillerSearchTerm = searchTerm;
-  setFillerStatus(`Buscando "${searchTerm}" en AniList y verificando estado en Supabase...`);
-  container.innerHTML =
-    "<p style='color:#FFCF99;font-size:0.86rem;'>Consultando AniList...</p>";
-
+async function fetchAniListCatalogSearch(searchTerm) {
   const query = `
     query ($search: String) {
       Page(page: 1, perPage: 10) {
@@ -781,22 +774,85 @@ async function searchAniListForFillers(searchTerm) {
     }
   `;
 
+  const res = await fetch("https://graphql.anilist.co", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json",
+    },
+    body: JSON.stringify({ query, variables: { search: searchTerm } }),
+  });
+
+  if (!res.ok) {
+    throw new Error(`AniList respondió con estado ${res.status}`);
+  }
+
+  const json = await res.json();
+  return json?.data?.Page?.media || [];
+}
+
+function buildCatalogPayload(media, catalogRow, overrides = {}) {
+  return {
+    anilist_id: overrides.anilistId ?? media.id,
+    mal_id: overrides.malId ?? catalogRow?.mal_id ?? media.idMal ?? null,
+    title_romaji:
+      overrides.titleRomaji ??
+      catalogRow?.title_romaji ??
+      media.title?.romaji ??
+      "",
+    title_english:
+      overrides.titleEnglish !== undefined
+        ? overrides.titleEnglish
+        : (catalogRow?.title_english ?? media.title?.english ?? null),
+    format: catalogRow?.format ?? media.format ?? null,
+    status: catalogRow?.status ?? media.status ?? null,
+    episodes:
+      overrides.episodes !== undefined
+        ? overrides.episodes
+        : (catalogRow?.episodes ?? media.episodes ?? null),
+    duration: catalogRow?.duration ?? media.duration ?? null,
+    season: catalogRow?.season ?? media.season ?? null,
+    season_year:
+      overrides.seasonYear !== undefined
+        ? overrides.seasonYear
+        : (catalogRow?.season_year ??
+          media.seasonYear ??
+          media.startDate?.year ??
+          null),
+    average_score: catalogRow?.average_score ?? media.averageScore ?? null,
+    popularity: catalogRow?.popularity ?? media.popularity ?? null,
+    genres: catalogRow?.genres ?? media.genres ?? [],
+    cover_image:
+      overrides.coverImage !== undefined
+        ? overrides.coverImage
+        : (catalogRow?.cover_image ??
+          media.coverImage?.large ??
+          media.coverImage?.medium ??
+          null),
+    start_date:
+      catalogRow?.start_date ?? formatAniListDate(media.startDate) ?? null,
+  };
+}
+
+async function upsertAnimeCatalog(catalogPayload) {
+  return supabaseClient
+    .from(CATALOG_TABLE)
+    .upsert(catalogPayload, { onConflict: "anilist_id" });
+}
+
+async function searchAniListForFillers(searchTerm) {
+  const container = document.getElementById("fillerAniListResults");
+  if (!container) return;
+
+  lastFillerSearchTerm = searchTerm;
+  setFillerStatus(
+    `Buscando "${searchTerm}" en AniList y verificando estado en Supabase...`,
+  );
+  container.innerHTML =
+    "<p style='color:#FFCF99;font-size:0.86rem;'>Consultando AniList...</p>";
+
   try {
-    const res = await fetch("https://graphql.anilist.co", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({ query, variables: { search: searchTerm } }),
-    });
-
-    if (!res.ok) {
-      throw new Error(`AniList respondió con estado ${res.status}`);
-    }
-
-    const json = await res.json();
-    const mediaList = json?.data?.Page?.media || [];
+    const mediaList = await fetchAniListCatalogSearch(searchTerm);
 
     fillerSearchCache.clear();
     if (!mediaList.length) {
@@ -953,24 +1009,15 @@ async function saveFillerGuide(e) {
   const seasonYearRaw = document.getElementById("fillerSeasonYear").value;
   const seasonYear = seasonYearRaw ? Number(seasonYearRaw) : null;
 
-  const catalogPayload = {
-    anilist_id: anilistId,
-    mal_id: malId,
-    title_romaji: titleRomaji,
-    title_english: titleEnglish,
-    format: catalogRow?.format ?? media.format ?? null,
-    status: catalogRow?.status ?? media.status ?? null,
+  const catalogPayload = buildCatalogPayload(media, catalogRow, {
+    anilistId,
+    malId,
+    titleRomaji,
+    titleEnglish,
     episodes: validation.total,
-    duration: catalogRow?.duration ?? media.duration ?? null,
-    season: catalogRow?.season ?? media.season ?? null,
-    season_year: seasonYear,
-    average_score: catalogRow?.average_score ?? media.averageScore ?? null,
-    popularity: catalogRow?.popularity ?? media.popularity ?? null,
-    genres: catalogRow?.genres ?? media.genres ?? [],
-    cover_image: coverImage,
-    start_date:
-      catalogRow?.start_date ?? formatAniListDate(media.startDate) ?? null,
-  };
+    seasonYear,
+    coverImage,
+  });
 
   const fillerPayload = {
     anilist_id: anilistId,
@@ -985,9 +1032,7 @@ async function saveFillerGuide(e) {
 
   try {
     setFillerStatus("Guardando metadatos en anime_catalog...");
-    const catRes = await supabaseClient
-      .from(CATALOG_TABLE)
-      .upsert(catalogPayload, { onConflict: "anilist_id" });
+    const catRes = await upsertAnimeCatalog(catalogPayload);
 
     if (catRes.error) {
       const errMsg = formatSupabaseError(CATALOG_TABLE, catRes.error);
@@ -1077,6 +1122,625 @@ if (fillerAdminForm) {
       selectedFillerContext = null;
       setFillerValidation("");
     });
+}
+
+// ==========================================
+// 5. ADMINISTRADOR DE CONTINUAR MANGA (manga_bridges)
+// ==========================================
+const bridgeSearchCache = new Map();
+let selectedBridgeContext = null;
+
+function setBridgeStatus(msg, isError = false) {
+  const el = document.getElementById("bridgeAdminStatus");
+  if (!el) return;
+  el.innerText = msg;
+  el.style.color = isError ? "#ff9a9a" : "#ffcf99";
+}
+
+function setBridgeValidation(msg, type = "") {
+  const el = document.getElementById("bridgeValidationMsg");
+  if (!el) return;
+  el.innerText = msg;
+  el.className = `filler-validation-msg${type ? ` is-${type}` : ""}`;
+}
+
+function getBridgeStateMeta(inCatalog, hasBridge) {
+  if (hasBridge) {
+    return {
+      label: "Equivalencia existente",
+      cls: "is-existing",
+      btn: "Editar equivalencia",
+    };
+  }
+  if (inCatalog) {
+    return {
+      label: "Registrado sin equivalencia",
+      cls: "is-catalog",
+      btn: "Crear equivalencia",
+    };
+  }
+  return { label: "Sin registrar", cls: "is-new", btn: "Registrar y crear" };
+}
+
+function isCompleteBridgeRow(row) {
+  if (!row) return false;
+  const label = String(row.season_label || "").toLowerCase();
+  const hasCompleteLabel =
+    label.includes("adaptado") || label.includes("completo");
+  const noChapter =
+    row.manga_chapter === null ||
+    row.manga_chapter === undefined ||
+    row.manga_chapter === "" ||
+    Number(row.manga_chapter) <= 0;
+  return hasCompleteLabel || noChapter;
+}
+
+function syncBridgeCompleteUI() {
+  const isComplete = Boolean(
+    document.getElementById("bridgeIsComplete")?.checked,
+  );
+  const chapterInput = document.getElementById("bridgeMangaChapter");
+  const seasonInput = document.getElementById("bridgeSeasonLabel");
+
+  if (chapterInput) {
+    chapterInput.required = !isComplete;
+    chapterInput.placeholder = isComplete
+      ? "Opcional (0 = completo)"
+      : "Ej. 137";
+  }
+
+  if (seasonInput) {
+    const current = seasonInput.value.trim();
+    if (isComplete && !current) {
+      seasonInput.value = "Adaptado por completo";
+    } else if (!isComplete && current === "Adaptado por completo") {
+      seasonInput.value = "";
+    }
+  }
+}
+
+function validateAndPreviewBridge() {
+  const isComplete = Boolean(
+    document.getElementById("bridgeIsComplete")?.checked,
+  );
+  const lastEpRaw = document.getElementById("bridgeLastEpisode").value.trim();
+  const chapterRaw = document.getElementById("bridgeMangaChapter").value.trim();
+  const volumeRaw = document.getElementById("bridgeMangaVolume").value.trim();
+  const totalRaw = document
+    .getElementById("bridgeMangaTotalChapters")
+    .value.trim();
+
+  const lastEpisode = Number(lastEpRaw);
+  const mangaChapter = chapterRaw !== "" ? Number(chapterRaw) : isComplete ? 0 : NaN;
+  const mangaVolume = volumeRaw ? Number(volumeRaw) : null;
+  const mangaTotalChapters = totalRaw ? Number(totalRaw) : null;
+
+  if (!lastEpRaw || !Number.isInteger(lastEpisode) || lastEpisode < 1) {
+    const err =
+      "El total de episodios animados debe ser un número entero mayor o igual a 1.";
+    setBridgeValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (!isComplete && (!chapterRaw || !Number.isFinite(mangaChapter) || mangaChapter <= 0)) {
+    const err =
+      "El capítulo del manga debe ser un número mayor a 0 (o marca 'Adaptación completa').";
+    setBridgeValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (isComplete && (!Number.isFinite(mangaChapter) || mangaChapter < 0)) {
+    const err = "El capítulo del manga debe ser 0 o un número positivo.";
+    setBridgeValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (
+    mangaVolume !== null &&
+    (!Number.isInteger(mangaVolume) || mangaVolume < 1)
+  ) {
+    const err = "El tomo aproximado debe ser un número entero mayor o igual a 1.";
+    setBridgeValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (
+    mangaTotalChapters !== null &&
+    (!Number.isInteger(mangaTotalChapters) || mangaTotalChapters < 1)
+  ) {
+    const err =
+      "El total de capítulos del manga debe ser un número entero mayor o igual a 1.";
+    setBridgeValidation(err, "error");
+    return { ok: false, error: err };
+  }
+
+  if (isComplete) {
+    setBridgeValidation(
+      "Marcado como adaptación completa (se mostrará el badge 'Completamente adaptado').",
+      "ok",
+    );
+  } else if (mangaTotalChapters !== null) {
+    const prior = Math.max(0, Math.floor(mangaChapter) - 1);
+    const adapted = Math.min(mangaTotalChapters, prior);
+    const remaining = Math.max(0, mangaTotalChapters - adapted);
+    const pct = Math.max(
+      0,
+      Math.min(100, Math.round((adapted / mangaTotalChapters) * 100)),
+    );
+    setBridgeValidation(
+      `Vista previa: ${pct}% adaptado (${adapted}/${mangaTotalChapters} caps · ${remaining} restantes).`,
+      "ok",
+    );
+  } else {
+    setBridgeValidation(
+      "Datos válidos. Agrega el total de capítulos del manga si quieres mostrar barra de progreso.",
+      "ok",
+    );
+  }
+
+  return {
+    ok: true,
+    isComplete,
+    lastEpisode,
+    mangaChapter,
+    mangaVolume,
+    mangaTotalChapters,
+  };
+}
+
+function renderBridgeSearchResults() {
+  const container = document.getElementById("bridgeAniListResults");
+  if (!container) return;
+
+  const items = [...bridgeSearchCache.values()];
+  if (!items.length) {
+    container.innerHTML =
+      "<p style='color:#C7BFB5;font-size:0.86rem;'>No se encontraron resultados en AniList.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  items.forEach(({ media, catalogRow, bridgeRow }) => {
+    const displayTitle =
+      media.title?.english || media.title?.romaji || `Anime #${media.id}`;
+    const year = media.seasonYear || media.startDate?.year || "Año N/D";
+    const epsText = media.episodes ? `${media.episodes} eps` : "Eps N/D";
+    const state = getBridgeStateMeta(Boolean(catalogRow), Boolean(bridgeRow));
+    const coverUrl =
+      media.coverImage?.medium || media.coverImage?.large || "";
+
+    const row = document.createElement("div");
+    row.className = "anilist-item";
+    row.innerHTML = `
+      <div class="anilist-item-info">
+        ${
+          coverUrl
+            ? `<img src="${escapeHtml(coverUrl)}" alt="${escapeHtml(displayTitle)}" />`
+            : ""
+        }
+        <div>
+          <strong>${escapeHtml(displayTitle)}</strong>
+          <small>ID ${media.id} · ${escapeHtml(String(year))} · ${escapeHtml(epsText)}${
+            bridgeRow?.manga_chapter != null
+              ? ` · Cap. ${escapeHtml(String(bridgeRow.manga_chapter))}`
+              : ""
+          }</small>
+        </div>
+      </div>
+      <div class="anilist-actions" style="align-items:center;">
+        <span class="filler-status-badge ${state.cls}">${state.label}</span>
+        <button type="button" class="btn-mini">${state.btn}</button>
+      </div>
+    `;
+
+    row
+      .querySelector("button")
+      .addEventListener("click", () => selectAnimeForBridgeEditor(media.id));
+
+    container.appendChild(row);
+  });
+}
+
+async function searchAniListForBridges(searchTerm) {
+  const container = document.getElementById("bridgeAniListResults");
+  if (!container) return;
+
+  setBridgeStatus(
+    `Buscando "${searchTerm}" en AniList y verificando estado en Supabase...`,
+  );
+  container.innerHTML =
+    "<p style='color:#FFCF99;font-size:0.86rem;'>Consultando AniList...</p>";
+
+  try {
+    const mediaList = await fetchAniListCatalogSearch(searchTerm);
+
+    bridgeSearchCache.clear();
+    if (!mediaList.length) {
+      setBridgeStatus("Sin resultados en AniList.");
+      renderBridgeSearchResults();
+      return;
+    }
+
+    const ids = mediaList.map((m) => m.id);
+    const [catRes, bridgeRes] = await Promise.all([
+      supabaseClient.from(CATALOG_TABLE).select("*").in("anilist_id", ids),
+      supabaseClient.from(BRIDGES_TABLE).select("*").in("anilist_id", ids),
+    ]);
+
+    if (catRes.error) {
+      setBridgeStatus(formatSupabaseError(CATALOG_TABLE, catRes.error), true);
+    } else if (bridgeRes.error) {
+      setBridgeStatus(
+        formatSupabaseError(BRIDGES_TABLE, bridgeRes.error),
+        true,
+      );
+    } else {
+      setBridgeStatus(
+        `${mediaList.length} resultados encontrados. Selecciona un anime para administrar su equivalencia.`,
+      );
+    }
+
+    const catalogMap = new Map(
+      (catRes.data || []).map((row) => [row.anilist_id, row]),
+    );
+    const bridgeMap = new Map(
+      (bridgeRes.data || []).map((row) => [row.anilist_id, row]),
+    );
+
+    mediaList.forEach((media) => {
+      bridgeSearchCache.set(media.id, {
+        media,
+        catalogRow: catalogMap.get(media.id) || null,
+        bridgeRow: bridgeMap.get(media.id) || null,
+      });
+    });
+
+    renderBridgeSearchResults();
+  } catch (err) {
+    container.innerHTML =
+      "<p style='color:#FFD6D6;font-size:0.86rem;'>Error consultando AniList API.</p>";
+    setBridgeStatus("Error al consultar AniList: " + err.message, true);
+  }
+}
+
+function selectAnimeForBridgeEditor(anilistId) {
+  const entry = bridgeSearchCache.get(anilistId);
+  if (!entry) return;
+
+  selectedBridgeContext = entry;
+  const { media, catalogRow, bridgeRow } = entry;
+  const form = document.getElementById("bridgeAdminForm");
+  const state = getBridgeStateMeta(Boolean(catalogRow), Boolean(bridgeRow));
+
+  const titleEnglish =
+    catalogRow?.title_english ?? media.title?.english ?? "";
+  const titleRomaji =
+    catalogRow?.title_romaji ?? media.title?.romaji ?? "";
+  const displayTitle =
+    bridgeRow?.anime_title ||
+    titleEnglish ||
+    titleRomaji ||
+    `Anime #${media.id}`;
+  const coverImage =
+    catalogRow?.cover_image ||
+    media.coverImage?.large ||
+    media.coverImage?.medium ||
+    "";
+  const seasonYear =
+    catalogRow?.season_year ?? media.seasonYear ?? media.startDate?.year ?? "";
+
+  document.getElementById("bridgePreviewCover").src = coverImage;
+  document.getElementById("bridgeEditorHeading").innerText = displayTitle;
+  const badge = document.getElementById("bridgeEditorStateBadge");
+  badge.innerText = state.label;
+  badge.className = `filler-status-badge ${state.cls}`;
+  document.getElementById("bridgeEditorMetaSummary").innerText =
+    `AniList #${media.id}${media.status ? ` · ${media.status}` : ""}`;
+
+  document.getElementById("bridgeRecordId").value = bridgeRow?.id ?? "";
+  document.getElementById("bridgeMalId").value =
+    catalogRow?.mal_id ?? media.idMal ?? "";
+  document.getElementById("bridgeAnilistId").value = media.id;
+  document.getElementById("bridgeAnimeTitle").value = displayTitle;
+  document.getElementById("bridgeTitleEnglish").value = titleEnglish;
+  document.getElementById("bridgeTitleRomaji").value = titleRomaji;
+  document.getElementById("bridgeCoverImage").value = coverImage;
+  document.getElementById("bridgeSeasonYear").value = seasonYear;
+
+  const isComplete = isCompleteBridgeRow(bridgeRow);
+  const completeCheckbox = document.getElementById("bridgeIsComplete");
+  if (completeCheckbox) completeCheckbox.checked = isComplete;
+
+  document.getElementById("bridgeSeasonLabel").value =
+    bridgeRow?.season_label ?? "";
+  document.getElementById("bridgeLastEpisode").value =
+    bridgeRow?.last_episode ?? media.episodes ?? "";
+  document.getElementById("bridgeMangaChapter").value =
+    bridgeRow?.manga_chapter ?? "";
+  document.getElementById("bridgeMangaVolume").value =
+    bridgeRow?.manga_volume ?? "";
+  document.getElementById("bridgeMangaTotalChapters").value =
+    bridgeRow?.manga_total_chapters ?? "";
+  document.getElementById("bridgeNotes").value = bridgeRow?.notes ?? "";
+
+  syncBridgeCompleteUI();
+
+  const deleteBtn = document.getElementById("btnDeleteBridge");
+  if (deleteBtn) {
+    deleteBtn.style.display = bridgeRow?.id ? "inline-flex" : "none";
+  }
+
+  if (bridgeRow) {
+    validateAndPreviewBridge();
+  } else {
+    setBridgeValidation(
+      "Completa el total de episodios animados y el capítulo del manga (o marca adaptación completa).",
+    );
+  }
+
+  form.style.display = "flex";
+  form.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+async function saveMangaBridge(e) {
+  e.preventDefault();
+  if (!selectedBridgeContext) return;
+
+  const validation = validateAndPreviewBridge();
+  if (!validation.ok) {
+    setBridgeStatus(
+      "Corrige los errores de validación antes de guardar.",
+      true,
+    );
+    return;
+  }
+
+  const saveBtn = document.getElementById("btnSaveBridge");
+  const originalLabel = saveBtn.innerText;
+  saveBtn.disabled = true;
+  saveBtn.innerText = "Guardando...";
+
+  const { media, catalogRow, bridgeRow } = selectedBridgeContext;
+  const anilistId = Number(document.getElementById("bridgeAnilistId").value);
+  const malIdRaw = document.getElementById("bridgeMalId").value;
+  const malId = malIdRaw ? Number(malIdRaw) : null;
+  const titleEnglish =
+    document.getElementById("bridgeTitleEnglish").value.trim() || null;
+  const titleRomaji =
+    document.getElementById("bridgeTitleRomaji").value.trim();
+  const coverImage =
+    document.getElementById("bridgeCoverImage").value.trim() || null;
+  const seasonYearRaw = document.getElementById("bridgeSeasonYear").value;
+  const seasonYear = seasonYearRaw ? Number(seasonYearRaw) : null;
+  const seasonLabel =
+    document.getElementById("bridgeSeasonLabel").value.trim() ||
+    (validation.isComplete ? "Adaptado por completo" : null);
+  const notes = document.getElementById("bridgeNotes").value.trim() || null;
+
+  const animeTitle =
+    document.getElementById("bridgeAnimeTitle").value.trim() ||
+    titleEnglish ||
+    titleRomaji ||
+    `Anime #${anilistId}`;
+
+  const catalogPayload = buildCatalogPayload(media, catalogRow, {
+    anilistId,
+    malId,
+    titleRomaji,
+    titleEnglish,
+    seasonYear,
+    coverImage,
+  });
+
+  const bridgePayload = {
+    anilist_id: anilistId,
+    anime_title: animeTitle,
+    season_label: seasonLabel,
+    last_episode: validation.lastEpisode,
+    manga_chapter: validation.mangaChapter,
+    manga_volume: validation.mangaVolume,
+    manga_total_chapters: validation.mangaTotalChapters,
+    notes,
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    setBridgeStatus("Guardando metadatos en anime_catalog...");
+    const catRes = await upsertAnimeCatalog(catalogPayload);
+
+    if (catRes.error) {
+      const errMsg = formatSupabaseError(CATALOG_TABLE, catRes.error);
+      setBridgeStatus(errMsg, true);
+      setStatus(errMsg);
+      return;
+    }
+
+    let existingId =
+      Number(document.getElementById("bridgeRecordId").value) ||
+      bridgeRow?.id ||
+      null;
+
+    // Evita duplicados si ya existe un registro para este anilist_id en Supabase
+    if (!existingId) {
+      const lookupRes = await supabaseClient
+        .from(BRIDGES_TABLE)
+        .select("id")
+        .eq("anilist_id", anilistId)
+        .maybeSingle();
+
+      if (lookupRes.error) {
+        const errMsg = formatSupabaseError(BRIDGES_TABLE, lookupRes.error);
+        setBridgeStatus(errMsg, true);
+        setStatus(errMsg);
+        return;
+      }
+      if (lookupRes.data?.id) {
+        existingId = lookupRes.data.id;
+      }
+    }
+
+    setBridgeStatus("Guardando equivalencia en manga_bridges...");
+    let savedRow = null;
+
+    if (existingId) {
+      const updateRes = await supabaseClient
+        .from(BRIDGES_TABLE)
+        .update(bridgePayload)
+        .eq("id", existingId)
+        .select("*")
+        .single();
+
+      if (updateRes.error) {
+        const errMsg = formatSupabaseError(BRIDGES_TABLE, updateRes.error);
+        setBridgeStatus(errMsg, true);
+        setStatus(errMsg);
+        return;
+      }
+      savedRow = updateRes.data;
+    } else {
+      const insertRes = await supabaseClient
+        .from(BRIDGES_TABLE)
+        .insert([bridgePayload])
+        .select("*")
+        .single();
+
+      if (insertRes.error) {
+        const errMsg = formatSupabaseError(BRIDGES_TABLE, insertRes.error);
+        setBridgeStatus(errMsg, true);
+        setStatus(errMsg);
+        return;
+      }
+      savedRow = insertRes.data;
+    }
+
+    selectedBridgeContext.catalogRow = {
+      ...(catalogRow || {}),
+      ...catalogPayload,
+    };
+    selectedBridgeContext.bridgeRow = savedRow || {
+      id: existingId,
+      ...bridgePayload,
+    };
+    bridgeSearchCache.set(anilistId, selectedBridgeContext);
+    renderBridgeSearchResults();
+
+    if (selectedBridgeContext.bridgeRow?.id) {
+      document.getElementById("bridgeRecordId").value = String(
+        selectedBridgeContext.bridgeRow.id,
+      );
+      const deleteBtn = document.getElementById("btnDeleteBridge");
+      if (deleteBtn) deleteBtn.style.display = "inline-flex";
+    }
+
+    const badge = document.getElementById("bridgeEditorStateBadge");
+    badge.innerText = "Equivalencia existente";
+    badge.className = "filler-status-badge is-existing";
+
+    const okMsg = `Equivalencia guardada para "${animeTitle}" (ID ${anilistId}). Ya está disponible en continuar-manga.html.`;
+    setBridgeStatus(okMsg, false);
+    setStatus(okMsg);
+  } finally {
+    saveBtn.disabled = false;
+    saveBtn.innerText = originalLabel;
+  }
+}
+
+async function deleteMangaBridge() {
+  if (!selectedBridgeContext?.bridgeRow?.id) return;
+  const { media, bridgeRow } = selectedBridgeContext;
+  const title =
+    bridgeRow.anime_title ||
+    media.title?.english ||
+    media.title?.romaji ||
+    `Anime #${media.id}`;
+
+  if (
+    !confirm(
+      `¿Seguro que quieres eliminar la equivalencia de "${title}" en manga_bridges?`,
+    )
+  ) {
+    return;
+  }
+
+  setBridgeStatus("Eliminando equivalencia...");
+  const { error } = await supabaseClient
+    .from(BRIDGES_TABLE)
+    .delete()
+    .eq("id", bridgeRow.id);
+
+  if (error) {
+    const errMsg = formatSupabaseError(BRIDGES_TABLE, error);
+    setBridgeStatus(errMsg, true);
+    setStatus(errMsg);
+    return;
+  }
+
+  selectedBridgeContext.bridgeRow = null;
+  bridgeSearchCache.set(media.id, selectedBridgeContext);
+  renderBridgeSearchResults();
+
+  document.getElementById("bridgeAdminForm").style.display = "none";
+  selectedBridgeContext = null;
+  setBridgeValidation("");
+
+  const okMsg = `Equivalencia eliminada para "${title}".`;
+  setBridgeStatus(okMsg, false);
+  setStatus(okMsg);
+}
+
+const btnSearchBridgeAniList = document.getElementById(
+  "btnSearchBridgeAniList",
+);
+const bridgeSearchInput = document.getElementById("bridgeSearchInput");
+
+if (btnSearchBridgeAniList && bridgeSearchInput) {
+  btnSearchBridgeAniList.addEventListener("click", () => {
+    const term = bridgeSearchInput.value.trim();
+    if (term) searchAniListForBridges(term);
+  });
+
+  bridgeSearchInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const term = bridgeSearchInput.value.trim();
+      if (term) searchAniListForBridges(term);
+    }
+  });
+}
+
+const bridgeAdminForm = document.getElementById("bridgeAdminForm");
+if (bridgeAdminForm) {
+  bridgeAdminForm.addEventListener("submit", saveMangaBridge);
+
+  [
+    "bridgeLastEpisode",
+    "bridgeMangaChapter",
+    "bridgeMangaVolume",
+    "bridgeMangaTotalChapters",
+  ].forEach((id) => {
+    document
+      .getElementById(id)
+      ?.addEventListener("input", validateAndPreviewBridge);
+  });
+
+  document
+    .getElementById("bridgeIsComplete")
+    ?.addEventListener("change", () => {
+      syncBridgeCompleteUI();
+      validateAndPreviewBridge();
+    });
+
+  document
+    .getElementById("btnCancelBridgeEdit")
+    ?.addEventListener("click", () => {
+      bridgeAdminForm.style.display = "none";
+      selectedBridgeContext = null;
+      setBridgeValidation("");
+    });
+
+  document
+    .getElementById("btnDeleteBridge")
+    ?.addEventListener("click", deleteMangaBridge);
 }
 
 checkSession();

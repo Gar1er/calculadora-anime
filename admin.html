@@ -973,11 +973,279 @@
             </div>
           </form>
         </section>
+
+        <!-- Sección: Administrador de Continuar Manga (anime_catalog + manga_bridges) -->
+        <section
+          id="bridgeAdminSection"
+          class="admin-panel-card admin-fillers-section"
+        >
+          <div>
+            <h2 style="font-size: 1.2rem; margin: 0">
+              Administrador de Continuar Manga
+            </h2>
+            <p style="color: #a8a096; font-size: 0.86rem; margin: 4px 0 0">
+              Una tarjeta por franquicia: busca en AniList para elegir portada e
+              ID de referencia, edita el título de la franquicia y registra el
+              total de episodios animados y dónde continuar en el manga.
+            </p>
+          </div>
+
+          <div class="split-fields">
+            <div class="form-group">
+              <label for="bridgeSearchInput">Buscar anime en AniList</label>
+              <input
+                type="text"
+                id="bridgeSearchInput"
+                placeholder="Ej. Jujutsu Kaisen, Frieren, Chainsaw Man, Solo Leveling..."
+              />
+            </div>
+            <div style="display: flex; align-items: flex-end">
+              <button
+                type="button"
+                id="btnSearchBridgeAniList"
+                class="btn-calculate"
+                style="padding: 12px 18px"
+              >
+                Buscar en AniList
+              </button>
+            </div>
+          </div>
+
+          <p
+            id="bridgeAdminStatus"
+            class="admin-status"
+            style="margin: 0"
+            role="status"
+          ></p>
+
+          <div id="bridgeAniListResults" class="anilist-results"></div>
+
+          <!-- Formulario de creación / edición de equivalencia -->
+          <form
+            id="bridgeAdminForm"
+            class="filler-editor-card"
+            style="display: none"
+          >
+            <div class="filler-preview-header">
+              <div class="filler-preview-info">
+                <img
+                  id="bridgePreviewCover"
+                  src=""
+                  alt="Portada del anime seleccionado"
+                />
+                <div style="min-width: 0">
+                  <strong
+                    id="bridgeEditorHeading"
+                    style="
+                      display: block;
+                      color: #fff8f0;
+                      font-size: 1.02rem;
+                    "
+                  ></strong>
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 8px;
+                      margin-top: 4px;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <span
+                      id="bridgeEditorStateBadge"
+                      class="filler-status-badge is-new"
+                    ></span>
+                    <small
+                      id="bridgeEditorMetaSummary"
+                      style="color: #a8a096; font-size: 0.8rem"
+                    ></small>
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                id="btnCancelBridgeEdit"
+                class="btn-mini btn-danger"
+              >
+                Cerrar editor
+              </button>
+            </div>
+
+            <input type="hidden" id="bridgeRecordId" />
+            <input type="hidden" id="bridgeMalId" />
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="bridgeAnilistId">ID de AniList</label>
+                <input type="number" id="bridgeAnilistId" readonly required />
+              </div>
+              <div class="form-group">
+                <label for="bridgeSeasonYear">Año de estreno</label>
+                <input
+                  type="number"
+                  id="bridgeSeasonYear"
+                  min="1950"
+                  max="2100"
+                  placeholder="Ej. 2023"
+                />
+              </div>
+            </div>
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="bridgeAnimeTitle"
+                  >Título de la franquicia (visible en continuar-manga.html)</label
+                >
+                <input
+                  type="text"
+                  id="bridgeAnimeTitle"
+                  required
+                  placeholder="Ej. Jujutsu Kaisen (sin Season 2)"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bridgeSeasonLabel"
+                  >Estado / Temporada alcanzada (opcional)</label
+                >
+                <input
+                  type="text"
+                  id="bridgeSeasonLabel"
+                  maxlength="80"
+                  placeholder="Ej. Hasta Temporada 2, o Adaptado por completo"
+                />
+              </div>
+            </div>
+
+            <div class="admin-form-grid admin-form-grid-meta">
+              <div class="form-group">
+                <label for="bridgeTitleEnglish">Nombre en inglés (catálogo)</label>
+                <input
+                  type="text"
+                  id="bridgeTitleEnglish"
+                  placeholder="Opcional si AniList no tiene título en inglés"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bridgeTitleRomaji">Nombre romanizado (catálogo)</label>
+                <input type="text" id="bridgeTitleRomaji" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bridgeCoverImage">URL de portada</label>
+              <input
+                type="url"
+                id="bridgeCoverImage"
+                placeholder="https://..."
+              />
+            </div>
+
+            <label
+              for="bridgeIsComplete"
+              style="
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                color: #ffcf99;
+                font-size: 0.88rem;
+                font-weight: 500;
+                cursor: pointer;
+              "
+            >
+              <input type="checkbox" id="bridgeIsComplete" />
+              Adaptación completa (Anime terminado — ya adaptó todo el manga)
+            </label>
+
+            <div class="filler-metrics-grid">
+              <div class="form-group">
+                <label for="bridgeLastEpisode">Total eps animados</label>
+                <input
+                  type="number"
+                  id="bridgeLastEpisode"
+                  min="1"
+                  step="1"
+                  required
+                  placeholder="Ej. 47"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bridgeMangaChapter">Capítulo manga</label>
+                <input
+                  type="number"
+                  id="bridgeMangaChapter"
+                  min="0"
+                  step="any"
+                  required
+                  placeholder="Ej. 137"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bridgeMangaVolume">Tomo aprox.</label>
+                <input
+                  type="number"
+                  id="bridgeMangaVolume"
+                  min="1"
+                  step="1"
+                  placeholder="Ej. 16"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bridgeMangaTotalChapters">Total caps manga</label>
+                <input
+                  type="number"
+                  id="bridgeMangaTotalChapters"
+                  min="1"
+                  step="1"
+                  placeholder="Ej. 271"
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bridgeNotes">Notas sin spoilers (opcional)</label>
+              <textarea
+                id="bridgeNotes"
+                class="admin-textarea"
+                maxlength="400"
+                placeholder="Ej. El anime omite un epílogo corto del cap. 136; conviene leer desde el 137."
+              ></textarea>
+            </div>
+
+            <p id="bridgeValidationMsg" class="filler-validation-msg"></p>
+
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                gap: 10px;
+                flex-wrap: wrap;
+              "
+            >
+              <button
+                type="button"
+                id="btnDeleteBridge"
+                class="btn-mini btn-danger"
+                style="display: none; padding: 11px 16px"
+              >
+                Eliminar equivalencia
+              </button>
+              <button
+                type="submit"
+                id="btnSaveBridge"
+                class="btn-calculate"
+                style="padding: 12px 22px; width: auto; margin-left: auto"
+              >
+                Guardar equivalencia en Supabase
+              </button>
+            </div>
+          </form>
+        </section>
       </section>
     </main>
 
     <!-- Cliente Oficial Supabase JS v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="js/admin.js?v=9"></script>
+    <script src="js/admin.js?v=11"></script>
   </body>
 </html>

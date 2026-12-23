@@ -5,9 +5,12 @@ const BRIDGE_SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
 const BRIDGE_SUPABASE_ANON_KEY =
   "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
 
+const BRIDGE_PAGE_SIZE = 12;
+
 let allBridgeEntries = [];
 let activeBridgeSort = "popular";
 let searchBridgeQuery = "";
+let visibleBridgeCount = BRIDGE_PAGE_SIZE;
 
 function escapeBridgeHtml(str) {
   return String(str ?? "")
@@ -124,11 +127,27 @@ function normalizeBridgeEntry(row, catalogOverride) {
   );
   const mangaChapterNum = toPositiveNumberOrNull(mangaChapterRaw);
 
+  const normalizedSeason = normalizeBridgeSearch(seasonLabel);
+  const isComplete =
+    normalizedSeason.includes("adaptado") ||
+    normalizedSeason.includes("completo") ||
+    mangaChapterNum === null ||
+    mangaChapterNum <= 0;
+
   let adaptedChapters = null;
   let remainingChapters = null;
   let progressPercent = null;
 
-  if (mangaTotalChapters && mangaTotalChapters > 0 && mangaChapterNum !== null) {
+  if (isComplete && mangaTotalChapters && mangaTotalChapters > 0) {
+    adaptedChapters = mangaTotalChapters;
+    remainingChapters = 0;
+    progressPercent = 100;
+  } else if (
+    mangaTotalChapters &&
+    mangaTotalChapters > 0 &&
+    mangaChapterNum !== null &&
+    mangaChapterNum > 0
+  ) {
     // Si continúa en el capítulo C, se estima que los C - 1 capítulos previos ya fueron adaptados.
     const prior = Math.max(0, Math.floor(mangaChapterNum) - 1);
     adaptedChapters = Math.min(mangaTotalChapters, prior);
@@ -152,6 +171,7 @@ function normalizeBridgeEntry(row, catalogOverride) {
     anilistId: row.anilist_id ?? null,
     title: displayTitle,
     seasonLabel,
+    isComplete,
     searchKey: normalizeBridgeSearch(
       `${displayTitle} ${titleEnglish} ${titleRomaji} ${seasonLabel}`,
     ),
@@ -238,24 +258,29 @@ function renderBridgeCard(entry) {
     ? `<img class="filler-cover" src="${escapeBridgeHtml(entry.coverImage)}" alt="Portada de ${safeTitle}" width="68" height="98" loading="lazy" decoding="async" data-initials="${initials}" />`
     : `<div class="filler-cover-fallback" aria-hidden="true">${initials}</div>`;
 
-  const seasonBadge = entry.seasonLabel
-    ? `<span class="bridge-season-badge">${escapeBridgeHtml(entry.seasonLabel)}</span>`
-    : "";
+  const seasonBadge = entry.isComplete
+    ? `<span class="bridge-season-badge" style="background-color:#182f24;color:#8ce0b3;border-color:#285941;">Completamente adaptado</span>`
+    : entry.seasonLabel
+      ? `<span class="bridge-season-badge">${escapeBridgeHtml(entry.seasonLabel)}</span>`
+      : "";
 
   const lastEpText =
     entry.lastEpisode !== null &&
     entry.lastEpisode !== undefined &&
     entry.lastEpisode !== ""
-      ? `Ep. ${escapeBridgeHtml(entry.lastEpisode)}`
+      ? `${escapeBridgeHtml(entry.lastEpisode)} eps`
       : "—";
 
-  const chapterText = escapeBridgeHtml(formatChapterLabel(entry.mangaChapterRaw));
+  const chapterText = entry.isComplete
+    ? "Completo"
+    : escapeBridgeHtml(formatChapterLabel(entry.mangaChapterRaw));
   const volumeText = escapeBridgeHtml(formatVolumeLabel(entry.mangaVolumeRaw));
 
   let progressMarkup = "";
   if (entry.progressPercent !== null && entry.mangaTotalChapters) {
-    const remainingText =
-      entry.remainingChapters === 0
+    const remainingText = entry.isComplete
+      ? "Historia terminada"
+      : entry.remainingChapters === 0
         ? "Al día con el manga"
         : `${entry.remainingChapters.toLocaleString("es-MX")} caps restantes`;
     progressMarkup = `
@@ -302,11 +327,11 @@ function renderBridgeCard(entry) {
 
       <div class="bridge-stats-grid" role="list" aria-label="Equivalencia anime a manga de ${safeTitle}">
         <div class="bridge-stat" role="listitem">
-          <span class="bridge-stat-label">Último episodio</span>
+          <span class="bridge-stat-label">Episodios</span>
           <span class="bridge-stat-value">${lastEpText}</span>
         </div>
         <div class="bridge-stat" role="listitem">
-          <span class="bridge-stat-label">Continuar en</span>
+          <span class="bridge-stat-label">${entry.isComplete ? "Estado" : "Continuar en"}</span>
           <span class="bridge-stat-value is-accent">${chapterText}</span>
         </div>
         <div class="bridge-stat" role="listitem">
@@ -329,6 +354,8 @@ function renderBridgeCard(entry) {
 function renderBridgeGrid() {
   const gridEl = document.getElementById("bridgeGrid");
   const countEl = document.getElementById("bridgeCountLabel");
+  const loadMoreWrap = document.getElementById("bridgeLoadMoreWrap");
+  const loadMoreBtn = document.getElementById("btnBridgeLoadMore");
   if (!gridEl) return;
 
   const filtered = getFilteredBridgeEntries();
@@ -341,13 +368,28 @@ function renderBridgeGrid() {
   if (!filtered.length) {
     gridEl.innerHTML = `
       <div class="filler-state-box">
-        <p>No se encontraron equivalencias para esa búsqueda.</p>
+        <p>Estamos trabajando para traerte tus animes favoritos.</p>
+        <p style="margin-top:8px;font-size:0.88rem;color:#a8a096;">
+          ¿Falta alguno? <a href="contacto.html" style="color:#ffcf99;text-decoration:underline;">Sugiérelo aquí</a>.
+        </p>
       </div>
     `;
+    if (loadMoreWrap) loadMoreWrap.style.display = "none";
     return;
   }
 
-  gridEl.innerHTML = filtered.map(renderBridgeCard).join("");
+  const visibleItems = filtered.slice(0, visibleBridgeCount);
+  gridEl.innerHTML = visibleItems.map(renderBridgeCard).join("");
+
+  if (loadMoreWrap && loadMoreBtn) {
+    const remaining = filtered.length - visibleItems.length;
+    if (remaining > 0) {
+      loadMoreWrap.style.display = "flex";
+      loadMoreBtn.innerText = `Cargar más (${remaining} restantes)`;
+    } else {
+      loadMoreWrap.style.display = "none";
+    }
+  }
 
   // Fallback limpio si una portada externa falla al cargar
   gridEl.querySelectorAll("img.filler-cover").forEach((img) => {
@@ -418,6 +460,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (searchInput) {
     searchInput.addEventListener("input", () => {
       searchBridgeQuery = searchInput.value;
+      visibleBridgeCount = BRIDGE_PAGE_SIZE;
       renderBridgeGrid();
     });
   }
@@ -425,6 +468,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   if (sortSelect) {
     sortSelect.addEventListener("change", () => {
       activeBridgeSort = sortSelect.value || "popular";
+      visibleBridgeCount = BRIDGE_PAGE_SIZE;
+      renderBridgeGrid();
+    });
+  }
+
+  const loadMoreBtn = document.getElementById("btnBridgeLoadMore");
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener("click", () => {
+      visibleBridgeCount += BRIDGE_PAGE_SIZE;
       renderBridgeGrid();
     });
   }
