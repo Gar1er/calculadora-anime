@@ -150,7 +150,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Mono:wght@500;600&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="css/style.css?v=15" />
+    <link rel="stylesheet" href="css/style.css?v=16" />
   </head>
   <body>
     <header class="site-header">
@@ -737,13 +737,13 @@
               </span>
             </label>
 
-            <!-- Checkbox: Omitir Relleno (Jikan / MyAnimeList) -->
+            <!-- Checkbox: Sin relleno (Guía verificada en Supabase) -->
             <label
-              class="checkbox-card"
+              class="checkbox-card is-disabled"
               id="fieldSkipFillerCard"
               for="skipFiller"
             >
-              <input type="checkbox" id="skipFiller" />
+              <input type="checkbox" id="skipFiller" disabled />
               <span class="custom-checkbox" aria-hidden="true">
                 <svg
                   viewBox="0 0 24 24"
@@ -760,10 +760,10 @@
                 </svg>
               </span>
               <span class="toggle-copy">
-                <strong id="labelSkipFiller">Omitir relleno</strong>
+                <strong id="labelSkipFiller">Sin relleno</strong>
                 <small id="labelSkipFillerSub"
-                  >Consulta MyAnimeList (Jikan) para contar solo capítulos
-                  canon</small
+                  >Resta episodios de relleno usando nuestra guía
+                  verificada</small
                 >
               </span>
             </label>
@@ -1565,7 +1565,7 @@
     ></script>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="js/script.js?v=9"></script>
-    <script src="js/anime.js?v=10"></script>
+    <script src="js/anime.js?v=11"></script>
     <script src="js/voting.js?v=8"></script>
   </body>
 </html>

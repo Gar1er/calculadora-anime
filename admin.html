@@ -1140,21 +1140,42 @@
               />
             </div>
 
-            <label
-              for="bridgeIsComplete"
-              style="
-                display: inline-flex;
-                align-items: center;
-                gap: 8px;
-                color: #ffcf99;
-                font-size: 0.88rem;
-                font-weight: 500;
-                cursor: pointer;
-              "
-            >
-              <input type="checkbox" id="bridgeIsComplete" />
-              Adaptación completa (Anime terminado — ya adaptó todo el manga)
-            </label>
+            <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center">
+              <label
+                for="bridgeIsComplete"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 8px;
+                  color: #ffcf99;
+                  font-size: 0.88rem;
+                  font-weight: 500;
+                  cursor: pointer;
+                "
+              >
+                <input type="checkbox" id="bridgeIsComplete" />
+                <span id="labelBridgeIsComplete"
+                  >Adaptación completa (Anime terminado — ya adaptó todo el
+                  manga)</span
+                >
+              </label>
+
+              <label
+                for="bridgeIsLightNovel"
+                style="
+                  display: inline-flex;
+                  align-items: center;
+                  gap: 8px;
+                  color: #d6b8ff;
+                  font-size: 0.88rem;
+                  font-weight: 500;
+                  cursor: pointer;
+                "
+              >
+                <input type="checkbox" id="bridgeIsLightNovel" />
+                Es novela ligera
+              </label>
+            </div>
 
             <div class="filler-metrics-grid">
               <div class="form-group">
@@ -1169,7 +1190,9 @@
                 />
               </div>
               <div class="form-group">
-                <label for="bridgeMangaChapter">Capítulo manga</label>
+                <label id="labelBridgeMangaChapter" for="bridgeMangaChapter"
+                  >Capítulo manga</label
+                >
                 <input
                   type="number"
                   id="bridgeMangaChapter"
@@ -1180,7 +1203,9 @@
                 />
               </div>
               <div class="form-group">
-                <label for="bridgeMangaVolume">Tomo aprox.</label>
+                <label id="labelBridgeMangaVolume" for="bridgeMangaVolume"
+                  >Tomo aprox.</label
+                >
                 <input
                   type="number"
                   id="bridgeMangaVolume"
@@ -1190,7 +1215,11 @@
                 />
               </div>
               <div class="form-group">
-                <label for="bridgeMangaTotalChapters">Total caps manga</label>
+                <label
+                  id="labelBridgeMangaTotalChapters"
+                  for="bridgeMangaTotalChapters"
+                  >Total caps manga</label
+                >
                 <input
                   type="number"
                   id="bridgeMangaTotalChapters"

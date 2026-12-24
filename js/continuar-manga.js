@@ -62,13 +62,14 @@ function formatChapterLabel(value) {
     : `Cap. ${num}`;
 }
 
-function formatVolumeLabel(value) {
+function formatVolumeLabel(value, isLightNovel = false) {
   if (value === null || value === undefined || value === "") return "—";
   const num = Number(value);
+  const prefix = isLightNovel ? "Vol." : "Tomo";
   if (!Number.isFinite(num)) return String(value);
   return Number.isInteger(num)
-    ? `Tomo ${num.toLocaleString("es-MX")}`
-    : `Tomo ${num}`;
+    ? `${prefix} ${num.toLocaleString("es-MX")}`
+    : `${prefix} ${num}`;
 }
 
 function normalizeBridgeEntry(row, catalogOverride) {
@@ -158,9 +159,14 @@ function normalizeBridgeEntry(row, catalogOverride) {
     );
   }
 
-  const note = String(
+  const rawNote = String(
     row.note || row.notes || row.description || row.tip || "",
   ).trim();
+  const lnPrefixRe = /^\s*\[LN\]\s*/i;
+  const isLightNovel =
+    String(row.source_type || "").toLowerCase() === "light_novel" ||
+    lnPrefixRe.test(rawNote);
+  const note = rawNote.replace(lnPrefixRe, "").trim();
 
   const coverImage = sanitizeBridgeImageUrl(
     row.cover_image || catalog.cover_image || "",
@@ -172,8 +178,9 @@ function normalizeBridgeEntry(row, catalogOverride) {
     title: displayTitle,
     seasonLabel,
     isComplete,
+    isLightNovel,
     searchKey: normalizeBridgeSearch(
-      `${displayTitle} ${titleEnglish} ${titleRomaji} ${seasonLabel}`,
+      `${displayTitle} ${titleEnglish} ${titleRomaji} ${seasonLabel} ${isLightNovel ? "novela ligera light novel" : "manga"}`,
     ),
     coverImage,
     popularity: Number(catalog.popularity ?? 0),
@@ -264,6 +271,15 @@ function renderBridgeCard(entry) {
       ? `<span class="bridge-season-badge">${escapeBridgeHtml(entry.seasonLabel)}</span>`
       : "";
 
+  const lightNovelBadge = entry.isLightNovel
+    ? `<span class="bridge-season-badge" style="background-color:#261f38;color:#d6b8ff;border-color:#4b3a73;">Novela ligera</span>`
+    : "";
+
+  const badgesMarkup =
+    seasonBadge || lightNovelBadge
+      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">${seasonBadge}${lightNovelBadge}</div>`
+      : "";
+
   const lastEpText =
     entry.lastEpisode !== null &&
     entry.lastEpisode !== undefined &&
@@ -274,14 +290,20 @@ function renderBridgeCard(entry) {
   const chapterText = entry.isComplete
     ? "Completo"
     : escapeBridgeHtml(formatChapterLabel(entry.mangaChapterRaw));
-  const volumeText = escapeBridgeHtml(formatVolumeLabel(entry.mangaVolumeRaw));
+  const volumeText = escapeBridgeHtml(
+    formatVolumeLabel(entry.mangaVolumeRaw, entry.isLightNovel),
+  );
+  const volumeStatLabel = entry.isLightNovel ? "Volumen aprox." : "Tomo aprox.";
+  const sourceLabel = entry.isLightNovel ? "Novela ligera" : "Manga";
 
   let progressMarkup = "";
   if (entry.progressPercent !== null && entry.mangaTotalChapters) {
     const remainingText = entry.isComplete
       ? "Historia terminada"
       : entry.remainingChapters === 0
-        ? "Al día con el manga"
+        ? entry.isLightNovel
+          ? "Al día con la novela"
+          : "Al día con el manga"
         : `${entry.remainingChapters.toLocaleString("es-MX")} caps restantes`;
     progressMarkup = `
       <div class="bridge-progress-block">
@@ -289,7 +311,7 @@ function renderBridgeCard(entry) {
           <span>Adaptado: ${entry.adaptedChapters.toLocaleString("es-MX")} / ${entry.mangaTotalChapters.toLocaleString("es-MX")} caps · ${remainingText}</span>
           <span class="bridge-progress-pct">${entry.progressPercent}%</span>
         </div>
-        <div class="filler-bar-track" aria-hidden="true" title="Progreso estimado respecto al manga">
+        <div class="filler-bar-track" aria-hidden="true" title="Progreso estimado respecto ${entry.isLightNovel ? "a la novela ligera" : "al manga"}">
           <span class="filler-bar-canon" style="width:${entry.progressPercent}%"></span>
         </div>
       </div>
@@ -310,7 +332,7 @@ function renderBridgeCard(entry) {
     : "";
 
   const totalBadge = entry.mangaTotalChapters
-    ? `<span class="filler-recap-note">Manga: ${entry.mangaTotalChapters.toLocaleString("es-MX")} caps</span>`
+    ? `<span class="filler-recap-note">${sourceLabel}: ${entry.mangaTotalChapters.toLocaleString("es-MX")} caps</span>`
     : "";
 
   const calcHref = escapeBridgeHtml(buildMangaCalculatorHref(entry));
@@ -321,11 +343,11 @@ function renderBridgeCard(entry) {
         ${coverMarkup}
         <div class="filler-card-head">
           <h2 class="filler-title">${safeTitle}</h2>
-          ${seasonBadge}
+          ${badgesMarkup}
         </div>
       </div>
 
-      <div class="bridge-stats-grid" role="list" aria-label="Equivalencia anime a manga de ${safeTitle}">
+      <div class="bridge-stats-grid" role="list" aria-label="Equivalencia anime a ${entry.isLightNovel ? "novela ligera" : "manga"} de ${safeTitle}">
         <div class="bridge-stat" role="listitem">
           <span class="bridge-stat-label">Episodios</span>
           <span class="bridge-stat-value">${lastEpText}</span>
@@ -335,7 +357,7 @@ function renderBridgeCard(entry) {
           <span class="bridge-stat-value is-accent">${chapterText}</span>
         </div>
         <div class="bridge-stat" role="listitem">
-          <span class="bridge-stat-label">Tomo aprox.</span>
+          <span class="bridge-stat-label">${volumeStatLabel}</span>
           <span class="bridge-stat-value">${volumeText}</span>
         </div>
       </div>

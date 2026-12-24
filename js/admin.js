@@ -1162,6 +1162,77 @@ function getBridgeStateMeta(inCatalog, hasBridge) {
   return { label: "Sin registrar", cls: "is-new", btn: "Registrar y crear" };
 }
 
+const LIGHT_NOVEL_NOTE_PREFIX_RE = /^\s*\[LN\]\s*/i;
+
+function isLightNovelBridgeRow(row) {
+  if (!row) return false;
+  if (String(row.source_type || "").toLowerCase() === "light_novel") {
+    return true;
+  }
+  return LIGHT_NOVEL_NOTE_PREFIX_RE.test(String(row.notes || ""));
+}
+
+function stripLightNovelPrefix(notes) {
+  return String(notes || "").replace(LIGHT_NOVEL_NOTE_PREFIX_RE, "").trim();
+}
+
+function encodeBridgeNotes(rawNotes, isLightNovel) {
+  const clean = stripLightNovelPrefix(rawNotes);
+  if (isLightNovel) {
+    return clean ? `[LN] ${clean}` : "[LN]";
+  }
+  return clean || null;
+}
+
+function syncBridgeSourceTypeUI() {
+  const isLN = Boolean(
+    document.getElementById("bridgeIsLightNovel")?.checked,
+  );
+  const isComplete = Boolean(
+    document.getElementById("bridgeIsComplete")?.checked,
+  );
+
+  const labelComplete = document.getElementById("labelBridgeIsComplete");
+  const labelChapter = document.getElementById("labelBridgeMangaChapter");
+  const labelVolume = document.getElementById("labelBridgeMangaVolume");
+  const labelTotal = document.getElementById("labelBridgeMangaTotalChapters");
+
+  const chapterInput = document.getElementById("bridgeMangaChapter");
+  const volumeInput = document.getElementById("bridgeMangaVolume");
+  const totalInput = document.getElementById("bridgeMangaTotalChapters");
+
+  if (labelComplete) {
+    labelComplete.innerText = isLN
+      ? "Adaptación completa (Anime terminado — ya adaptó toda la novela ligera)"
+      : "Adaptación completa (Anime terminado — ya adaptó todo el manga)";
+  }
+  if (labelChapter) {
+    labelChapter.innerText = isLN ? "Capítulo novela ligera" : "Capítulo manga";
+  }
+  if (labelVolume) {
+    labelVolume.innerText = isLN ? "Volumen aprox." : "Tomo aprox.";
+  }
+  if (labelTotal) {
+    labelTotal.innerText = isLN
+      ? "Total caps novela ligera"
+      : "Total caps manga";
+  }
+
+  if (chapterInput) {
+    chapterInput.placeholder = isComplete
+      ? "Opcional (0 = completo)"
+      : isLN
+        ? "Ej. 1"
+        : "Ej. 137";
+  }
+  if (volumeInput) {
+    volumeInput.placeholder = isLN ? "Ej. 5" : "Ej. 16";
+  }
+  if (totalInput) {
+    totalInput.placeholder = isLN ? "Ej. 18" : "Ej. 271";
+  }
+}
+
 function isCompleteBridgeRow(row) {
   if (!row) return false;
   const label = String(row.season_label || "").toLowerCase();
@@ -1183,10 +1254,15 @@ function syncBridgeCompleteUI() {
   const seasonInput = document.getElementById("bridgeSeasonLabel");
 
   if (chapterInput) {
+    const isLN = Boolean(
+      document.getElementById("bridgeIsLightNovel")?.checked,
+    );
     chapterInput.required = !isComplete;
     chapterInput.placeholder = isComplete
       ? "Opcional (0 = completo)"
-      : "Ej. 137";
+      : isLN
+        ? "Ej. 1"
+        : "Ej. 137";
   }
 
   if (seasonInput) {
@@ -1451,6 +1527,10 @@ function selectAnimeForBridgeEditor(anilistId) {
   const completeCheckbox = document.getElementById("bridgeIsComplete");
   if (completeCheckbox) completeCheckbox.checked = isComplete;
 
+  const isLightNovel = isLightNovelBridgeRow(bridgeRow);
+  const lightNovelCheckbox = document.getElementById("bridgeIsLightNovel");
+  if (lightNovelCheckbox) lightNovelCheckbox.checked = isLightNovel;
+
   document.getElementById("bridgeSeasonLabel").value =
     bridgeRow?.season_label ?? "";
   document.getElementById("bridgeLastEpisode").value =
@@ -1461,8 +1541,11 @@ function selectAnimeForBridgeEditor(anilistId) {
     bridgeRow?.manga_volume ?? "";
   document.getElementById("bridgeMangaTotalChapters").value =
     bridgeRow?.manga_total_chapters ?? "";
-  document.getElementById("bridgeNotes").value = bridgeRow?.notes ?? "";
+  document.getElementById("bridgeNotes").value = stripLightNovelPrefix(
+    bridgeRow?.notes ?? "",
+  );
 
+  syncBridgeSourceTypeUI();
   syncBridgeCompleteUI();
 
   const deleteBtn = document.getElementById("btnDeleteBridge");
@@ -1515,7 +1598,13 @@ async function saveMangaBridge(e) {
   const seasonLabel =
     document.getElementById("bridgeSeasonLabel").value.trim() ||
     (validation.isComplete ? "Adaptado por completo" : null);
-  const notes = document.getElementById("bridgeNotes").value.trim() || null;
+  const isLightNovel = Boolean(
+    document.getElementById("bridgeIsLightNovel")?.checked,
+  );
+  const notes = encodeBridgeNotes(
+    document.getElementById("bridgeNotes").value,
+    isLightNovel,
+  );
 
   const animeTitle =
     document.getElementById("bridgeAnimeTitle").value.trim() ||
@@ -1727,6 +1816,13 @@ if (bridgeAdminForm) {
     .getElementById("bridgeIsComplete")
     ?.addEventListener("change", () => {
       syncBridgeCompleteUI();
+      validateAndPreviewBridge();
+    });
+
+  document
+    .getElementById("bridgeIsLightNovel")
+    ?.addEventListener("change", () => {
+      syncBridgeSourceTypeUI();
       validateAndPreviewBridge();
     });
 

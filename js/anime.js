@@ -27,6 +27,12 @@ const translations = {
     labelPacing: "Capítulos por día que planeas ver",
     labelSkipText: "Saltar Openings y Endings (-3 min por cap)",
     labelSkipSub: "Optimiza la duración real de cada episodio",
+    labelSkipFiller: "Sin relleno",
+    labelSkipFillerSub:
+      "Resta episodios de relleno usando nuestra guía verificada",
+    fillerVerifiedHint: "Guía verificada: -{count} episodios de relleno",
+    fillerVerifiedHintOne: "Guía verificada: -1 episodio de relleno",
+    fillerNoGuideHint: "Sin guía de relleno verificada para este anime.",
     btnCalc: "Calcular Maratón",
     btnDownload: "Descargar Tarjeta para Redes",
     btnCopy: "Copiar Enlace",
@@ -75,6 +81,12 @@ const translations = {
     labelPacing: "Episodes per day you plan to watch",
     labelSkipText: "Skip Openings and Endings (-3 min per ep)",
     labelSkipSub: "Optimizes the actual runtime of each episode",
+    labelSkipFiller: "Skip filler",
+    labelSkipFillerSub:
+      "Subtracts filler episodes using our verified filler guide",
+    fillerVerifiedHint: "Verified guide: -{count} filler episodes",
+    fillerVerifiedHintOne: "Verified guide: -1 filler episode",
+    fillerNoGuideHint: "No verified filler guide for this anime.",
     btnCalc: "Calculate Marathon",
     btnDownload: "Download Card for Socials",
     btnCopy: "Copy Link",
@@ -121,6 +133,11 @@ const translations = {
     labelPacing: "1日に見る予定の話数",
     labelSkipText: "OP・EDをスキップ (-3分/話)",
     labelSkipSub: "各話の正味視聴時間を最適化します",
+    labelSkipFiller: "フィラーを除外",
+    labelSkipFillerSub: "検証済みガイドを使ってフィラー話数を除外します",
+    fillerVerifiedHint: "検証済みガイド: -{count}話のフィラーを除外",
+    fillerVerifiedHintOne: "検証済みガイド: -1話のフィラーを除外",
+    fillerNoGuideHint: "この作品の検証済みフィラーガイドはありません。",
     btnCalc: "マラソンを計算",
     btnDownload: "SNS用カードをダウンロード",
     btnCopy: "リンクをコピー",
@@ -144,15 +161,21 @@ const translations = {
   },
 };
 
+const ANIME_FILLER_SUPABASE_URL = "https://mqikicgxjlgcixmajohz.supabase.co";
+const ANIME_FILLER_SUPABASE_ANON_KEY =
+  "sb_publishable_6fjmi5qFBWLY_lI1tAT7bg_dqWyU8zw";
+
+let animeFillerSupabaseClient = null;
 let activeCounterRaf = null;
 let currentAnimeCalcMode = "full"; // "full" | "simple"
 let acDebounceTimer = null;
 let acAbortController = null;
+let selectedAnimeAnilistId = null;
 let selectedAnimeMalId = null;
 let selectedAnimeTotalEps = null;
-let selectedAnimeCanonEps = null;
-const JIKAN_FILLER_CACHE_KEY = "apt_jikan_canon_v1";
-const JIKAN_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+let selectedAnimeFillerEpisodes = null;
+let fillerLookupRequestId = 0;
+const animeFillerGuideCache = new Map();
 
 function setAnimeCalcMode(mode) {
   currentAnimeCalcMode = mode === "simple" ? "simple" : "full";
@@ -172,6 +195,7 @@ function setAnimeCalcMode(mode) {
   const skipCard = document.getElementById("fieldSkipCard");
   const skipFillerCard = document.getElementById("fieldSkipFillerCard");
   if (skipFillerCard) skipFillerCard.style.display = isSimple ? "none" : "";
+  updateSkipFillerHintUI();
 
   if (rowNames) rowNames.style.display = isSimple ? "none" : "";
   if (groupFormat) groupFormat.style.display = isSimple ? "none" : "";
@@ -373,17 +397,12 @@ function renderAnimeSuggestions(items, rawQuery) {
 }
 
 function applyAnimeSelection(media) {
+  selectedAnimeAnilistId = media.id || null;
   selectedAnimeMalId = media.idMal || null;
   selectedAnimeTotalEps = media.episodes || null;
-  selectedAnimeCanonEps = null;
+  selectedAnimeFillerEpisodes = null;
 
-  const skipFillerEl = document.getElementById("skipFiller");
-  const fillerHintEl = document.getElementById("fillerStatusHint");
-  if (skipFillerEl) skipFillerEl.checked = false;
-  if (fillerHintEl) {
-    fillerHintEl.hidden = true;
-    fillerHintEl.innerText = "";
-  }
+  resetFillerControlState();
 
   const lang = document.getElementById("langSelect")?.value || "es";
   const t = translations[lang] || translations.es;
@@ -436,6 +455,7 @@ function applyAnimeSelection(media) {
   }
 
   closeAnimeAutocomplete();
+  loadVerifiedFillerForAnime(selectedAnimeAnilistId);
 }
 
 function initAnimeAutocomplete() {
@@ -446,6 +466,13 @@ function initAnimeAutocomplete() {
   inputEl.addEventListener("input", () => {
     const hintEl = document.getElementById("animeAutofillHint");
     if (hintEl) hintEl.hidden = true;
+
+    selectedAnimeAnilistId = null;
+    selectedAnimeMalId = null;
+    selectedAnimeTotalEps = null;
+    selectedAnimeFillerEpisodes = null;
+    fillerLookupRequestId += 1;
+    resetFillerControlState();
 
     const q = inputEl.value.trim();
     clearTimeout(acDebounceTimer);
@@ -473,147 +500,183 @@ function initAnimeAutocomplete() {
   });
 }
 
-// Conteos canon instantáneos por idMal (evita llamadas lentas o caídas de Jikan)
-const KNOWN_CANON_EPISODES = {
-  20: { canonCount: 130, fillerCount: 90, totalChecked: 220 }, // Naruto
-  1735: { canonCount: 295, fillerCount: 205, totalChecked: 500 }, // Naruto Shippuden
-  269: { canonCount: 203, fillerCount: 163, totalChecked: 366 }, // Bleach
-  21: { canonCount: 1026, fillerCount: 94, totalChecked: 1120 }, // One Piece (aprox.)
-  813: { canonCount: 252, fillerCount: 39, totalChecked: 291 }, // Dragon Ball Z
-  223: { canonCount: 127, fillerCount: 26, totalChecked: 153 }, // Dragon Ball
-  6702: { canonCount: 147, fillerCount: 28, totalChecked: 175 }, // Fairy Tail (2009)
-  34572: { canonCount: 153, fillerCount: 17, totalChecked: 170 }, // Black Clover
-  34566: { canonCount: 83, fillerCount: 210, totalChecked: 293 }, // Boruto
-  249: { canonCount: 131, fillerCount: 36, totalChecked: 167 }, // InuYasha
-  918: { canonCount: 179, fillerCount: 22, totalChecked: 201 }, // Gintama
-  30276: { canonCount: 12, fillerCount: 0, totalChecked: 12 }, // One Punch Man
-};
-
 // ==========================================
-// FILTRO DE RELLENO (CANON) VÍA JIKAN / MAL
+// FILTRO DE RELLENO VERIFICADO (SUPABASE: anime_fillers)
 // ==========================================
-function readJikanCache() {
+function getAnimeFillerSupabaseClient() {
+  if (typeof publicSupabase !== "undefined" && publicSupabase) {
+    return publicSupabase;
+  }
+  if (!animeFillerSupabaseClient && window.supabase?.createClient) {
+    animeFillerSupabaseClient = window.supabase.createClient(
+      ANIME_FILLER_SUPABASE_URL,
+      ANIME_FILLER_SUPABASE_ANON_KEY,
+    );
+  }
+  return animeFillerSupabaseClient;
+}
+
+function getFillerHintText(type, count = 0) {
+  const lang = document.getElementById("langSelect")?.value || "es";
+  const t = translations[lang] || translations.es;
+  if (type === "verified") {
+    if (count === 1) return t.fillerVerifiedHintOne;
+    return t.fillerVerifiedHint.replace("{count}", String(count));
+  }
+  return t.fillerNoGuideHint;
+}
+
+function setSkipFillerDisabled(isDisabled) {
+  const checkbox = document.getElementById("skipFiller");
+  const card = document.getElementById("fieldSkipFillerCard");
+  if (checkbox) {
+    checkbox.disabled = isDisabled;
+    if (isDisabled) checkbox.checked = false;
+  }
+  if (card) {
+    card.classList.toggle("is-disabled", isDisabled);
+  }
+}
+
+function resetFillerControlState() {
+  const fillerHintEl = document.getElementById("fillerStatusHint");
+  setSkipFillerDisabled(true);
+  if (fillerHintEl) {
+    fillerHintEl.hidden = true;
+    fillerHintEl.classList.remove("is-muted");
+    fillerHintEl.innerText = "";
+  }
+}
+
+async function fetchVerifiedFillerByAnilistId(anilistId) {
+  const numericId = Number(anilistId);
+  if (!Number.isFinite(numericId) || numericId <= 0) return null;
+
+  if (animeFillerGuideCache.has(numericId)) {
+    return animeFillerGuideCache.get(numericId);
+  }
+
+  const client = getAnimeFillerSupabaseClient();
+  if (!client) return null;
+
+  const { data, error } = await client
+    .from("anime_fillers")
+    .select("anilist_id, filler_episodes, canon_episodes, total_episodes")
+    .eq("anilist_id", numericId)
+    .maybeSingle();
+
+  if (error || !data || data.filler_episodes == null) {
+    animeFillerGuideCache.set(numericId, null);
+    return null;
+  }
+
+  const parsed = {
+    anilistId: Number(data.anilist_id),
+    fillerEpisodes: Math.max(0, Number(data.filler_episodes) || 0),
+    canonEpisodes:
+      data.canon_episodes != null
+        ? Math.max(0, Number(data.canon_episodes))
+        : null,
+    totalEpisodes:
+      data.total_episodes != null
+        ? Math.max(0, Number(data.total_episodes))
+        : null,
+  };
+
+  animeFillerGuideCache.set(numericId, parsed);
+  return parsed;
+}
+
+async function loadVerifiedFillerForAnime(anilistId) {
+  const reqId = ++fillerLookupRequestId;
+  const fillerHintEl = document.getElementById("fillerStatusHint");
+
+  if (!anilistId) {
+    resetFillerControlState();
+    return;
+  }
+
   try {
-    return JSON.parse(localStorage.getItem(JIKAN_FILLER_CACHE_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
+    const guide = await fetchVerifiedFillerByAnilistId(anilistId);
+    if (reqId !== fillerLookupRequestId) return;
 
-function writeJikanCache(cache) {
-  try {
-    localStorage.setItem(JIKAN_FILLER_CACHE_KEY, JSON.stringify(cache));
-  } catch {}
-}
-
-function sleepMs(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function fetchCanonEpisodesFromJikan(malId) {
-  const key = String(malId);
-
-  // 1. Respuesta instantánea si está en el diccionario local
-  if (KNOWN_CANON_EPISODES[key]) {
-    return KNOWN_CANON_EPISODES[key];
-  }
-
-  // 2. Revisar caché de 7 días en localStorage
-  const cache = readJikanCache();
-  const now = Date.now();
-  if (cache[key] && now - cache[key].ts < JIKAN_CACHE_TTL_MS) {
-    return cache[key];
-  }
-
-  // 3. Consultar Jikan con timeout de 6 segundos por página
-  let page = 1;
-  let hasNextPage = true;
-  let totalChecked = 0;
-  let canonCount = 0;
-  let fillerCount = 0;
-
-  while (hasNextPage && page <= 15) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 6000);
-
-    let res;
-    try {
-      res = await fetch(
-        `https://api.jikan.moe/v4/anime/${encodeURIComponent(malId)}/episodes?page=${page}`,
-        { signal: controller.signal },
-      );
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!res.ok) throw new Error("Jikan HTTP error");
-    const json = await res.json();
-    const list = json?.data || [];
-
-    list.forEach((ep) => {
-      totalChecked += 1;
-      if (ep.filler === true) {
-        fillerCount += 1;
-      } else {
-        canonCount += 1;
+    if (guide) {
+      selectedAnimeFillerEpisodes = guide.fillerEpisodes;
+      setSkipFillerDisabled(false);
+      if (fillerHintEl) {
+        fillerHintEl.hidden = true;
+        fillerHintEl.classList.remove("is-muted");
+        fillerHintEl.innerText = "";
       }
-    });
+    } else {
+      selectedAnimeFillerEpisodes = null;
+      setSkipFillerDisabled(true);
+      if (fillerHintEl && currentAnimeCalcMode !== "simple") {
+        fillerHintEl.innerText = getFillerHintText("none");
+        fillerHintEl.classList.add("is-muted");
+        fillerHintEl.hidden = false;
+      }
+    }
+  } catch {
+    if (reqId !== fillerLookupRequestId) return;
+    selectedAnimeFillerEpisodes = null;
+    setSkipFillerDisabled(true);
+    if (fillerHintEl && currentAnimeCalcMode !== "simple") {
+      fillerHintEl.innerText = getFillerHintText("none");
+      fillerHintEl.classList.add("is-muted");
+      fillerHintEl.hidden = false;
+    }
+  }
+}
 
-    hasNextPage = Boolean(json?.pagination?.has_next_page);
-    page += 1;
-    if (hasNextPage) await sleepMs(350);
+function updateSkipFillerHintUI() {
+  const checkbox = document.getElementById("skipFiller");
+  const hintEl = document.getElementById("fillerStatusHint");
+  if (!checkbox || !hintEl) return;
+
+  if (currentAnimeCalcMode === "simple") {
+    hintEl.hidden = true;
+    return;
   }
 
-  const entry = { canonCount, fillerCount, totalChecked, ts: now };
-  cache[key] = entry;
-  writeJikanCache(cache);
-  return entry;
+  if (checkbox.checked && selectedAnimeFillerEpisodes != null) {
+    hintEl.innerText = getFillerHintText(
+      "verified",
+      selectedAnimeFillerEpisodes,
+    );
+    hintEl.classList.remove("is-muted");
+    hintEl.hidden = false;
+  } else if (selectedAnimeFillerEpisodes != null) {
+    hintEl.hidden = true;
+    hintEl.classList.remove("is-muted");
+    hintEl.innerText = "";
+  } else if (selectedAnimeAnilistId != null) {
+    hintEl.innerText = getFillerHintText("none");
+    hintEl.classList.add("is-muted");
+    hintEl.hidden = false;
+  } else {
+    hintEl.hidden = true;
+    hintEl.innerText = "";
+  }
 }
 
 function initSkipFillerToggle() {
   const checkbox = document.getElementById("skipFiller");
-  const epsEl = document.getElementById("episodeCount");
-  const hintEl = document.getElementById("fillerStatusHint");
-  if (!checkbox || !epsEl || !hintEl) return;
+  if (!checkbox) return;
 
-  checkbox.addEventListener("change", async () => {
-    if (!checkbox.checked) {
-      if (selectedAnimeTotalEps) {
-        epsEl.value = selectedAnimeTotalEps;
-      }
-      hintEl.hidden = true;
+  setSkipFillerDisabled(true);
+
+  checkbox.addEventListener("change", () => {
+    if (checkbox.checked && selectedAnimeFillerEpisodes == null) {
+      checkbox.checked = false;
       return;
     }
 
-    if (!selectedAnimeMalId) {
-      checkbox.checked = false;
-      hintEl.innerText =
-        "Primero elige un anime del autocompletado para filtrar su relleno.";
-      hintEl.hidden = false;
-      return;
-    }
+    updateSkipFillerHintUI();
 
-    hintEl.innerText = "Consultando episodios canon en MyAnimeList (Jikan)...";
-    hintEl.hidden = false;
-    checkbox.disabled = true;
-
-    try {
-      const data = await fetchCanonEpisodesFromJikan(selectedAnimeMalId);
-      if (data.totalChecked === 0) {
-        checkbox.checked = false;
-        hintEl.innerText =
-          "No hay desglose de relleno disponible para este título en Jikan.";
-      } else {
-        selectedAnimeCanonEps = data.canonCount;
-        epsEl.value = data.canonCount;
-        hintEl.innerText = `Listo: ${data.canonCount} episodios canon (${data.fillerCount} de relleno omitidos).`;
-      }
-    } catch {
-      checkbox.checked = false;
-      hintEl.innerText =
-        "No se pudo consultar Jikan en este momento. Intenta de nuevo en unos segundos.";
-    } finally {
-      checkbox.disabled = false;
+    const resultsBox = document.getElementById("resultsArea");
+    if (resultsBox && resultsBox.style.display === "flex") {
+      calculateAnime();
     }
   });
 }
@@ -779,14 +842,23 @@ function calculateAnime() {
     epInputEl.value = 50000;
   }
 
+  const skipFillerChecked =
+    !isSimple &&
+    Boolean(document.getElementById("skipFiller")?.checked) &&
+    selectedAnimeFillerEpisodes != null;
+
+  const effectiveTotalEps = skipFillerChecked
+    ? Math.max(0, eps - selectedAnimeFillerEpisodes)
+    : eps;
+
   const watchedEl = document.getElementById("watchedEpisodes");
   let watchedEps = parseInt(watchedEl?.value, 10) || 0;
   if (watchedEps < 0) watchedEps = 0;
-  if (watchedEps > eps) watchedEps = eps;
+  if (watchedEps > effectiveTotalEps) watchedEps = effectiveTotalEps;
   if (watchedEl && Number(watchedEl.value) !== watchedEps) {
     watchedEl.value = watchedEps;
   }
-  const remainingEps = Math.max(0, eps - watchedEps);
+  const remainingEps = Math.max(0, effectiveTotalEps - watchedEps);
 
   const epsPerDay = parseInt(document.getElementById("pacingRange").value, 10);
   const skipOpEd = isSimple
@@ -967,13 +1039,6 @@ function preloadAnimeFromQueryParams() {
   if (!Number.isNaN(totalParam) && totalParam > 0) {
     selectedAnimeTotalEps = totalParam;
   }
-  if (!Number.isNaN(canonParam) && canonParam >= 0) {
-    selectedAnimeCanonEps = canonParam;
-  }
-
-  if (epInput && !Number.isNaN(epsParam) && epsParam > 0) {
-    epInput.value = Math.min(50000, epsParam);
-  }
 
   if (
     skipFillerParam &&
@@ -982,17 +1047,25 @@ function preloadAnimeFromQueryParams() {
     totalParam > 0 &&
     !Number.isNaN(canonParam) &&
     canonParam >= 0 &&
-    canonParam < totalParam
+    canonParam <= totalParam
   ) {
-    skipFillerEl.checked = true;
-    if (fillerHintEl) {
-      const skipped = totalParam - canonParam;
-      fillerHintEl.innerText = `Precargado desde la Guía de Relleno: ${canonParam} episodios canon de ${totalParam} (${skipped} omitidos).`;
-      fillerHintEl.hidden = false;
+    const skipped = Math.max(0, totalParam - canonParam);
+    selectedAnimeFillerEpisodes = skipped;
+    if (epInput) {
+      epInput.value = Math.min(50000, totalParam);
     }
-  } else if (autofillHintEl && animeParam && !Number.isNaN(epsParam) && epsParam > 0) {
-    autofillHintEl.innerText = "Datos precargados desde la Guía de Relleno (puedes editarlos libremente).";
-    autofillHintEl.hidden = false;
+    setSkipFillerDisabled(false);
+    skipFillerEl.checked = true;
+    updateSkipFillerHintUI();
+  } else {
+    if (epInput && !Number.isNaN(epsParam) && epsParam > 0) {
+      epInput.value = Math.min(50000, epsParam);
+    }
+    if (autofillHintEl && animeParam && !Number.isNaN(epsParam) && epsParam > 0) {
+      autofillHintEl.innerText =
+        "Datos precargados desde la Guía de Relleno (puedes editarlos libremente).";
+      autofillHintEl.hidden = false;
+    }
   }
 }
 
@@ -1038,6 +1111,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.getElementById("labelSkip").innerText = t.labelSkipText;
     document.getElementById("labelSkipSub").innerText = t.labelSkipSub;
+    const labelSkipFillerEl = document.getElementById("labelSkipFiller");
+    const labelSkipFillerSubEl = document.getElementById("labelSkipFillerSub");
+    if (labelSkipFillerEl) labelSkipFillerEl.innerText = t.labelSkipFiller;
+    if (labelSkipFillerSubEl)
+      labelSkipFillerSubEl.innerText = t.labelSkipFillerSub;
+    updateSkipFillerHintUI();
 
     document.getElementById("userName").placeholder = t.placeholderUser;
     document.getElementById("animeName").placeholder = t.placeholderName;
